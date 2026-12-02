@@ -6,20 +6,58 @@ import com.nadia.utm.event.utmEventHost;
 import net.minecraft.client.KeyMapping;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.settings.IKeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
+
+import java.util.ArrayList;
+import java.util.List;
+
 import org.lwjgl.glfw.GLFW;
 
-@ForceLoad(dist= Dist.CLIENT)
+@ForceLoad(dist = Dist.CLIENT)
 public class utmKeyMappings {
-    public static final KeyMapping ADVANCED_GOGGLES_PIN_KEY = new KeyMapping(
+    public static List<KeyMapping> KEYMAPS = new ArrayList<>();
+
+    public static KeyMapping map(String description, IKeyConflictContext keyConflictContext,
+            InputConstants.Type inputType, int keyCode, String category) {
+        KeyMapping key = new KeyMapping(description, keyConflictContext, inputType, keyCode, category);
+
+        KEYMAPS.add(key);
+
+        return key;
+    }
+
+    public static KeyMapping map(String description, int keyCode, String category) {
+        KeyMapping key = new KeyMapping(description, KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, keyCode,
+                category);
+
+        KEYMAPS.add(key);
+
+        return key;
+    }
+
+    public static KeyMapping map(String description, InputConstants.Type type, int keyCode, String category) {
+        KeyMapping key = new KeyMapping(description, KeyConflictContext.IN_GAME, type, keyCode,
+                category);
+
+        KEYMAPS.add(key);
+
+        return key;
+    }
+
+    public static final KeyMapping ADVANCED_GOGGLES_PIN_KEY = map(
             "key.utm.pin_panel",
             KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_SEMICOLON,
-            "key.categories.utm"
-    );
+            "key.categories.utm");
+
+    public static final KeyMapping DASH = map("key.utm.dash", InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_2,
+            "key.categories.utm_parkour");
 
     static {
-        utmEventHost.register(RegisterKeyMappingsEvent.class, event -> event.register(ADVANCED_GOGGLES_PIN_KEY));
+        utmEventHost.register(RegisterKeyMappingsEvent.class, event -> {
+            KEYMAPS.forEach((KeyMapping key) -> event.register(key));
+        });
     }
 }
