@@ -1,7 +1,5 @@
 package com.nadia.utm.behavior.parkour;
 
-import org.joml.Quaternionf;
-
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -64,7 +62,7 @@ public class MovementController {
     }
 
     public static void onTick(LocalPlayer player) {
-        float delta = 1 / 20;
+        float delta = 1f / 20f;
         Minecraft mc = Minecraft.getInstance();
         if (camera == null) {
             camera = mc.gameRenderer.getMainCamera();
@@ -72,7 +70,6 @@ public class MovementController {
 
         Vec3 velocity = player.getDeltaMovement();
         float yaw = camera.getYRot();
-        Quaternionf rot = new Quaternionf().rotationY((float) Math.toRadians(-yaw)); // unused for now
         Vec3 input = new Vec3(
                 map(mc.options.keyRight.isDown()) - map(mc.options.keyLeft.isDown()),
                 0,
@@ -81,17 +78,13 @@ public class MovementController {
         UpdateSpeed(velocity, delta);
 
         if (input.lengthSqr() > 0) {
-            double rad = Math.toRadians(yaw);
-            double sin = Math.sin(rad);
-            double cos = Math.cos(rad);
+            Vec3 forward = player.getLookAngle().multiply(1, 0, 1).normalize();
+            Vec3 right = new Vec3(-forward.z, 0, forward.x);
 
-            input = new Vec3(
-                    input.x * cos - input.z * sin,
-                    0,
-                    input.x * sin + input.z * cos);
+            input = right.scale(input.x).add(forward.scale(input.z)).normalize();
         }
 
-        double influence = player.onGround() ? 0.6 : 0.25;
+        double influence = player.onGround() ? 0.6 : 0.1;
         double angleInfluence = 1;
 
         Vec3 horiz = velocity.with(Axis.Y, 0);
@@ -107,6 +100,9 @@ public class MovementController {
         }
 
         velocity = horiz.with(Axis.Y, velocity.y);
+
+        player.setYRot(yaw);
+        player.setYHeadRot(yaw);
 
         player.setDeltaMovement(velocity);
     }
