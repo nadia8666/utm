@@ -39,19 +39,23 @@ public abstract class PunchyArmRendererMixin {
     }
 
     @Shadow
-    private static void renderLavaHandOverlay(ModelPart armPart, PoseStack poseStack, MultiBufferSource buffer, int combinedLight, AbstractClientPlayer player, HumanoidArm arm, float partialTicks) {
+    private static void renderLavaHandOverlay(ModelPart armPart, PoseStack poseStack, MultiBufferSource buffer,
+            int combinedLight, AbstractClientPlayer player, HumanoidArm arm, float partialTicks) {
     }
 
     @Shadow
-    private static void renderFreezeOverlay(ModelPart armPart, boolean isLeft, boolean slim, PoseStack poseStack, MultiBufferSource buffer, int combinedLight, AbstractClientPlayer player, float partialTicks) {
+    private static void renderFreezeOverlay(ModelPart armPart, boolean isLeft, boolean slim, PoseStack poseStack,
+            MultiBufferSource buffer, int combinedLight, AbstractClientPlayer player, float partialTicks) {
     }
 
     @Shadow
-    private static void renderMudOverlay(ModelPart armPart, boolean isLeft, boolean slim, PoseStack poseStack, MultiBufferSource buffer, int combinedLight) {
+    private static void renderMudOverlay(ModelPart armPart, boolean isLeft, boolean slim, PoseStack poseStack,
+            MultiBufferSource buffer, int combinedLight) {
     }
 
     @Shadow
-    private static void renderSweatOverlay(ModelPart armPart, boolean isLeft, boolean slim, PoseStack poseStack, MultiBufferSource buffer, int combinedLight) {
+    private static void renderSweatOverlay(ModelPart armPart, boolean isLeft, boolean slim, PoseStack poseStack,
+            MultiBufferSource buffer, int combinedLight) {
     }
 
     @Shadow
@@ -63,7 +67,9 @@ public abstract class PunchyArmRendererMixin {
      * @reason punchy uses regular arm models we ove rhere use figura
      */
     @Overwrite
-    private static void renderArm(PlayerModel<?> playerModel, AbstractClientPlayer player, HumanoidArm arm, PoseStack poseStack, MultiBufferSource buffer, int combinedLight, ResourceLocation texture, boolean slim, float partialTicks) {
+    private static void renderArm(PlayerModel<?> playerModel, AbstractClientPlayer player, HumanoidArm arm,
+            PoseStack poseStack, MultiBufferSource buffer, int combinedLight, ResourceLocation texture, boolean slim,
+            float partialTicks) {
         boolean lefty = arm == HumanoidArm.LEFT;
         ModelPart armPart = lefty ? playerModel.leftArm : playerModel.rightArm;
         ModelPart sleevePart = lefty ? playerModel.leftSleeve : playerModel.rightSleeve;
@@ -89,7 +95,8 @@ public abstract class PunchyArmRendererMixin {
                     poseStack.translate((lefty ? -5F : 5F) / 16F, -2F / 16F, 0);
 
                     if (avatar instanceof IAvatarRendererExtensions iAv)
-                        iAv.utm$firstPersonRender(poseStack, buffer, player, pRenderer, armPart, combinedLight, partialTicks, lefty);
+                        iAv.utm$firstPersonRender(poseStack, buffer, player, pRenderer, armPart, combinedLight,
+                                partialTicks, lefty);
                     figura = true;
 
                     poseStack.popPose();
@@ -105,7 +112,8 @@ public abstract class PunchyArmRendererMixin {
             }
         }
 
-        renderLavaHandOverlay(armPart, poseStack, buffer, combinedLight, player, lefty ? HumanoidArm.LEFT : HumanoidArm.RIGHT, partialTicks);
+        renderLavaHandOverlay(armPart, poseStack, buffer, combinedLight, player,
+                lefty ? HumanoidArm.LEFT : HumanoidArm.RIGHT, partialTicks);
         renderFreezeOverlay(armPart, lefty, slim, poseStack, buffer, combinedLight, player, partialTicks);
         renderMudOverlay(armPart, lefty, slim, poseStack, buffer, combinedLight);
         renderSweatOverlay(armPart, lefty, slim, poseStack, buffer, combinedLight);
