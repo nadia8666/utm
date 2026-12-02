@@ -5,8 +5,8 @@ import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinRecipe;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
-import com.simibubi.create.foundation.recipe.DummyCraftingContainer;
 import net.createmod.catnip.data.Iterate;
+import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -35,6 +35,25 @@ public class BasinRecipeMixin {
         cir.setReturnValue(10);
     }
 
+    private static CraftingInput getCraftingInput(IItemHandler itemHandler, int[] extractedItemsFromSlot) {
+        NonNullList<ItemStack> inv = NonNullList.create();
+
+        for (int slot = 0; slot < itemHandler.getSlots(); slot++) {
+            ItemStack stack = itemHandler.getStackInSlot(slot);
+
+            if (stack.isEmpty())
+                continue;
+
+            for (int i = 0; i < extractedItemsFromSlot[slot]; i++) {
+                ItemStack stackCopy = stack.copy();
+                stackCopy.setCount(1);
+
+                inv.add(stackCopy);
+            }
+        }
+
+        return new CraftingInput(0, 0, inv);
+    }
 
     /**
      * @author nadiarr
@@ -42,12 +61,15 @@ public class BasinRecipeMixin {
      */
     @Overwrite
     private static boolean apply(BasinBlockEntity basin, Recipe<?> recipe, boolean test) {
-        if (!(basin instanceof IBasinWithHeatGetter heater)) return false;
+        if (!(basin instanceof IBasinWithHeatGetter heater))
+            return false;
 
         boolean isBasinRecipe = recipe instanceof BasinRecipe;
         assert basin.getLevel() != null;
-        IItemHandler availableItems = basin.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, basin.getBlockPos(), null);
-        IFluidHandler availableFluids = basin.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, basin.getBlockPos(), null);
+        IItemHandler availableItems = basin.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,
+                basin.getBlockPos(), null);
+        IFluidHandler availableFluids = basin.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,
+                basin.getBlockPos(), null);
 
         if (availableItems == null || availableFluids == null)
             return false;
@@ -61,8 +83,8 @@ public class BasinRecipeMixin {
         List<FluidStack> recipeOutputFluids = new ArrayList<>();
 
         List<Ingredient> ingredients = new LinkedList<>(recipe.getIngredients());
-        List<SizedFluidIngredient> fluidIngredients =
-                isBasinRecipe ? ((BasinRecipe) recipe).getFluidIngredients() : Collections.emptyList();
+        List<SizedFluidIngredient> fluidIngredients = isBasinRecipe ? ((BasinRecipe) recipe).getFluidIngredients()
+                : Collections.emptyList();
 
         for (boolean simulate : Iterate.trueAndFalse) {
 
@@ -72,8 +94,7 @@ public class BasinRecipeMixin {
             int[] extractedItemsFromSlot = new int[availableItems.getSlots()];
             int[] extractedFluidsFromTank = new int[availableFluids.getTanks()];
 
-            Ingredients:
-            for (Ingredient ingredient : ingredients) {
+            Ingredients: for (Ingredient ingredient : ingredients) {
                 for (int slot = 0; slot < availableItems.getSlots(); slot++) {
                     if (simulate && availableItems.getStackInSlot(slot)
                             .getCount() <= extractedItemsFromSlot[slot])
@@ -92,8 +113,7 @@ public class BasinRecipeMixin {
             }
 
             boolean fluidsAffected = false;
-            FluidIngredients:
-            for (SizedFluidIngredient fluidIngredient : fluidIngredients) {
+            FluidIngredients: for (SizedFluidIngredient fluidIngredient : fluidIngredients) {
                 int amountRequired = fluidIngredient.amount();
 
                 for (int tank = 0; tank < availableFluids.getTanks(); tank++) {
@@ -132,8 +152,7 @@ public class BasinRecipeMixin {
             }
 
             if (simulate) {
-                CraftingInput remainderInput = new DummyCraftingContainer(availableItems, extractedItemsFromSlot)
-                        .asCraftInput();
+                CraftingInput remainderInput = getCraftingInput(availableItems, extractedItemsFromSlot);
 
                 if (recipe instanceof BasinRecipe basinRecipe) {
                     recipeOutputItems.addAll(basinRecipe.rollResults(basin.getLevel().random));

@@ -142,8 +142,8 @@ dependencies {
     jarJar(implementation("maven.modrinth:extreme_sound_muffler:KXmiEin1")) // extreme sound muffler
     jarJar(implementation("maven.modrinth:sophisticated-backpacks-create-integration:bWd7B59k")) // sophisticated backpacks x create
     jarJar(implementation('local:grimble_mod:1.0.0')) // bluebibbob's grimble mod
-    jarJar(implementation('local:drivebywire:0.2.8')) // drive by wire
-    jarJar(runtimeOnly('local:compactflap:1.0.0')) // compact flaps
+    jarJar(implementation('maven.modrinth:drive-by-sable:AExueGLn')) // drive by wire
+    jarJar(runtimeOnly('maven.modrinth:create-compact-flap:OLen1ZcN')) // compact flaps
 
     // sable & aeronautics
     jarJar(api("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}"))
@@ -151,19 +151,20 @@ dependencies {
     implementation("dev.ryanhcode.offroad:offroad-neoforge-${minecraft_version}:${offroad_version}")
     implementation("dev.simulated_team.simulated:simulated-neoforge-${minecraft_version}:${simulated_version}")
     implementation("dev.eriksonn.aeronautics:aeronautics-neoforge-${minecraft_version}:${aeronautics_version}")
-    jarJar(runtimeOnly("maven.modrinth:create-aeronautics:w7zlLnea"))
+    jarJar(runtimeOnly("maven.modrinth:create-aeronautics:demX2roU"))
 
     jarJar(runtimeOnly("maven.modrinth:create-aeronautics-lift-patch:b5GqYXEI")) // aero lift patch for better flight phys
     jarJar(runtimeOnly("maven.modrinth:create-link-relays:QzWAvFbP")) // create link relays
-    jarJar(runtimeOnly("maven.modrinth:create-aeronautics-climbable-rope:y38CtZAR")) // climbable ropes
+    jarJar(runtimeOnly("maven.modrinth:create-aeronautics-climbable-rope:MQNJGin9")) // climbable ropes
     jarJar(runtimeOnly("maven.modrinth:create-tweaked-controllers:csCe2v7f")) // advanced controllers for gimbals
-    jarJar(runtimeOnly("maven.modrinth:vs-hose-connectors:YKvKW7mI"))// hose connectors (remove once i make my own hose connector system)
-    jarJar(runtimeOnly("maven.modrinth:vista_tv:zZzqay0D")) // vis ta :DDD
-    jarJar(runtimeOnly("maven.modrinth:moonlight:UG29KBvQ")) // lib for vista
+    jarJar(runtimeOnly("maven.modrinth:vs-hose-connectors:2UHpqeLs"))// hose connectors (remove once i make my own hose connector system)
+    jarJar(runtimeOnly("maven.modrinth:vista_tv:2m6jUXnt")) // vis ta :DDD
+    jarJar(runtimeOnly("maven.modrinth:moonlight:GqMmkb57")) // lib for vista
+    runtimeOnly("cc.tweaked:cc-tweaked-$minecraft_version-forge:1.120.2")
 
     implementation("foundry.imguimc:imguimc-neoforge-${minecraft_version}:$imguimc_version")
 
-    compileOnly("maven.modrinth:punchy-fpa:NDU7HRVN") // punchy
+    compileOnly("maven.modrinth:punchy-fpa:aVZEe0j8") // punchy
 
     implementation("foundry.veil:veil-neoforge-${project.minecraft_version}:${project.veil_version}") {
         exclude group: "maven.modrinth"
