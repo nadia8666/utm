@@ -15,6 +15,6 @@ public abstract class LocalPlayerMixin {
     public void utm$parkourStep(CallbackInfo ci) {
         ci.cancel();
 
-        MovementController.onTick((LocalPlayer) (Object) this);
+        //MovementController.onTick((LocalPlayer) (Object) this);
     }
 }
