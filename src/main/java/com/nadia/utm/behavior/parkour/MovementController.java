@@ -1,11 +1,18 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.nadia.utm.event.ForceLoad;
+import com.nadia.utm.event.utmEventHost;
+
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction.Axis;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 
+@ForceLoad(dist = Dist.CLIENT)
 public class MovementController {
     private static Camera camera;
 
@@ -38,6 +45,7 @@ public class MovementController {
     }
 
     // TODO: use delta later, for now assuming 1/20 tps.
+    public static final float DELTA = 1f/120f;
 
     public static void UpdateSpeed(Vec3 velocity, float delta) {
         // if (Frozen) return;
@@ -62,20 +70,22 @@ public class MovementController {
     }
 
     public static void onTick(LocalPlayer player) {
-        float delta = 1f / 20f;
         Minecraft mc = Minecraft.getInstance();
         if (camera == null) {
             camera = mc.gameRenderer.getMainCamera();
         }
 
-        Vec3 velocity = player.getDeltaMovement();
         float yaw = camera.getYRot();
+        player.setYRot(yaw);
+        player.setYHeadRot(yaw);
+
+        Vec3 velocity = player.getDeltaMovement();
         Vec3 input = new Vec3(
                 map(mc.options.keyRight.isDown()) - map(mc.options.keyLeft.isDown()),
                 0,
-                map(mc.options.keyDown.isDown()) - map(mc.options.keyUp.isDown())).normalize(); // auto handles nan!
+                map(mc.options.keyUp.isDown()) - map(mc.options.keyDown.isDown())).normalize(); // auto handles nan!
 
-        UpdateSpeed(velocity, delta);
+        UpdateSpeed(velocity, DELTA);
 
         if (input.lengthSqr() > 0) {
             Vec3 forward = player.getLookAngle().multiply(1, 0, 1).normalize();
@@ -95,15 +105,38 @@ public class MovementController {
         if (input.lengthSqr() > 0) {
             Vec3 target = input.scale(momentum);
 
-            double a = Math.min(delta * 20 * influence * angleInfluence, 1);
+            double a = Math.min(DELTA * 20 * influence * angleInfluence, 1);
             horiz = horiz.lerp(target, a);
         }
 
         velocity = horiz.with(Axis.Y, velocity.y);
 
-        player.setYRot(yaw);
-        player.setYHeadRot(yaw);
-
         player.setDeltaMovement(velocity);
+        player.move(MoverType.SELF, velocity);
+    }
+
+    public static double acc = 0;
+
+    public static void onRender(RenderFrameEvent.Pre event) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+
+        if (player == null || mc.isPaused()) {
+            acc = 0;
+
+            return;
+        }
+
+        acc += event.getPartialTick().getRealtimeDeltaTicks() / 20f;
+        acc = Math.min(acc, 10); // dont run away now :)
+
+        while (acc >= DELTA) {
+            onTick(player);
+            acc -= DELTA;
+        }
+    }
+
+    static {
+        utmEventHost.register(RenderFrameEvent.Pre.class, MovementController::onRender);
     }
 }
