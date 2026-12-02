@@ -57,7 +57,8 @@
     "renderer.NetheriteBacktankFirstPersonRendererMixin",
     "renderer.glint.ElytraLayerMixin",
     "renderer.glint.HumanoidArmorLayerMixin",
-    "renderer.glint.ItemRendererMixin"
+    "renderer.glint.ItemRendererMixin",
+    "LocalPlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

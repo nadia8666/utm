@@ -204,10 +204,13 @@
   "utm.emi.oxygen_furnace_duration": "+%ss",
 
   "utm.gui.glint_table_menu": "Glint Augmenter",
-
   "utm.gui.empty_grid_backpack": "Empty Crafting Grid",
-  "key.utm.pin_panel": "Pin Advanced Panel",
+
   "key.categories.utm": "utm",
+  "key.utm.pin_panel": "Pin Advanced Panel",
+  
+  "key.categories.utm_parkour": "utm - parkour",
+  "key.utm.dash": "Dash",
 
   "utm.display_source.sealer_display_source": "Seal information",
 
