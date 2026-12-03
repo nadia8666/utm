@@ -18,6 +18,7 @@
     "LevelMixin",
     "LivingEntityMixin",
     "SchematicPlacePacketMixin",
+    "ServerGamePacketListenerImplMixin",
     "ServerLoginPacketListenerImplMixin",
     "compat.create.AbstractContraptionEntityMixin",
     "compat.create.BasinBlockEntityMixin",
@@ -37,8 +38,10 @@
   "client": [
     "AnvilScreenMixin",
     "ClientLevelMixin",
+    "EntityCollideMixin",
     "GameRendererMixin",
     "GuiMixin",
+    "LocalPlayerMixin",
     "MinecraftMixin",
     "RemainingAirOverlayMixin",
     "SchematicHandlerMixin",
@@ -57,8 +60,7 @@
     "renderer.NetheriteBacktankFirstPersonRendererMixin",
     "renderer.glint.ElytraLayerMixin",
     "renderer.glint.HumanoidArmorLayerMixin",
-    "renderer.glint.ItemRendererMixin",
-    "LocalPlayerMixin"
+    "renderer.glint.ItemRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

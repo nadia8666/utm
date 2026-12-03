@@ -1,0 +1,40 @@
+package com.nadia.utm.mixin;
+
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.util.Mth;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(value = ServerGamePacketListenerImpl.class, remap = false)
+public class ServerGamePacketListenerImplMixin {
+    @Unique
+    private static double utm$clampH(double value) {
+        return Mth.clamp(value, -3.0E7, 3.0E7);
+    }
+
+    @Unique
+    private static double utm$clampV(double value) {
+        return Mth.clamp(value, -2.0E7, 2.0E7);
+    }
+
+    @Inject(method = "handleMovePlayer", at = @At("HEAD"), cancellable = true)
+    public void utm$movePlayer(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
+        ServerGamePacketListenerImpl sgpl = (ServerGamePacketListenerImpl) (Object) this;
+        ServerPlayer player = sgpl.player;
+
+        ServerLevel serverlevel = player.serverLevel();
+        double x = utm$clampH(packet.getX(player.getX()));
+        double y = utm$clampV(packet.getY(player.getY()));
+        double z = utm$clampH(packet.getZ(player.getZ()));
+
+        player.setPos(x, y, z);
+
+        ci.cancel();
+    }
+}

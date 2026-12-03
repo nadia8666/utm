@@ -2,8 +2,11 @@ package com.nadia.utm.behavior.parkour;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction.Axis;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +31,20 @@ public final class HumanoidPhysics {
     private static final double TERMINAL_FALL = -210 * Humanoid.STUD;
     private static final double TERMINAL_RISE = 500 * Humanoid.STUD;
     private static final double COLLISION_EPSILON = 1.0E-6;
+    private static final double GROUNDED_STEP_HEIGHT = 1.0;
+    private static final double AIRBORNE_STEP_HEIGHT = 1.0;
+    private static final double GROUND_SNAP_SPEED = 1 * Humanoid.STUD;
+    private static final double GROUNDED_MARGIN = 1 * Humanoid.STUD;
+    private static final double GROUND_PROBE = 1.0E-3;
+    private static final double STAIR_INFLUENCE = 20;
+    private static final double SLIDING_STAIR_INFLUENCE = 50;
+
+    private record MoveResult(Vec3 displacement, Vec3 collided, boolean onGround, double rise) {
+    }
+
+    public static boolean ownCollision = false;
+    public static boolean moveGrounded = false;
+    public static double stepOffset = 0;
 
     public static boolean grounded = false;
     public static double lastGroundedTime = 0;
@@ -74,6 +91,7 @@ public final class HumanoidPhysics {
         lastGroundedTime = FixedSim.time;
         lastUngroundedTime = FixedSim.time;
         wallContactTime = 0;
+        stepOffset = 0;
     }
 
     public static void adoptExternalVelocity(LocalPlayer player) {
@@ -125,6 +143,70 @@ public final class HumanoidPhysics {
         return null;
     }
 
+    // collision
+    private static Vec3 collide(LocalPlayer player, AABB box, Vec3 move) {
+        if (move.lengthSqr() == 0) return move;
+
+        List<VoxelShape> entityShapes = player.level().getEntityCollisions(player, box.expandTowards(move));
+        return Entity.collideBoundingBox(player, move, box, player.level(), entityShapes);
+    }
+
+    private static double horizontalDistanceSqr(Vec3 v) {
+        return v.x * v.x + v.z * v.z;
+    }
+
+    private static boolean blockedHorizontally(Vec3 intended, Vec3 collided) {
+        return Math.abs(intended.x) - Math.abs(collided.x) > COLLISION_EPSILON
+                || Math.abs(intended.z) - Math.abs(collided.z) > COLLISION_EPSILON;
+    }
+
+    private static boolean standing(LocalPlayer player, AABB box) {
+        return collide(player, box, new Vec3(0, -GROUND_PROBE, 0)).y > -GROUND_PROBE + 1.0E-9;
+    }
+
+    private static Vec3 stepUp(LocalPlayer player, AABB box, Vec3 intended, Vec3 collided, double stepHeight) {
+        Vec3 lift = collide(player, box, new Vec3(0, stepHeight, 0));
+        if (lift.y <= COLLISION_EPSILON) return null;
+
+        AABB raised = box.move(lift);
+        Vec3 horizontal = collide(player, raised, new Vec3(intended.x, 0, intended.z));
+        if (horizontalDistanceSqr(horizontal) <= horizontalDistanceSqr(collided) + COLLISION_EPSILON) return null;
+
+        Vec3 drop = collide(player, raised.move(horizontal), new Vec3(0, -lift.y, 0));
+        return new Vec3(horizontal.x, lift.y + drop.y, horizontal.z);
+    }
+
+    private static MoveResult moveBody(LocalPlayer player, Vec3 intended, double verticalSpeed, boolean wasGrounded, boolean jumping, boolean sliding, boolean fast) {
+        if (player.noPhysics) return new MoveResult(intended, intended, wasGrounded, 0);
+
+        AABB box = player.getBoundingBox();
+        Vec3 collided = collide(player, box, intended);
+        double rise = 0;
+        boolean canSnap = !jumping && (sliding || verticalSpeed <= GROUND_SNAP_SPEED);
+
+        if (canSnap && blockedHorizontally(intended, collided)) {
+            Vec3 stepped = stepUp(player, box, intended, collided, wasGrounded ? GROUNDED_STEP_HEIGHT : AIRBORNE_STEP_HEIGHT);
+            if (stepped != null) {
+                collided = stepped;
+                rise = fast ? 0 : stepped.y;
+            }
+        }
+
+        Vec3 displacement = collided;
+        boolean onGround = standing(player, box.move(displacement));
+
+        if (!onGround && canSnap && verticalSpeed <= 0) {
+            Vec3 snap = collide(player, box.move(displacement), new Vec3(0, -GROUNDED_MARGIN, 0));
+            if (snap.y > -GROUNDED_MARGIN + 1.0E-9) {
+                displacement = displacement.add(0, snap.y, 0);
+                rise += snap.y;
+                onGround = true;
+            }
+        }
+
+        return new MoveResult(displacement, collided, onGround, rise);
+    }
+
     // step
     public static void step(LocalPlayer player) {
         double delta = FixedSim.TICK_DELTA;
@@ -158,7 +240,10 @@ public final class HumanoidPhysics {
         }
 
         // gravity
+        boolean jumping = Humanoid.state == Humanoid.State.JUMPING;
         boolean sliding = Humanoid.sliding;
+
+        stepOffset -= stepOffset * Math.min(delta * (sliding ? SLIDING_STAIR_INFLUENCE : STAIR_INFLUENCE), 1);
 
         if (!Humanoid.gravityCancelled) working = working.subtract(0, Humanoid.gravity * delta, 0);
 
@@ -217,12 +302,21 @@ public final class HumanoidPhysics {
         // move
         Vec3 target = working;
         Vec3 intended = working.scale(delta);
-        Vec3 before = player.position();
+
+        MoveResult moved = moveBody(player, intended, working.y, grounded, jumping, sliding, working.length() > Humanoid.walkSpeed * 2);
 
         player.setDeltaMovement(working);
-        player.move(MoverType.SELF, intended);
+        ownCollision = true;
+        moveGrounded = moved.onGround();
+        try {
+            player.move(MoverType.SELF, moved.displacement());
+        } finally {
+            ownCollision = false;
+        }
+        player.setOnGround(moved.onGround());
+        stepOffset += moved.rise();
 
-        Vec3 actual = player.position().subtract(before);
+        Vec3 actual = moved.collided();
         headBlocked = intended.y > 0 && intended.y - actual.y > COLLISION_EPSILON;
 
         // collision response
@@ -277,7 +371,6 @@ public final class HumanoidPhysics {
                             : lastFlat.normalize().scale(-speed);
                     bounced = new Vec3(keep.x, bounced.y, keep.z);
                 }
-                // TODO: call ui octaction when speed >= 50 studs
             }
 
             boolean keepVertical = !bouncePossible || Math.abs(normal.y) < WALL_NORMAL_LIMIT;

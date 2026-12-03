@@ -8,11 +8,10 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.IKeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import org.lwjgl.glfw.GLFW;
 
 @ForceLoad(dist = Dist.CLIENT)
 public class utmKeyMappings {
@@ -56,8 +55,6 @@ public class utmKeyMappings {
             "key.categories.utm_parkour");
 
     static {
-        utmEventHost.register(RegisterKeyMappingsEvent.class, event -> {
-            KEYMAPS.forEach((KeyMapping key) -> event.register(key));
-        });
+        utmEventHost.register(RegisterKeyMappingsEvent.class, event -> KEYMAPS.forEach(event::register));
     }
 }
