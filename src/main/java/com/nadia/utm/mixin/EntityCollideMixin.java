@@ -1,0 +1,24 @@
+package com.nadia.utm.mixin;
+
+import com.nadia.utm.behavior.parkour.HumanoidPhysics;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(value = Entity.class, remap = false)
+public abstract class EntityCollideMixin {
+    @Inject(method = "collide", at = @At("HEAD"), cancellable = true)
+    private void utm$ownCollision(Vec3 vec, CallbackInfoReturnable<Vec3> cir) {
+        if (HumanoidPhysics.ownCollision && (Object) this instanceof LocalPlayer) cir.setReturnValue(vec);
+    }
+
+    @ModifyVariable(method = "setOnGroundWithMovement", at = @At("HEAD"), argsOnly = true)
+    private boolean utm$ownGround(boolean onGround) {
+        return HumanoidPhysics.ownCollision && (Object) this instanceof LocalPlayer ? HumanoidPhysics.moveGrounded : onGround;
+    }
+}
