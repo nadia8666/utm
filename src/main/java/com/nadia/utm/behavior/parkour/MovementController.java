@@ -45,7 +45,7 @@ public class MovementController {
     }
 
     // TODO: use delta later, for now assuming 1/20 tps.
-    public static final float DELTA = 1f/120f;
+    public static final float DELTA = 1f / 120f;
 
     public static void UpdateSpeed(Vec3 velocity, float delta) {
         // if (Frozen) return;
@@ -76,7 +76,6 @@ public class MovementController {
         }
 
         float yaw = camera.getYRot();
-        player.setYRot(yaw);
         player.setYHeadRot(yaw);
 
         Vec3 velocity = player.getDeltaMovement();
@@ -112,7 +111,7 @@ public class MovementController {
         velocity = horiz.with(Axis.Y, velocity.y);
 
         player.setDeltaMovement(velocity);
-        player.move(MoverType.SELF, velocity);
+        player.move(MoverType.SELF, velocity.scale(DELTA));
     }
 
     public static double acc = 0;
