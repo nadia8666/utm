@@ -9,6 +9,7 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 
 @ForceLoad(dist = Dist.CLIENT)
@@ -133,6 +134,18 @@ public class MovementController {
         velocity = horiz.with(Axis.Y, velocity.y);
     }
 
+    private static Vec3 applyDrag(Vec3 velocity, double dragX) {
+        double x = Math.max(0, 1 - dragX / 120);
+        double y = Math.max(0, 1 - (double) 0 / 120);
+        double exp = DELTA * 120;
+
+        return new Vec3(
+                velocity.x * Math.pow(x, exp),
+                velocity.y * Math.pow(y, exp),
+                velocity.z * Math.pow(x, exp)
+        );
+    }
+
     public static void updateMomentum() {
         // if (Frozen) return;
 
@@ -166,23 +179,21 @@ public class MovementController {
         input = new Vec3(map(mc.options.keyRight.isDown()) - map(mc.options.keyLeft.isDown()), 0, map(mc.options.keyUp.isDown()) - map(mc.options.keyDown.isDown())).normalize(); // auto handles nan!
 
         // prevelocity
+        velocity = velocity.subtract(0, gravity * DELTA, 0);
         updateMomentum();
+
+        velocity = applyDrag(velocity, player.onGround() ? 25 : 0.1);
         accelerateToInput();
 
         // edit velocity
-        velocity = velocity.subtract(0, gravity * DELTA, 0);
-
-        if (mc.options.keyJump.consumeClick() && inCoyote) jump();
-
         stepMovement();
 
         // finalities
-        player.move(MoverType.SELF, velocity.scale(DELTA));
         player.setDeltaMovement(velocity);
+        player.move(MoverType.SELF, velocity.scale(DELTA));
     }
 
     public static double acc = 0;
-    public static long last = now();
 
     public static void onRender(RenderFrameEvent.Pre event) {
         if (mc == null) mc = Minecraft.getInstance();
@@ -191,17 +202,12 @@ public class MovementController {
 
         if (player == null || mc.isPaused()) {
             acc = 0;
-            last = now();
 
             return;
         }
 
-        long now = now();
-
-        acc += (now - last) / 1000f;
+        acc += event.getPartialTick().getRealtimeDeltaTicks() / 20f;
         acc = Math.min(acc, 1); // dont run away now :)
-
-        last = now;
 
         while (acc >= DELTA) {
             onTick();
@@ -209,7 +215,12 @@ public class MovementController {
         }
     }
 
+    public static void processInput(InputEvent.Key event) {
+        while (mc.options.keyJump.consumeClick() && inCoyote) jump();
+    }
+
     static {
         utmEventHost.register(RenderFrameEvent.Pre.class, MovementController::onRender);
+        utmEventHost.register(InputEvent.Key.class, MovementController::processInput);
     }
 }
