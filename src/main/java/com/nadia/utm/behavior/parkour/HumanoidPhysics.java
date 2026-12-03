@@ -1,0 +1,327 @@
+package com.nadia.utm.behavior.parkour;
+
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.Direction.Axis;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public final class HumanoidPhysics {
+    public interface BounceListener {
+        void bounced(Vec3 previous, Vec3 normal, Vec3 current);
+    }
+
+    private static final double BIAS = 0.01;
+    private static final double DRAG_REFERENCE_DELTA = 1.0 / 120.0;
+    private static final double RAW_INFLUENCE_FACTOR = 20;
+    private static final double BUNNY_HOP_WINDOW = 0.1;
+    private static final double MIN_FALL_TIME = 0.08;
+    private static final double WALL_NORMAL_LIMIT = 0.5;
+    private static final double WALL_CONTACT_DAMPING_RATE = 2;
+    private static final double WALL_CONTACT_MAX_DAMPING = 4;
+    private static final double BOUNCE_SCALE = 0.25;
+    private static final double SAVER_BOUNCE_SCALE = 0.8;
+    private static final double BOUNCE_INPUT_LIMIT = 0.5;
+    private static final double TERMINAL_HORIZONTAL = 5000 * Humanoid.STUD;
+    private static final double TERMINAL_FALL = -210 * Humanoid.STUD;
+    private static final double TERMINAL_RISE = 500 * Humanoid.STUD;
+    private static final double COLLISION_EPSILON = 1.0E-6;
+
+    public static boolean grounded = false;
+    public static double lastGroundedTime = 0;
+    public static double lastUngroundedTime = 0;
+    public static double wallContactTime = 0;
+
+    private static boolean headBlocked = false;
+    private static Vec3 published = Vec3.ZERO;
+    private static Vec3 velocityOverride = null;
+    private static Vec3 velocityOverride2 = null;
+    private static final List<Vec3> nudges = new ArrayList<>();
+    private static final List<BounceListener> bounceListeners = new ArrayList<>();
+
+    // api
+    public static void nudge(Vec3 impulse) {
+        nudges.add(impulse);
+    }
+
+    public static void setVelocity(Vec3 velocity) {
+        velocityOverride = velocity;
+    }
+
+    public static void setVelocity2(Vec3 velocity) {
+        velocityOverride2 = velocity;
+    }
+
+    public static void onBounce(BounceListener listener) {
+        bounceListeners.add(listener);
+    }
+
+    public static boolean isGrounded(LocalPlayer player) {
+        return player.onGround() && Humanoid.state != Humanoid.State.JUMPING;
+    }
+
+    public static void reset(LocalPlayer player) {
+        Humanoid.reset();
+        published = player.getDeltaMovement();
+        Humanoid.velocity = published;
+        nudges.clear();
+        velocityOverride = null;
+        velocityOverride2 = null;
+        headBlocked = false;
+        grounded = player.onGround();
+        lastGroundedTime = FixedSim.time;
+        lastUngroundedTime = FixedSim.time;
+        wallContactTime = 0;
+    }
+
+    public static void adoptExternalVelocity(LocalPlayer player) {
+        Vec3 current = player.getDeltaMovement();
+        if (!current.equals(published)) {
+            Humanoid.velocity = current;
+            published = current;
+        }
+    }
+
+    // helpers
+    private static Vec3 flat(Vec3 v) {
+        return new Vec3(v.x, 0, v.z);
+    }
+
+    private static void publish(LocalPlayer player, Vec3 velocity) {
+        player.setDeltaMovement(velocity);
+        published = velocity;
+    }
+
+    private static Vec3 applyDrag(Vec3 v, double drag, double delta) {
+        double factor = Math.pow(Math.max(0, 1 - drag * DRAG_REFERENCE_DELTA), delta / DRAG_REFERENCE_DELTA);
+        return new Vec3(v.x * factor, v.y, v.z * factor);
+    }
+
+    private static Vec3 reflect(Vec3 v, Vec3 normal, double elasticity) {
+        if (elasticity <= 0) return v;
+
+        Vec3 n = normal.normalize();
+        Vec3 ref = v.subtract(n.scale(2 * v.dot(n)));
+        if (elasticity != 1) ref = ref.scale(elasticity).add(v.scale(1 - elasticity));
+        if (ref.length() <= BIAS) return Vec3.ZERO;
+
+        return ref.normalize().scale(Math.min(v.length(), ref.length()));
+    }
+
+    private static Vec3 collisionNormal(Vec3 intended, Vec3 actual) {
+        double blockedX = Math.abs(intended.x) - Math.abs(actual.x);
+        double blockedZ = Math.abs(intended.z) - Math.abs(actual.z);
+
+        if (blockedX > COLLISION_EPSILON || blockedZ > COLLISION_EPSILON)
+            return blockedX >= blockedZ
+                    ? new Vec3(-Math.signum(intended.x), 0, 0)
+                    : new Vec3(0, 0, -Math.signum(intended.z));
+
+        double blockedY = Math.abs(intended.y) - Math.abs(actual.y);
+        if (blockedY > COLLISION_EPSILON) return new Vec3(0, -Math.signum(intended.y), 0);
+
+        return null;
+    }
+
+    // step
+    public static void step(LocalPlayer player) {
+        double delta = FixedSim.TICK_DELTA;
+
+        if (Humanoid.disabled || Humanoid.state == Humanoid.State.NO_PHYSICS) {
+            if (Humanoid.disabled) {
+                if (velocityOverride2 != null) {
+                    Humanoid.velocity = velocityOverride2;
+                    velocityOverride2 = null;
+                } else if (velocityOverride != null) {
+                    Humanoid.velocity = velocityOverride;
+                    velocityOverride = null;
+                }
+                publish(player, Humanoid.velocity);
+            }
+            return;
+        }
+
+        if (Humanoid.frozen) {
+            Humanoid.velocity = Vec3.ZERO;
+            publish(player, Vec3.ZERO);
+            return;
+        }
+
+        Vec3 last = Humanoid.velocity;
+        Vec3 working = last;
+
+        if (velocityOverride2 != null) {
+            working = velocityOverride2;
+            velocityOverride2 = null;
+        }
+
+        // gravity
+        boolean sliding = Humanoid.sliding;
+
+        if (!Humanoid.gravityCancelled) working = working.subtract(0, Humanoid.gravity * delta, 0);
+
+        // ground
+        grounded = isGrounded(player);
+        if (grounded) {
+            lastGroundedTime = FixedSim.time;
+            if (working.y <= 0 && !sliding) working = working.with(Axis.Y, -Humanoid.gravity * delta);
+        } else {
+            lastUngroundedTime = FixedSim.time;
+        }
+
+        if (headBlocked) working = working.with(Axis.Y, Math.min(0, working.y));
+
+        // drag
+        if (working.length() > 0 && (!grounded || FixedSim.time - lastUngroundedTime > BUNNY_HOP_WINDOW)) {
+            double drag = grounded && !Humanoid.falseAirborne ? Humanoid.groundedDrag : Humanoid.airDrag;
+
+            if (!sliding) working = applyDrag(working, drag, delta);
+        }
+
+        // movement influence
+        Vec3 goal = Humanoid.inputVector;
+        double influence = sliding ? Humanoid.slideMoveInfluence
+                : grounded ? Humanoid.groundedMoveInfluence
+                  : Humanoid.moveInfluence;
+        double angledInfluence = 1;
+        Vec3 horizontal = flat(working);
+
+        if (horizontal.length() > Humanoid.walkSpeed)
+            angledInfluence = Math.min(1 - horizontal.normalize().dot(goal), 1);
+
+        if (goal.lengthSqr() > 0) {
+            Vec3 dir = goal.normalize().scale(Humanoid.walkSpeed);
+            double speed = Math.min(delta * RAW_INFLUENCE_FACTOR * influence * angledInfluence, 1);
+
+            if (!sliding) {
+                Vec3 blended = working.lerp(last, angledInfluence).lerp(dir, speed);
+                working = new Vec3(blended.x, working.y, blended.z);
+            } else {
+                working = working.add(dir.scale(speed));
+            }
+        }
+
+        Humanoid.goalDirection = goal;
+
+        // terminal velocity
+        if (working.lengthSqr() > 0) {
+            Vec3 clampedFlat = flat(working);
+            if (clampedFlat.length() > BIAS)
+                clampedFlat = clampedFlat.normalize().scale(Math.min(TERMINAL_HORIZONTAL, clampedFlat.length()));
+
+            working = new Vec3(clampedFlat.x, Math.clamp(working.y, TERMINAL_FALL, TERMINAL_RISE), clampedFlat.z);
+        }
+
+        // move
+        Vec3 target = working;
+        Vec3 intended = working.scale(delta);
+        Vec3 before = player.position();
+
+        player.setDeltaMovement(working);
+        player.move(MoverType.SELF, intended);
+
+        Vec3 actual = player.position().subtract(before);
+        headBlocked = intended.y > 0 && intended.y - actual.y > COLLISION_EPSILON;
+
+        // collision response
+        Vec3 normal = collisionNormal(intended, actual);
+        boolean wallContact = false;
+
+        if (normal != null) {
+            boolean bounce = !sliding;
+            boolean bouncePossible = !sliding && goal.length() <= BOUNCE_INPUT_LIMIT;
+
+            if (normal.y > 1 - BIAS && !Humanoid.bounceOnFlatGround) {
+                bounce = false;
+                bouncePossible = false;
+            }
+
+            Vec3 wallNormal = flat(normal);
+            wallContact = !bouncePossible
+                    && goal.length() > BOUNCE_INPUT_LIMIT
+                    && Math.abs(normal.y) < WALL_NORMAL_LIMIT
+                    && wallNormal.length() > BIAS
+                    && working.dot(normal) < 0;
+
+            Vec3 previous = working;
+            Vec3 reflected = reflect(working, normal, bouncePossible ? Humanoid.elasticity : 0);
+            double scale = bouncePossible ? (Humanoid.saver ? SAVER_BOUNCE_SCALE : BOUNCE_SCALE) : 1;
+            Vec3 bounced = reflected.length() > BIAS
+                    ? reflected.normalize().scale(Math.min(working.length(), reflected.length()) * scale)
+                    : Vec3.ZERO;
+
+            Vec3 bouncedFlat = flat(bounced);
+            double wallNormalSpeed = wallContact ? bouncedFlat.dot(wallNormal.normalize()) : 0;
+
+            if (wallContact && wallNormalSpeed <= -Humanoid.maxSpeed) {
+                double damping = Math.clamp(wallContactTime * WALL_CONTACT_DAMPING_RATE, 0, WALL_CONTACT_MAX_DAMPING);
+                Vec3 normalPart = wallNormal.normalize().scale(wallNormalSpeed);
+                Vec3 tangentPart = bouncedFlat.subtract(normalPart);
+                Vec3 damped = tangentPart.add(normalPart.scale(Math.exp(-damping * delta)));
+
+                bounced = new Vec3(damped.x, bounced.y, damped.z);
+                wallContactTime += delta;
+            } else {
+                wallContactTime = 0;
+            }
+
+            if (bouncePossible && !grounded && Humanoid.saver) {
+                Vec3 lastFlat = flat(last);
+                double speed = lastFlat.length();
+
+                if (speed > BIAS) {
+                    Vec3 keep = flat(bounced).length() > BIAS
+                            ? flat(bounced).normalize().scale(speed)
+                            : lastFlat.normalize().scale(-speed);
+                    bounced = new Vec3(keep.x, bounced.y, keep.z);
+                }
+                // TODO: call ui octaction when speed >= 50 studs
+            }
+
+            boolean keepVertical = !bouncePossible || Math.abs(normal.y) < WALL_NORMAL_LIMIT;
+            working = new Vec3(bounced.x, keepVertical ? working.y : bounced.y, bounced.z);
+
+            if (bouncePossible || wallContact) target = working;
+            if (grounded && working.y < 0) working = flat(working);
+
+            if (bounce) {
+                for (BounceListener listener : bounceListeners) listener.bounced(previous, normal, working);
+            }
+        }
+
+        if (!wallContact) wallContactTime = 0;
+
+        // late override
+        if (velocityOverride != null) {
+            working = velocityOverride;
+            target = velocityOverride;
+            velocityOverride = null;
+        }
+
+        for (Vec3 nudge : nudges) {
+            working = working.add(nudge);
+            target = target.add(nudge);
+        }
+        nudges.clear();
+
+        if (Double.isNaN(target.x + target.y + target.z)) target = last;
+
+        Humanoid.velocity = target;
+        publish(player, target);
+
+        // state
+        if (sliding) {
+            Humanoid.state = Humanoid.State.SLIDING;
+        } else if (working.y <= 0 && FixedSim.time - lastGroundedTime >= MIN_FALL_TIME && !grounded) {
+            Humanoid.state = Humanoid.State.FALLING;
+        } else if (grounded) {
+            double horizontalSpeed = goal.scale(Humanoid.walkThreshold * 2).length();
+
+            if (horizontalSpeed >= Humanoid.walkThreshold) Humanoid.state = Humanoid.State.RUNNING;
+            else if (horizontalSpeed >= 1) Humanoid.state = Humanoid.State.WALKING;
+            else Humanoid.state = Humanoid.State.IDLE;
+        }
+    }
+}
