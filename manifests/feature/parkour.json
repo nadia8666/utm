@@ -1,7 +1,7 @@
 {
   "branch": "feature/parkour",
-  "version": "1.3.0",
-  "tag": "v1.3.0-feature/parkour",
-  "commit": "3ad82b901fa87495494708f00ed77c3e23f5cd11",
-  "downloadUrl": "https://github.com/nadia8666/utm/releases/download/v1.3.0-feature/parkour/utm.jar"
+  "version": "2.0.0",
+  "tag": "v2.0.0-feature/parkour",
+  "commit": "c987b9edb93c2e98ae8c0b0fdc7816c49173208f",
+  "downloadUrl": "https://github.com/nadia8666/utm/releases/download/v2.0.0-feature/parkour/utm.jar"
 }
