@@ -194,6 +194,23 @@ def gitHash = {
     }
 }
 
+def gitBranch = {
+    def githubBranch = System.getenv("GITHUB_REF_NAME")
+    if (githubBranch != null && !githubBranch.trim().isEmpty()) {
+        return githubBranch
+    }
+
+    try {
+        def result = providers.exec {
+            commandLine 'git', 'rev-parse', '--abbrev-ref', 'HEAD'
+            ignoreExitValue = true
+        }.standardOutput.asText.get().trim()
+
+        return (result != null && !result.isEmpty()) ? result : "UNKNOWN"
+    } catch (Exception ignored) {
+        return "UNKNOWN"
+    }
+}
 
 
 tasks.named('processResources', ProcessResources).configure {
@@ -206,7 +223,8 @@ tasks.named('processResources', ProcessResources).configure {
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
-            git_hash               : gitHash()
+            git_hash  : gitHash(),
+            git_branch: gitBranch()
     ]
 
     // hey so warning if we ever decide to use private maven things or environment variables rewrite this to exclude them because otherwise they become public in every log.

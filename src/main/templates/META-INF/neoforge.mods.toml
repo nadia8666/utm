@@ -31,6 +31,7 @@ enumExtensions = "META-INF/utm_enums.json"
 
 [modproperties.utm]
 gitHash="${git_hash}"
+gitBranch = "${git_branch}"
 
 [[mixins]]
 config="utm.mixins.json"
