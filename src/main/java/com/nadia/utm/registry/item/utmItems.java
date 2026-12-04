@@ -10,7 +10,6 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.level.block.TorchBlock;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -77,7 +76,10 @@ public class utmItems {
             MUSIC_DISC_UNDERTALE = register("music_disc_undertale", new Item.Properties()
                     .stacksTo(1).rarity(Rarity.EPIC).jukeboxPlayable(utmSongs.UNDERTALE)).disc().tags(Tags.Items.MUSIC_DISCS),
             MUSIC_DISC_UNDERTALE2 = register("music_disc_undertale2", new Item.Properties()
-                    .stacksTo(1).rarity(Rarity.EPIC).jukeboxPlayable(utmSongs.UNDERTALE2)).disc().tags(Tags.Items.MUSIC_DISCS);
+                    .stacksTo(1).rarity(Rarity.EPIC).jukeboxPlayable(utmSongs.UNDERTALE2)).disc().tags(Tags.Items.MUSIC_DISCS),
+            MUSIC_DISC_WOODS = register("music_disc_woods", new Item.Properties()
+                    .stacksTo(1).rarity(utmRarities.BLUE.getValue()).jukeboxPlayable(utmSongs.WOODS)).disc().tags(Tags.Items.MUSIC_DISCS);
+
 
     // fluid
     public static final utmItemContainer<BucketItem> LIQUID_OXYGEN_BUCKET = register("liquid_oxygen_bucket",
@@ -147,8 +149,8 @@ public class utmItems {
     public static final utmItemContainer<BappleItem> BAPPLE = register("bapple", // neebs dlue
             () -> new BappleItem(new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().nutrition(-2).saturationModifier(-8132023).fast().build()).rarity(utmRarities.BLUE.getValue()))).generated();
 
-    public static final utmItemContainer<Item> YELLOW_COAL = register("yellow_coal").generated();
-    public static final utmItemContainer<Item> NICE_TORCH = register("nice_torch").generated();
+    //public static final utmItemContainer<Item> YELLOW_COAL = register("yellow_coal").generated();
+    //public static final utmItemContainer<Item> NICE_TORCH = register("nice_torch").generated();
 
 
     //TODO: IMPORTANT!!!! START PUTTING WATER AS OUTPUT IN ANTIWATER RECIPES! IMPORTANT! START DOING THAT!

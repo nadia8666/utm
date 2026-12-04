@@ -1,8 +1,9 @@
 package com.nadia.utm.datagen.providers;
 
-import com.nadia.utm.registry.loot.AddItemModifier;
 import com.nadia.utm.registry.item.utmItems;
+import com.nadia.utm.registry.loot.AddItemModifier;
 import com.nadia.utm.registry.loot.ReplaceItemModifier;
+import net.minecraft.advancements.critereon.EntityFlagsPredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.NbtPredicate;
 import net.minecraft.core.HolderLookup;
@@ -101,7 +102,7 @@ public class utmGlobalLootModifiersProvider extends GlobalLootModifierProvider {
                         LootItemEntityPropertyCondition.hasProperties(
                                 LootContext.EntityTarget.THIS,
                                 EntityPredicate.Builder.entity()
-                                        .flags(net.minecraft.advancements.critereon.EntityFlagsPredicate.Builder.flags()
+                                        .flags(EntityFlagsPredicate.Builder.flags()
                                                 .setIsBaby(true))
                         ).build()
                 },
@@ -124,6 +125,13 @@ public class utmGlobalLootModifiersProvider extends GlobalLootModifierProvider {
                         ).build()
                 },
                 utmItems.MUSIC_DISC_UNDERTALE.ITEM().get()
+        ));
+
+        add("music_disc_woods_warden", new AddItemModifier(
+                new LootItemCondition[]{
+                        LootTableIdCondition.builder(ResourceLocation.withDefaultNamespace("entities/warden")).build(),
+                },
+                utmItems.MUSIC_DISC_WOODS.ITEM().get()
         ));
     }
 }

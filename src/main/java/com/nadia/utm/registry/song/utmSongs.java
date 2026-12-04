@@ -10,6 +10,7 @@ public class utmSongs {
     public static final ResourceKey<JukeboxSong> LAVA_CHICKEN = create("lava_chicken");
     public static final ResourceKey<JukeboxSong> UNDERTALE = create("undertale");
     public static final ResourceKey<JukeboxSong> UNDERTALE2 = create("undertale2");
+    public static final ResourceKey<JukeboxSong> WOODS = create("woods");
 
     private static ResourceKey<JukeboxSong> create(String name) {
         return ResourceKey.create(Registries.JUKEBOX_SONG, utm.key(name));

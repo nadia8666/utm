@@ -1,0 +1,10 @@
+{
+  "type": "utm:add_item",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:entities/warden"
+    }
+  ],
+  "item": "utm:music_disc_woods"
+}
