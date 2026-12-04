@@ -2,58 +2,71 @@ name: release
 
 on:
   push:
-    branches: ["main", "dev"]
+    branches: [ "**" ]
 
 permissions:
   contents: write
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
+    if: github.ref_name != 'update-manifest'
     runs-on: ubuntu-latest
+    env:
+      BRANCH_NAME: ${{ github.ref_name }}
+      COMMIT_SHA: ${{ github.sha }}
+
     steps:
-      - name: Checkout repository
+      - name: checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           fetch-tags: true
 
-      - name: Setup JDK 21
+      - name: setup jdk 21
         uses: actions/setup-java@v4
         with:
           java-version: '21'
           distribution: 'temurin'
 
-      - name: Setup Gradle
+      - name: setup gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Make Gradle wrapper executable
+      - name: make gradle wrapper executable
         run: chmod +x ./gradlew
 
-      - name: Get version
-        id: get_version
+      - name: get version
         run: |
-          VERSION=$(grep "mod_version" gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
-          echo "MOD_VERSION=$VERSION" >> $GITHUB_ENV
-          
-          if [[ "$VERSION" == *"dev"* ]]; then
-            echo "IS_PRERELEASE=true" >> $GITHUB_ENV
+          VERSION=$(grep "^mod_version=" gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          TAG="v${VERSION}-${BRANCH_NAME}"
+
+          echo "MOD_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+
+          if [[ "$BRANCH_NAME" == "main" ]]; then
+            echo "IS_PRERELEASE=false" >> "$GITHUB_ENV"
+            echo "IS_LATEST=true" >> "$GITHUB_ENV"
           else
-            echo "IS_PRERELEASE=false" >> $GITHUB_ENV
+            echo "IS_PRERELEASE=true" >> "$GITHUB_ENV"
+            echo "IS_LATEST=false" >> "$GITHUB_ENV"
           fi
 
-      - name: Build with Gradle
+      - name: build with gradle
         run: ./gradlew build
 
-      - name: Update tag
+      - name: update tag
         run: |
-          git tag -f ${{ env.MOD_VERSION }} ${{ github.sha }}
-          git push -f origin refs/tags/${{ env.MOD_VERSION }}
+          git tag -f "$RELEASE_TAG" "$COMMIT_SHA"
+          git push -f origin "refs/tags/$RELEASE_TAG"
 
-      - name: Update release
+      - name: update release
         uses: ncipollo/release-action@v1
         with:
-          tag: ${{ env.MOD_VERSION }}
-          name: v${{ env.MOD_VERSION }}
+          tag: ${{ env.RELEASE_TAG }}
+          name: ${{ env.RELEASE_TAG }}
           commit: ${{ github.sha }}
 
           generateReleaseNotes: true
@@ -61,9 +74,104 @@ jobs:
 
           allowUpdates: true
           replacesArtifacts: true
-          makeLatest: true
+          makeLatest: ${{ env.IS_LATEST }}
 
           artifacts: "build/libs/utm.jar"
 
           token: ${{ secrets.GITHUB_TOKEN }}
         if: success()
+
+  update_manifest:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: checkout source branch
+        uses: actions/checkout@v4
+
+      - name: get release information
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH_NAME: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          VERSION=$(grep "^mod_version=" gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          TAG="v${VERSION}-${BRANCH_NAME}"
+
+          TAG_ENCODED=$(jq -rn --arg tag "$TAG" '$tag | @uri')
+
+          DOWNLOAD_URL=$(gh api \
+            "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG_ENCODED}" \
+            --jq '.assets[] | select(.name == "utm.jar") | .browser_download_url')
+
+          if [[ -z "$DOWNLOAD_URL" ]]; then
+            echo "could not find utm.jar for $TAG"
+            exit 1
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "download_url=$DOWNLOAD_URL" >> "$GITHUB_OUTPUT"
+
+      - name: checkout manifest branch
+        uses: actions/checkout@v4
+        with:
+          ref: update-manifest
+          path: manifest-repo
+          persist-credentials: true
+
+      - name: update manifest
+        working-directory: manifest-repo
+        env:
+          BRANCH_NAME: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          VERSION: ${{ steps.release.outputs.version }}
+          TAG: ${{ steps.release.outputs.tag }}
+          DOWNLOAD_URL: ${{ steps.release.outputs.download_url }}
+        run: |
+          MANIFEST_PATH="manifests/${BRANCH_NAME}.json"
+
+          mkdir -p "$(dirname "$MANIFEST_PATH")"
+
+          jq -n \
+            --arg branch "$BRANCH_NAME" \
+            --arg version "$VERSION" \
+            --arg tag "$TAG" \
+            --arg commit "$COMMIT_SHA" \
+            --arg downloadUrl "$DOWNLOAD_URL" \
+            '{
+              branch: $branch,
+              version: $version,
+              tag: $tag,
+              commit: $commit,
+              downloadUrl: $downloadUrl
+            }' > "$MANIFEST_PATH"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add "$MANIFEST_PATH"
+
+          if git diff --cached --quiet; then
+            echo "version unchanged"
+            exit 0
+          fi
+
+          git commit -m "update ${BRANCH_NAME} manifest"
+
+          for attempt in {1..5}; do
+            git fetch origin update-manifest
+            git rebase origin/update-manifest
+
+            if git push origin HEAD:update-manifest; then
+              exit 0
+            fi
+
+            echo "push failed"
+            sleep 2
+          done
+
+          echo "failed to push"
+          exit 1
+
