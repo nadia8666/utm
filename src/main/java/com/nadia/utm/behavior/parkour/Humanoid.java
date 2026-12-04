@@ -5,7 +5,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Humanoid {
     public enum State {NO_PHYSICS, IDLE, RUNNING, WALKING, JUMPING, FALLING, SLIDING}
 
-    public static final double STUD = 0.28;
+    public static final double SCALE = 0.28;
 
     // state
     public static State state = State.IDLE;
@@ -15,9 +15,9 @@ public final class Humanoid {
     public static Vec3 goalDirection = Vec3.ZERO;
 
     // tuning
-    public static double walkSpeed = 16 * STUD;
-    public static double maxSpeed = 32 * STUD;
-    public static double gravity = 196.5 * STUD;
+    public static double walkSpeed = 16 * SCALE;
+    public static double maxSpeed = 32 * SCALE;
+    public static double gravity = 196.5 * SCALE;
     public static double groundedDrag = 25;
     public static double airDrag = 1.5;
     public static double moveInfluence = 0.1;
@@ -32,7 +32,6 @@ public final class Humanoid {
     public static boolean gravityCancelled = false;
     public static boolean sliding = false;
     public static boolean falseAirborne = false;
-    public static boolean saver = false;
     public static boolean bounceOnFlatGround = false;
 
     public static void reset() {

@@ -1,15 +1,16 @@
 package com.nadia.utm.networking;
 
 import com.nadia.utm.client.ui.TabMenuLayer;
+import com.nadia.utm.entity.projectile.DroplessArrow;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.events.OxygenPayloadEvent;
 import com.nadia.utm.event.events.SyncSealedDataEvent;
 import com.nadia.utm.event.utmEventHost;
 import com.nadia.utm.gui.GlintMenu;
 import com.nadia.utm.networking.payloads.*;
-import com.nadia.utm.entity.projectile.DroplessArrow;
 import com.nadia.utm.registry.attachment.utmAttachments;
 import com.nadia.utm.registry.item.tool.utmTools;
+import com.nadia.utm.registry.sound.utmSounds;
 import com.nadia.utm.util.TickUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.PacketFlow;
@@ -30,7 +31,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
-import com.nadia.utm.registry.sound.utmSounds;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
@@ -152,46 +152,39 @@ public class utmNetworking {
                 ItemStack itemstack = player.getMainHandItem();
                 Entity target = slevel.getEntity(UUID.fromString(targetUUID));
                 if (target instanceof LivingEntity entity) {
-                  //  TickUtil.runIn(0, () -> {
+                    //  TickUtil.runIn(0, () -> {
                     slevel.playSound(null, entity.getX(), entity.getY(), entity.getZ(), utmSounds.SR_BOXING, player.getSoundSource(), 0.25F, 1.0F);
-            //        entity.invulnerableTime=delay; //change dis ish
-                 //   }, slevel);
+                    //        entity.invulnerableTime=delay; //change dis ish
+                    //   }, slevel);
                 }
             }
         }));
-        REGISTRAR.playBidirectional(
-                GetOxygenPayload.TYPE,
-                GetOxygenPayload.CODEC,
-                (payload, context) -> {
-                    if (context.flow() == PacketFlow.SERVERBOUND) {
-                        context.enqueueWork(() -> {
-                            UUID uuid = UUID.fromString(payload.id());
-                            Player player = context.player();
-                            if (player.level() instanceof ServerLevel level && player instanceof ServerPlayer sPlayer) {
-                                Entity entity = level.getEntity(uuid);
-                                if (entity != null) {
-                                    Integer oxygen = entity.getExistingDataOrNull(utmAttachments.TEMPORARY_OXYGEN);
-                                    if (oxygen == null)
-                                        oxygen = -1;
-                                    context.reply(new GetOxygenPayload(payload.id(), oxygen));
-                                }
-                            }
-                        });
-                    } else {
-                        context.enqueueWork(() -> NeoForge.EVENT_BUS.post(new OxygenPayloadEvent(payload)));
+        REGISTRAR.playBidirectional(GetOxygenPayload.TYPE, GetOxygenPayload.CODEC, (payload, context) -> {
+            if (context.flow() == PacketFlow.SERVERBOUND) {
+                context.enqueueWork(() -> {
+                    UUID uuid = UUID.fromString(payload.id());
+                    Player player = context.player();
+                    if (player.level() instanceof ServerLevel level && player instanceof ServerPlayer sPlayer) {
+                        Entity entity = level.getEntity(uuid);
+                        if (entity != null) {
+                            Integer oxygen = entity.getExistingDataOrNull(utmAttachments.TEMPORARY_OXYGEN);
+                            if (oxygen == null) oxygen = -1;
+                            context.reply(new GetOxygenPayload(payload.id(), oxygen));
+                        }
                     }
-                }
-        );
+                });
+            } else {
+                context.enqueueWork(() -> NeoForge.EVENT_BUS.post(new OxygenPayloadEvent(payload)));
+            }
+        });
 
         for (Runnable c : CALLBACKS)
             c.run();
     }
 
     public static void addCallback(Runnable c) {
-        if (REGISTRAR != null)
-            c.run();
-        else
-            CALLBACKS.add(c);
+        if (REGISTRAR != null) c.run();
+        else CALLBACKS.add(c);
     }
 
     static {

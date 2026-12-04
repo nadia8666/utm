@@ -54,6 +54,9 @@ public class utmKeyMappings {
     public static final KeyMapping DASH = map("key.utm.dash", InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_2,
             "key.categories.utm_parkour");
 
+    public static final KeyMapping DOWNMOVE = map("key.utm.downmove", GLFW.GLFW_KEY_LEFT_SHIFT,
+            "key.categories.utm_parkour");
+
     static {
         utmEventHost.register(RegisterKeyMappingsEvent.class, event -> KEYMAPS.forEach(event::register));
     }

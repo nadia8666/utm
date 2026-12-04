@@ -1,0 +1,113 @@
+package com.nadia.utm.behavior.parkour;
+
+import com.nadia.utm.registry.input.utmKeyMappings;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+
+import java.util.EnumMap;
+import java.util.EnumSet;
+
+public final class Binds {
+    public enum Bind {UPMOVE, DOWNMOVE, DASH}
+
+    private static final EnumMap<Bind, Double> down = new EnumMap<>(Bind.class);
+    private static final EnumMap<Bind, Double> sticky = new EnumMap<>(Bind.class);
+    private static final EnumSet<Bind> suppressed = EnumSet.noneOf(Bind.class);
+
+    public static boolean isDown(Bind bind) {
+        return down.containsKey(bind);
+    }
+
+    public static double downTime(Bind bind) {
+        return down.getOrDefault(bind, -1.0);
+    }
+
+    public static boolean sticky(Bind bind) {
+        return sticky.containsKey(bind);
+    }
+
+    public static double stickyTime(Bind bind) {
+        return sticky.getOrDefault(bind, -1.0);
+    }
+
+    public static void clearSticky(Bind bind) {
+        sticky.remove(bind);
+    }
+
+    public static void forceUp(Bind bind) {
+        down.remove(bind);
+        suppressed.add(bind);
+    }
+
+    public static void reset() {
+        down.clear();
+        sticky.clear();
+        suppressed.clear();
+    }
+
+    private static KeyMapping key(Minecraft mc, Bind bind) {
+        return switch (bind) {
+            case UPMOVE -> mc.options.keyJump;
+            case DOWNMOVE -> utmKeyMappings.DOWNMOVE;
+            case DASH -> utmKeyMappings.DASH;
+        };
+    }
+
+    public static void drain(Minecraft mc, LocalPlayer p) {
+        for (Bind bind : Bind.values()) {
+            if (mc.screen != null) {
+                if (isDown(bind)) release(bind, p);
+                continue;
+            }
+
+            KeyMapping key = key(mc, bind);
+
+            boolean nowDown = key.isDown();
+
+            if (!nowDown) suppressed.remove(bind);
+            if (nowDown && !isDown(bind) && !suppressed.contains(bind)) {
+                press(bind, p);
+                down.put(bind, FixedSim.time);
+            }
+            if (!nowDown && isDown(bind)) release(bind, p);
+        }
+    }
+
+    private static void press(Bind bind, LocalPlayer p) {
+        double now = FixedSim.time;
+
+        down.put(bind, now);
+        sticky.put(bind, now);
+        suppressed.remove(bind);
+
+        switch (bind) {
+            case UPMOVE -> {
+                Actor.lastJumpBuffer = now;
+                if (!Actor.frozenInputsDisabled()) Queries.onUpPressed(p);
+            }
+            case DOWNMOVE -> Queries.onDownPressed(p);
+            case DASH -> {
+                if (!Actor.frozenInputsDisabled()) Dash.press();
+            }
+        }
+    }
+
+    private static void release(Bind bind, LocalPlayer p) {
+        double now = FixedSim.time;
+
+        down.remove(bind);
+
+        switch (bind) {
+            case DOWNMOVE -> {
+                Actor.lastPreparing = now;
+                Actor.preparingClearAt = now + 0.1;
+            }
+            case DASH -> {
+                if (!(Wallrun.active && Wallrun.wallboostAttempt)) Dash.release(false);
+            }
+            default -> {
+            }
+        }
+    }
+}

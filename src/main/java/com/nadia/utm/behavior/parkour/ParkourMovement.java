@@ -4,18 +4,19 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
+// TODO: merge this and the humanoid modules into actor
 public final class ParkourMovement {
     private static float easeOutCirc(float alpha) {
         alpha = Math.clamp(alpha, 0, 1) - 1f;
         return (float) Math.sqrt(1f - (alpha * alpha));
     }
 
-    private static float inverseLerp(float a, float b, float value) {
-        return (value - a) / (b - a);
+    private static float inverseLerp(float value) {
+        return (value - ParkourMovement.BASE_MOMENTUM) / (ParkourMovement.MAX_MOMENTUM - ParkourMovement.BASE_MOMENTUM);
     }
 
-    private static float lerp(float a, float b, float value) {
-        return a + (b - a) * value;
+    private static float lerp(float a, float value) {
+        return a + (ParkourMovement.BASE_MOMENTUM - a) * value;
     }
 
     // constants
@@ -33,8 +34,6 @@ public final class ParkourMovement {
     public static final double JUMP_HOLD_WINDOW = 0.05;
 
     public static final double GRAVITY = 75 * 0.28;
-    public static final double GROUNDED_DRAG = 25;
-    public static final double AIR_DRAG = 0.1;
 
     // variables
     public static float momentum = BASE_MOMENTUM;
@@ -44,7 +43,6 @@ public final class ParkourMovement {
     public static boolean jumpDecayActive = false;
     public static double jumpDecayStart = 0;
     public static float jumpFloatPower = 3;
-    public static float jumpPower = 0;
     public static float activeFloatPower = 0;
     public static double gravity = GRAVITY;
 
@@ -57,30 +55,12 @@ public final class ParkourMovement {
         gravity = GRAVITY;
     }
 
-    public static void jump(LocalPlayer player) {
-        inCoyote = false;
-        HumanoidPhysics.grounded = false;
-        player.setOnGround(false);
-        Humanoid.state = Humanoid.State.JUMPING;
-
-        Vec3 v = Humanoid.velocity;
-
-        jumpPower = JUMP_POWER_BASE + momentum * JUMP_SPEED_INFLUENCE;
-        activeFloatPower = jumpPower * jumpFloatPower;
-
-        float yVel = (float) Math.max(0, v.y) + jumpPower;
-        Humanoid.velocity = new Vec3(v.x, yVel, v.z);
-
-        jumpDecayActive = true;
-        jumpDecayStart = FixedSim.time;
-    }
-
     private static void updateMomentum() {
-        // if (Frozen) return;
+        if (Actor.frozen()) return;
 
         Vec3 v = Humanoid.velocity;
         float flatSpeed = (float) Math.hypot(v.x, v.z);
-        float alpha = Math.clamp(inverseLerp(BASE_MOMENTUM, MAX_MOMENTUM, momentum), 0, 1);
+        float alpha = Math.clamp(inverseLerp(momentum), 0, 1);
         timeUnderSlowFloor = flatSpeed <= SLOW_MOMENTUM_FLOOR ? timeUnderSlowFloor + DELTA : 0;
 
         if (inCoyote) {
@@ -89,7 +69,7 @@ public final class ParkourMovement {
                 momentum += Math.max(MOMENTUM_ACCEL_FLOOR, (1 - easeOutCirc(alpha)) * MOMENTUM_ACCEL_COEFF) * DELTA;
             else if (flatSpeed < keepUp) momentum -= (0.25f + alpha * 0.75f) * 0.28f * DELTA;
 
-            if (timeUnderSlowFloor > 0.2f) momentum = lerp(momentum, BASE_MOMENTUM, (float) (1 - Math.exp(-8 * DELTA)));
+            if (timeUnderSlowFloor > 0.2f) momentum = lerp(momentum, (float) (1 - Math.exp(-8 * DELTA)));
         }
 
         momentum = Math.clamp(momentum, BASE_MOMENTUM, MOMENTUM_CAP);
@@ -98,23 +78,18 @@ public final class ParkourMovement {
     public static void prePhysics(Minecraft mc, LocalPlayer player) {
         inCoyote = HumanoidPhysics.isGrounded(player) || (Humanoid.velocity.y > 0 && inCoyote);
 
-        while (mc.options.keyJump.consumeClick()) {
-            if (inCoyote) jump(player);
-        }
-
         updateMomentum();
 
-        Humanoid.walkSpeed = momentum;
+        Humanoid.walkSpeed = Actor.frozen() ? 0 : Powerslide.active ? Powerslide.velocity.length() : Actor.speed();
         Humanoid.maxSpeed = MAX_MOMENTUM;
-        Humanoid.gravity = gravity;
-        Humanoid.groundedDrag = GROUNDED_DRAG;
-        Humanoid.airDrag = AIR_DRAG;
     }
 
     public static void postPhysics(Minecraft mc) {
         if (!jumpDecayActive) return;
 
-        if ((FixedSim.time - jumpDecayStart >= JUMP_HOLD_WINDOW && !mc.options.keyJump.isDown()) || activeFloatPower <= 0) {
+        boolean released = FixedSim.time - jumpDecayStart >= JUMP_HOLD_WINDOW && !Binds.isDown(Binds.Bind.UPMOVE);
+
+        if (Actor.ground || !Actor.isJumping() || released || activeFloatPower <= 0) {
             jumpDecayActive = false;
             gravity = GRAVITY;
             return;
