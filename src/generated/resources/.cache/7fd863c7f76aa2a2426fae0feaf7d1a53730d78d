@@ -1,7 +1,7 @@
-// 1.21.1	2026-07-15T23:25:28.6213326	Tags for minecraft:item mod id utm
+// 1.21.1	2026-12-03T18:14:16.4640476	Tags for minecraft:item mod id utm
 96838609d2e28c88dcd55c76096fa0c6cab38f56 data/c/tags/item/buckets.json
 70be7d67c505f7fd52e610256d85083b43aced76 data/c/tags/item/enchantables.json
-79fbd85c27ce5793dbbaaae6d5c126bf542b6f4b data/c/tags/item/music_discs.json
+869fc27cba192921704fb867148e1b1ddbc10b6c data/c/tags/item/music_discs.json
 d2b273c656d3df662d72e9250b2eb9a40a66cb10 data/c/tags/item/tools/shield.json
 6cd88e214573b659c707666abea9d2e53d37d1ef data/minecraft/tags/item/anvil.json
 c0deb5e075f3767f4d126778320fefc3168e0711 data/minecraft/tags/item/axes.json

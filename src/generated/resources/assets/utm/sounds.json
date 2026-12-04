@@ -41,6 +41,15 @@
     ],
     "subtitle": "jukebox_song.utm.undertale2"
   },
+  "music_disc_woods": {
+    "sounds": [
+      {
+        "name": "utm:records/woods",
+        "stream": true
+      }
+    ],
+    "subtitle": "jukebox_song.utm.woods"
+  },
   "pkfrs": {
     "sounds": [
       "utm:sfx/pkfirebegin"
