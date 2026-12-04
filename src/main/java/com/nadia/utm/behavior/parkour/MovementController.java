@@ -5,9 +5,9 @@ import com.nadia.utm.event.utmEventHost;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 
+// TODO: same deal with merging this
 @ForceLoad(dist = Dist.CLIENT)
 public class MovementController {
     private static LocalPlayer bound;
@@ -18,6 +18,16 @@ public class MovementController {
         HumanoidPhysics.reset(player);
         HumanoidVisual.reset(player);
         ParkourMovement.reset();
+        Binds.reset();
+        Actor.reset();
+        Dash.reset();
+        Powerslide.reset();
+        Dropdown.reset();
+        Climb.reset();
+        Wallrun.reset();
+        Landing.reset();
+        Queries.reset();
+        Coil.reset();
     }
 
     private static void step() {
@@ -25,7 +35,18 @@ public class MovementController {
 
         HumanoidVisual.beginStep(bound);
         HumanoidPhysics.adoptExternalVelocity(bound);
+        Binds.drain(mc, bound);
         HumanoidInput.sample(mc, bound);
+        Actor.update(mc, bound);
+
+        Queries.step(bound);
+        Dash.step();
+        Powerslide.step(bound);
+        Dropdown.step(bound);
+        Climb.step(bound);
+        Wallrun.step(bound);
+        Coil.step();
+
         ParkourMovement.prePhysics(mc, bound);
         HumanoidPhysics.step(bound);
         ParkourMovement.postPhysics(mc);
@@ -52,6 +73,6 @@ public class MovementController {
         FixedSim.addHook(FixedSim.Hook.AFTER_STEP, () -> HumanoidVisual.applyVisual(bound));
 
         utmEventHost.register(RenderFrameEvent.Pre.class, MovementController::onRender);
-        utmEventHost.register(ClientTickEvent.Pre.class, event -> HumanoidVisual.tickBob(Minecraft.getInstance()));
+        utmEventHost.register(RenderFrameEvent.Pre.class, event -> HumanoidVisual.tickBob(Minecraft.getInstance()));
     }
 }

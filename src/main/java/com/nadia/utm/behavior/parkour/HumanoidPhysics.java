@@ -25,16 +25,15 @@ public final class HumanoidPhysics {
     private static final double WALL_CONTACT_DAMPING_RATE = 2;
     private static final double WALL_CONTACT_MAX_DAMPING = 4;
     private static final double BOUNCE_SCALE = 0.25;
-    private static final double SAVER_BOUNCE_SCALE = 0.8;
     private static final double BOUNCE_INPUT_LIMIT = 0.5;
-    private static final double TERMINAL_HORIZONTAL = 5000 * Humanoid.STUD;
-    private static final double TERMINAL_FALL = -210 * Humanoid.STUD;
-    private static final double TERMINAL_RISE = 500 * Humanoid.STUD;
+    private static final double TERMINAL_HORIZONTAL = 5000 * Humanoid.SCALE;
+    private static final double TERMINAL_FALL = -210 * Humanoid.SCALE;
+    private static final double TERMINAL_RISE = 500 * Humanoid.SCALE;
     private static final double COLLISION_EPSILON = 1.0E-6;
-    private static final double GROUNDED_STEP_HEIGHT = 1.0;
-    private static final double AIRBORNE_STEP_HEIGHT = 1.0;
-    private static final double GROUND_SNAP_SPEED = 1 * Humanoid.STUD;
-    private static final double GROUNDED_MARGIN = 1 * Humanoid.STUD;
+    private static final double GROUNDED_STEP_HEIGHT = 0.85;
+    private static final double AIRBORNE_STEP_HEIGHT = 0.85;
+    private static final double GROUND_SNAP_SPEED = 1 * Humanoid.SCALE;
+    private static final double GROUNDED_MARGIN = 1 * Humanoid.SCALE;
     private static final double GROUND_PROBE = 1.0E-3;
     private static final double STAIR_INFLUENCE = 20;
     private static final double SLIDING_STAIR_INFLUENCE = 50;
@@ -44,6 +43,7 @@ public final class HumanoidPhysics {
 
     public static boolean ownCollision = false;
     public static boolean moveGrounded = false;
+    public static boolean disableGrounding = false;
     public static double stepOffset = 0;
 
     public static boolean grounded = false;
@@ -76,7 +76,7 @@ public final class HumanoidPhysics {
     }
 
     public static boolean isGrounded(LocalPlayer player) {
-        return player.onGround() && Humanoid.state != Humanoid.State.JUMPING;
+        return player.onGround() && Humanoid.state != Humanoid.State.JUMPING && !disableGrounding;
     }
 
     public static void reset(LocalPlayer player) {
@@ -144,6 +144,10 @@ public final class HumanoidPhysics {
     }
 
     // collision
+    public static Vec3 sweep(LocalPlayer player, Vec3 move) {
+        return collide(player, player.getBoundingBox(), move);
+    }
+
     private static Vec3 collide(LocalPlayer player, AABB box, Vec3 move) {
         if (move.lengthSqr() == 0) return move;
 
@@ -341,7 +345,7 @@ public final class HumanoidPhysics {
 
             Vec3 previous = working;
             Vec3 reflected = reflect(working, normal, bouncePossible ? Humanoid.elasticity : 0);
-            double scale = bouncePossible ? (Humanoid.saver ? SAVER_BOUNCE_SCALE : BOUNCE_SCALE) : 1;
+            double scale = bouncePossible ? BOUNCE_SCALE : 1;
             Vec3 bounced = reflected.length() > BIAS
                     ? reflected.normalize().scale(Math.min(working.length(), reflected.length()) * scale)
                     : Vec3.ZERO;
@@ -359,18 +363,6 @@ public final class HumanoidPhysics {
                 wallContactTime += delta;
             } else {
                 wallContactTime = 0;
-            }
-
-            if (bouncePossible && !grounded && Humanoid.saver) {
-                Vec3 lastFlat = flat(last);
-                double speed = lastFlat.length();
-
-                if (speed > BIAS) {
-                    Vec3 keep = flat(bounced).length() > BIAS
-                            ? flat(bounced).normalize().scale(speed)
-                            : lastFlat.normalize().scale(-speed);
-                    bounced = new Vec3(keep.x, bounced.y, keep.z);
-                }
             }
 
             boolean keepVertical = !bouncePossible || Math.abs(normal.y) < WALL_NORMAL_LIMIT;

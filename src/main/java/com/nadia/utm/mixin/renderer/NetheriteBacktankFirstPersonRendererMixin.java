@@ -41,16 +41,13 @@ public abstract class NetheriteBacktankFirstPersonRendererMixin {
     @Overwrite
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onRenderPlayerHand(RenderArmEvent event) {
-        if (!utm$getActive() || !utmClientConfig.NETHERITE_BACKTANK_ARM.get())
-            return;
+        if (!utm$getActive() || !utmClientConfig.NETHERITE_BACKTANK_ARM.get()) return;
 
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         MultiBufferSource buffer = event.getMultiBufferSource();
         assert player != null;
-        if (!(mc.getEntityRenderDispatcher()
-                .getRenderer(player) instanceof PlayerRenderer pr))
-            return;
+        if (!(mc.getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer pr)) return;
 
         PlayerModel<AbstractClientPlayer> model = pr.getModel();
         model.attackTime = 0.0F;
@@ -59,10 +56,7 @@ public abstract class NetheriteBacktankFirstPersonRendererMixin {
         model.setupAnim(player, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
         ModelPart armPart = event.getArm() == HumanoidArm.LEFT ? model.leftSleeve : model.rightSleeve;
         armPart.xRot = 0.0F;
-
-        armPart.render(event.getPoseStack(), buffer.getBuffer(RenderType.entitySolid(utm$getArmorLoc())),
-                LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-
+        armPart.render(event.getPoseStack(), buffer.getBuffer(RenderType.entitySolid(utm$getArmorLoc())), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         event.setCanceled(true);
     }
 }

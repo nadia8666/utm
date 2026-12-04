@@ -1,0 +1,118 @@
+package com.nadia.utm.behavior.parkour;
+
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.Vec3;
+
+public final class Powerslide {
+    public static final double S = Actor.SCALE;
+    public static final double COOLDOWN = 1;
+    public static final double FRICTION_FACTOR = 2;
+    public static final double FRICTIONLESS_WINDOW = 0.2;
+    public static final double MIN_SPEED = 8 * S;
+
+    public static boolean active = false;
+    public static Vec3 velocity = Vec3.ZERO;
+    public static double last = 0;
+    public static double entrySpeed = 0;
+
+    private static double lastPowerslide = 0;
+
+    public static void reset() {
+        active = false;
+        velocity = Vec3.ZERO;
+        last = 0;
+        entrySpeed = 0;
+    }
+
+    public static void stop() {
+        if (!active) return;
+
+        last = FixedSim.time;
+        active = false;
+    }
+
+    public static boolean start(LocalPlayer p) {
+        double now = FixedSim.time;
+
+        if (!((Actor.ground || Actor.withinCoyote()) && !Actor.frozen() && !active && now - last > COOLDOWN))
+            return false;
+
+        if (Actor.flat(Actor.velocity).length() <= 0) {
+            Actor.setVelocity(Actor.velocity.add(Actor.rootLook(p)));
+            Actor.velocity = Humanoid.velocity;
+        }
+
+        double mult = Actor.clamp((now - lastPowerslide - 1.0 / 30.0) * 2, 0, 1) * 0.5 + 1;
+
+        Vec3 vel = Actor.velocity;
+        vel = new Vec3(vel.x, Math.max(0, vel.y), vel.z);
+
+        lastPowerslide = now;
+        active = true;
+        entrySpeed = vel.length();
+        velocity = vel.scale(mult);
+        last = now;
+
+        return true;
+    }
+
+    private static boolean dropdownCheck(LocalPlayer p) {
+        if (!Dropdown.ENABLED || Actor.flat(Actor.velocity).length() > 45 * S) return false;
+
+        Vec3 root = Actor.rootPos(p);
+        Vec3 look = Actor.rootLook(p);
+        double step = 1.0 / 3.0 * S;
+
+        Cast.Hit hit = null;
+        double maxLength = 0;
+        double steps = Actor.alphaFromRange(Actor.velocity.length(), 0, MIN_SPEED, 4 * S, 8 * S) / step;
+
+        for (int length = 1; length <= steps; length++) {
+            Cast.Hit casted = Cast.ray(root.add(look.scale(length * step)), new Vec3(0, -5.5 * S, 0));
+            if (!casted.hit()) break;
+
+            maxLength = length * step;
+            hit = casted;
+        }
+
+        Cast.Hit forward = Cast.ray(root.add(0, -2.5 * S, 0), look.scale(maxLength + S));
+        Cast.Hit farDown = Cast.ray(forward.pos(), new Vec3(0, -4.5 * S, 0));
+
+        if (hit != null && !forward.hit() && !farDown.hit() && !Actor.parkourIs() && Actor.velocity.y <= S) {
+            Vec3 dropPos = hit.pos().add(look.scale(0.5 * S)).add(0, -1.5 * S, 0);
+
+            Dropdown.powerslideEntry = true;
+            Dropdown.powerslideSpeed = entrySpeed;
+            stop();
+            Dropdown.start(p, dropPos, look);
+            return true;
+        }
+
+        return false;
+    }
+
+    public static void step(LocalPlayer p) {
+        if (!active) return;
+
+        double delta = FixedSim.TICK_DELTA;
+        double now = FixedSim.time;
+
+        if (Double.isNaN(velocity.x + velocity.y + velocity.z)) velocity = Vec3.ZERO;
+
+        boolean past = now - last > 0.5;
+        boolean shouldExpire = !Actor.withinCoyote() && past;
+
+        if ((!Actor.ground && shouldExpire)
+                || velocity.length() < MIN_SPEED
+                || (!Binds.isDown(Binds.Bind.DOWNMOVE) && past)
+                || Actor.frozen()
+                || Actor.parkourIs()) {
+            stop();
+            return;
+        }
+
+        if (now - last > FRICTIONLESS_WINDOW) velocity = velocity.scale(1 / (1 + FRICTION_FACTOR * delta));
+
+        dropdownCheck(p);
+    }
+}

@@ -1,0 +1,97 @@
+package com.nadia.utm.behavior.parkour;
+
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.Vec3;
+
+public final class Dropdown {
+    public static final double S = Actor.SCALE;
+    public static final boolean ENABLED = true;
+    public static final double DURATION = 0.5;
+    public static final double FALL_GRACE = 0.2;
+
+    private enum Phase {SLIDE, FALL}
+
+    public static boolean active = false;
+    public static boolean did = false;
+    public static boolean powerslideEntry = false;
+    public static double powerslideSpeed = 0;
+    public static double lastDropdown = 0;
+    public static Vec3 dir = new Vec3(0, 0, -1);
+
+    private static Phase phase = Phase.SLIDE;
+    private static Vec3 entryHSpeed = Vec3.ZERO;
+    private static Vec3 dropPos = Vec3.ZERO;
+    private static Vec3 startPos = Vec3.ZERO;
+    private static double start = 0;
+    private static double fallStart = 0;
+
+    public static void reset() {
+        active = false;
+        did = false;
+        powerslideEntry = false;
+        HumanoidPhysics.disableGrounding = false;
+    }
+
+    public static void stop(boolean stopAnim) {
+        HumanoidPhysics.disableGrounding = false;
+        active = false;
+        did = false;
+        powerslideEntry = false;
+    }
+
+    public static void start(LocalPlayer p, Vec3 pos, Vec3 look) {
+        if (!ENABLED) return;
+
+        entryHSpeed = Actor.flat(Actor.velocity);
+        active = true;
+        dir = look;
+        dropPos = pos;
+        start = FixedSim.time;
+        startPos = Actor.rootPos(p);
+        phase = Phase.SLIDE;
+
+        HumanoidPhysics.disableGrounding = true;
+        Humanoid.state = Humanoid.State.FALLING;
+        Actor.ground = false;
+        did = true;
+    }
+
+    public static void step(LocalPlayer p) {
+        if (!active) return;
+
+        double now = FixedSim.time;
+
+        if (Actor.velocity.y > 10 * S) {
+            stop(true);
+            return;
+        }
+
+        if (phase == Phase.SLIDE) {
+            if (!did || !HumanoidPhysics.disableGrounding) {
+                stop(false);
+                return;
+            }
+
+            Vec3 root = Actor.rootPos(p);
+            double dot = dir.dot(root.subtract(dropPos));
+
+            HumanoidPhysics.setVelocity2(entryHSpeed);
+            Humanoid.velocity = entryHSpeed;
+            Actor.velocity = entryHSpeed;
+
+            double alpha = root.distanceTo(dropPos) / Math.max(startPos.distanceTo(dropPos), 1.0E-6);
+            double y = (startPos.y - 2 * S) + (startPos.y - (startPos.y - 2 * S)) * alpha;
+            Actor.moveRootTo(p, new Vec3(root.x, y, root.z));
+
+            if (now - start > DURATION || dot > 0) {
+                lastDropdown = now;
+                Actor.setVelocity(entryHSpeed.subtract(0, 8 * S, 0));
+                Humanoid.state = Humanoid.State.FALLING;
+                fallStart = now;
+                phase = Phase.FALL;
+            }
+        } else if (Actor.rootPos(p).y < dropPos.y || now - fallStart > FALL_GRACE) {
+            stop(false);
+        }
+    }
+}
