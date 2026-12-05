@@ -1,6 +1,5 @@
 package com.nadia.utm.behavior.parkour;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
@@ -57,20 +56,6 @@ public final class HumanoidVisual {
         player.setOldPosAndRot();
 
         float yaw = player.getYRot();
-        player.yBodyRot = yaw;
-        player.yBodyRotO = yaw;
-        player.yHeadRot = yaw;
-        player.yHeadRotO = yaw;
-    }
-
-    // serverAiStep equiv
-    public static void tickBob(Minecraft mc) {
-        LocalPlayer player = mc.player;
-        if (player == null || mc.getCameraEntity() != player) return;
-
-        player.yBobO = player.yBob;
-        player.xBobO = player.xBob;
-        player.xBob += (player.getXRot() - player.xBob) * BOB_LERP;
-        player.yBob += (player.getYRot() - player.yBob) * BOB_LERP;
+        player.setYHeadRot(yaw);
     }
 }

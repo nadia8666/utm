@@ -31,6 +31,7 @@ public final class HumanoidPhysics {
     private static final double TERMINAL_RISE = 500 * Humanoid.SCALE;
     private static final double COLLISION_EPSILON = 1.0E-6;
     private static final double GROUNDED_STEP_HEIGHT = 0.85;
+    private static final double POWERSLIDE_STEP_HEIGHT = 1.5;
     private static final double AIRBORNE_STEP_HEIGHT = 0.85;
     private static final double GROUND_SNAP_SPEED = 1 * Humanoid.SCALE;
     private static final double GROUNDED_MARGIN = 1 * Humanoid.SCALE;
@@ -189,7 +190,7 @@ public final class HumanoidPhysics {
         boolean canSnap = !jumping && (sliding || verticalSpeed <= GROUND_SNAP_SPEED);
 
         if (canSnap && blockedHorizontally(intended, collided)) {
-            Vec3 stepped = stepUp(player, box, intended, collided, wasGrounded ? GROUNDED_STEP_HEIGHT : AIRBORNE_STEP_HEIGHT);
+            Vec3 stepped = stepUp(player, box, intended, collided, Powerslide.active ? POWERSLIDE_STEP_HEIGHT : wasGrounded ? GROUNDED_STEP_HEIGHT : AIRBORNE_STEP_HEIGHT);
             if (stepped != null) {
                 collided = stepped;
                 rise = fast ? 0 : stepped.y;

@@ -62,7 +62,7 @@ public class HUD {
         int centerY = guiGraphics.guiHeight() / 2;
 
         // momentum
-        int momentumWidth = (int) ((75f * ((ParkourMovement.momentum - ParkourMovement.BASE_MOMENTUM) / (ParkourMovement.MOMENTUM_CAP - ParkourMovement.BASE_MOMENTUM))) / 2) - 2;
+        int momentumWidth = (int) ((75f * ((ParkourMovement.momentum - ParkourMovement.BASE_MOMENTUM) / (ParkourMovement.MAX_MOMENTUM - ParkourMovement.BASE_MOMENTUM))) / 2) - 2;
         drawHalf(guiGraphics, MOMENTUM_BAR, centerX, guiGraphics.guiHeight() - 22 - (35 + 9 + 3), false);
         drawHalfScaled(guiGraphics, MOMENTUM_FILL, centerX, guiGraphics.guiHeight() - 22 - (35 + 9 + 3), false, momentumWidth);
         draw(guiGraphics, MOMENTUM_CAP, centerX + momentumWidth * 2, guiGraphics.guiHeight() - 22 - (35 + 9 + 3) - MOMENTUM_CAP.height / 2, false, false, ParkourMovement.momentum > ParkourMovement.BASE_MOMENTUM + .35 ? 1 : 0, 1);

@@ -36,9 +36,16 @@ public class ServerGamePacketListenerImplMixin {
         double x = utm$clampH(packet.getX(player.getX()));
         double y = utm$clampV(packet.getY(player.getY()));
         double z = utm$clampH(packet.getZ(player.getZ()));
+        float yr = Mth.wrapDegrees(packet.getYRot(player.getYRot()));
+        float xr = Mth.wrapDegrees(packet.getXRot(player.getXRot()));
 
-        player.setPos(x, y, z);
+        double ox = player.getX();
+        double oy = player.getY();
+        double oz = player.getZ();
+
+        player.absMoveTo(x, y, z, yr, xr);
         serverlevel.getChunkSource().move(player);
+        player.checkMovementStatistics(player.getX() - ox, player.getY() - oy, player.getZ() - oz);
 
         ci.cancel();
     }

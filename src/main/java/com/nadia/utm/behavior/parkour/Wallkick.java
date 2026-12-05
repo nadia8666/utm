@@ -1,0 +1,38 @@
+package com.nadia.utm.behavior.parkour;
+
+import net.minecraft.world.phys.Vec3;
+
+public final class Wallkick {
+    public static final double SCALE = Actor.SCALE;
+    public static final double MIN_SPEED = 12 * SCALE;
+    public static final double MAX_SPEED = 24 * SCALE;
+    public static final double MIN_MOMENTUM = 18 * SCALE;
+    public static final double MAX_MOMENTUM = 32 * SCALE;
+    public static final double UP_MOMENTUM = 28 * SCALE;
+
+    public static boolean canKick(Vec3 root, Vec3 dir) {
+        if (!Actor.air || Actor.ammoWallkick <= 0 || !Dash.airActive) return false;
+        if (Actor.velocity.y <= -75 * SCALE || FixedSim.time - Dash.lastAirUse >= Dash.WALLKICK_WINDOW) return false;
+
+        return Cast.ray(root.add(0, -2 * SCALE, 0), dir.scale(-6 * SCALE)).hit();
+    }
+
+    public static void perform(Vec3 dir) {
+        double now = FixedSim.time;
+
+        Actor.ammoWallkick -= 1;
+        Actor.wallkickDid = true;
+
+        Dash.lastRelease = 0;
+        Dash.lastAirUse = now;
+        Dash.currentAirCooldown = Dash.AIR_COOLDOWN;
+        Dash.airActive = false;
+        if (Actor.ammoWallkick == 0) Dash.wallkickExhausted = true;
+
+        double speed = Actor.alphaFromRange(Actor.speed(), MIN_SPEED, MAX_SPEED, MIN_MOMENTUM, MAX_MOMENTUM);
+        Vec3 velocity = dir.scale(speed);
+
+        Actor.setVelocity(new Vec3(velocity.x, UP_MOMENTUM, velocity.z));
+        Actor.speedBoost();
+    }
+}
