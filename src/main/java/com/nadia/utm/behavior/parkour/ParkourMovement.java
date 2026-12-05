@@ -2,7 +2,6 @@ package com.nadia.utm.behavior.parkour;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.phys.Vec3;
 
 // TODO: merge this and the humanoid modules into actor
 public final class ParkourMovement {
@@ -58,16 +57,15 @@ public final class ParkourMovement {
     private static void updateMomentum() {
         if (Actor.frozen()) return;
 
-        Vec3 v = Humanoid.velocity;
-        float flatSpeed = (float) Math.hypot(v.x, v.z);
+        float spd = (float) Humanoid.velocity.length();
         float alpha = Math.clamp(inverseLerp(momentum), 0, 1);
-        timeUnderSlowFloor = flatSpeed <= SLOW_MOMENTUM_FLOOR ? timeUnderSlowFloor + DELTA : 0;
+        timeUnderSlowFloor = spd <= SLOW_MOMENTUM_FLOOR ? timeUnderSlowFloor + DELTA : 0;
 
         if (inCoyote) {
             float keepUp = momentum - 0.56f;
-            if (flatSpeed > SLOW_MOMENTUM_FLOOR && flatSpeed > keepUp)
+            if (spd > SLOW_MOMENTUM_FLOOR && spd > keepUp && momentum < MOMENTUM_CAP)
                 momentum += Math.max(MOMENTUM_ACCEL_FLOOR, (1 - easeOutCirc(alpha)) * MOMENTUM_ACCEL_COEFF) * DELTA;
-            else if (flatSpeed < keepUp) momentum -= (0.25f + alpha * 0.75f) * 0.28f * DELTA;
+            else if (spd < keepUp) momentum -= (0.25f + alpha * 0.75f) * 0.28f * DELTA;
 
             if (timeUnderSlowFloor > 0.2f) momentum = lerp(momentum, (float) (1 - Math.exp(-8 * DELTA)));
         }

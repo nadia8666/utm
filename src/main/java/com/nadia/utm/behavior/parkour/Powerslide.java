@@ -92,7 +92,12 @@ public final class Powerslide {
     }
 
     public static void step(LocalPlayer p) {
-        if (!active) return;
+        if (!active) {
+            if (Actor.air && !Actor.withinCoyote())
+                last = 0;
+            return;
+        }
+        ;
 
         double delta = FixedSim.TICK_DELTA;
         double now = FixedSim.time;

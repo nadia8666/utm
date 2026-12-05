@@ -120,7 +120,7 @@ public final class Jump {
             Vec3 targetDir = inputting ? clampWithinCone(Actor.unit(Actor.inputVector), slideDir) : slideDir;
             if (targetDir.lengthSqr() == 0) targetDir = slideDir;
 
-            target = targetDir.scale(Math.max(Powerslide.entrySpeed, target.length()));
+            target = targetDir.scale(Powerslide.entrySpeed); // TODO: previously targetDir.scale(Math.max(Powerslide.entrySpeed, target.length()));. this change also being made in pa. verify that we want to keep this slower alt?
             Powerslide.stop();
         }
 

@@ -12,6 +12,7 @@ public class utmServerConfig {
     public static final ModConfigSpec.IntValue LIQUID_THRUSTER_FORCE;
     public static final ModConfigSpec.IntValue SOLID_THRUSTER_FORCE;
     public static final ModConfigSpec.IntValue ELYTRA_DECAY_TIME;
+    public static final ModConfigSpec.BooleanValue PARKOUR_ENABLED;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> CRACKED_USERNAMES;
     public static final ModConfigSpec SPEC;
 
@@ -25,6 +26,7 @@ public class utmServerConfig {
         ION_THRUSTER_FORCE = BUILDER.defineInRange("ionThrusterForce", 125, 0, 1500);
         LIQUID_THRUSTER_FORCE = BUILDER.defineInRange("liquidThrusterForce", 850, 0, 4000);
         SOLID_THRUSTER_FORCE = BUILDER.defineInRange("solidThrusterForce", 1670, 0, 14000);
+        PARKOUR_ENABLED = BUILDER.define("parkourEnabled", true);
         BUILDER.pop();
 
         BUILDER.push("server_login");

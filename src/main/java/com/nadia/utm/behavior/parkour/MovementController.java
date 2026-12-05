@@ -1,5 +1,6 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.utmEventHost;
 import net.minecraft.client.Minecraft;
@@ -11,6 +12,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 @ForceLoad(dist = Dist.CLIENT)
 public class MovementController {
     private static LocalPlayer bound;
+    public static boolean lastEnabled = false;
 
     private static void bind(LocalPlayer player) {
         bound = player;
@@ -54,10 +56,16 @@ public class MovementController {
     }
 
     public static void onRender(RenderFrameEvent.Pre event) {
+        if (!enabled()) {
+            if (lastEnabled) lastEnabled = false;
+            return;
+        }
+
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
 
-        if (player == null || mc.level == null) {
+        if (player == null || mc.level == null || !lastEnabled) {
+            lastEnabled = true;
             bound = null;
             FixedSim.reset();
             return;
@@ -68,11 +76,21 @@ public class MovementController {
         FixedSim.update(mc.isPaused(), MovementController::step);
     }
 
+    public static boolean enabled() {
+        return utmServerConfig.SPEC.isLoaded() && utmServerConfig.PARKOUR_ENABLED.get();
+    }
+
     static {
-        FixedSim.addHook(FixedSim.Hook.BEFORE_STEP, () -> HumanoidVisual.restoreSim(bound));
-        FixedSim.addHook(FixedSim.Hook.AFTER_STEP, () -> HumanoidVisual.applyVisual(bound));
+        FixedSim.addHook(FixedSim.Hook.BEFORE_STEP, () -> {
+            if (enabled()) HumanoidVisual.restoreSim(bound);
+        });
+        FixedSim.addHook(FixedSim.Hook.AFTER_STEP, () -> {
+            if (enabled()) HumanoidVisual.applyVisual(bound);
+        });
 
         utmEventHost.register(RenderFrameEvent.Pre.class, MovementController::onRender);
-        utmEventHost.register(RenderFrameEvent.Pre.class, event -> HumanoidVisual.tickBob(Minecraft.getInstance()));
+        utmEventHost.register(RenderFrameEvent.Pre.class, event -> {
+            if (enabled()) HumanoidVisual.tickBob(Minecraft.getInstance());
+        });
     }
 }
