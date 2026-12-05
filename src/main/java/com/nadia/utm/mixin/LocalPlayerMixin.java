@@ -2,6 +2,7 @@ package com.nadia.utm.mixin;
 
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
+import com.nadia.utm.behavior.parkour.MovementController;
 import net.minecraft.Util;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
@@ -34,6 +35,8 @@ public abstract class LocalPlayerMixin extends Player {
 
     @Inject(method = "aiStep", at = @At("HEAD"), cancellable = true)
     public void utm$parkourStep(CallbackInfo ci) {
+        if (!MovementController.enabled()) return;
+
         ci.cancel();
 
         // localplayer - aiStep

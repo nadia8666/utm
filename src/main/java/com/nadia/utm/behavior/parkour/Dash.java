@@ -112,6 +112,13 @@ public final class Dash {
         }
     }
 
+    public static float alpha() {
+        if (afterboostTrying || (active && afterboosted))
+            return 1f;
+        else
+            return active ? (float) Math.clamp((FixedSim.time - lastUse) / CHARGE_TIME, 0, 1) : 0;
+    }
+
     public static void release(boolean automatic) {
         double now = FixedSim.time;
 

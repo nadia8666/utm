@@ -52,6 +52,8 @@
   "utm.configuration.elytraDecayTime.tooltip": "Amount of ticks per each durability point.",
   "utm.configuration.crackedUsernames": "Cracked Usernames",
   "utm.configuration.crackedUsernames.tooltip": "List of usernames to force allow joining as.",
+  "utm.configuration.parkourEnabled": "Parkour Enabled",
+  "utm.configuration.parkourEnabled.tooltip": "Should player movement be replaced with a parkour controller?",
 
   "block.utm.heavy_metal_anvil": "Heavy-Metal Anvil",
   "block.utm.grate": "Grating",

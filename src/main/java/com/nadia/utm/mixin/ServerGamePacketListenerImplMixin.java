@@ -1,5 +1,6 @@
 package com.nadia.utm.mixin;
 
+import com.nadia.utm.behavior.parkour.MovementController;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +27,8 @@ public class ServerGamePacketListenerImplMixin {
 
     @Inject(method = "handleMovePlayer", at = @At("HEAD"), cancellable = true)
     public void utm$movePlayer(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
+        if (!MovementController.enabled()) return;
+
         ServerGamePacketListenerImpl sgpl = (ServerGamePacketListenerImpl) (Object) this;
         ServerPlayer player = sgpl.player;
         PacketUtils.ensureRunningOnSameThread(packet, sgpl, player.serverLevel());
