@@ -47,7 +47,7 @@ public class MovementController {
         Dropdown.step(bound);
         Climb.step(bound);
         Wallrun.step(bound);
-        Coil.step();
+        Coil.step(bound);
 
         ParkourMovement.prePhysics(mc, bound);
         HumanoidPhysics.step(bound);
@@ -89,8 +89,5 @@ public class MovementController {
         });
 
         utmEventHost.register(RenderFrameEvent.Pre.class, MovementController::onRender);
-        utmEventHost.register(RenderFrameEvent.Pre.class, event -> {
-            if (enabled()) HumanoidVisual.tickBob(Minecraft.getInstance());
-        });
     }
 }

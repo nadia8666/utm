@@ -29,6 +29,7 @@ public final class Dash {
     public static double currentAirCooldown = 1;
     public static double afterboostTargetWindow = 0;
     public static int epoch = 0;
+    public static boolean wallkickExhausted = false;
 
     private static Pending pending = Pending.NONE;
     private static int pendingEpoch = 0;
@@ -60,6 +61,7 @@ public final class Dash {
         boolean groundish = Actor.ground
                 || (now - Actor.lastLandedTick < 0.1 && !Actor.isJumping())
                 || afterboostTrying
+                || Climb.active
                 || Climb.vaultActive
                 || Powerslide.active
                 || Dropdown.did;

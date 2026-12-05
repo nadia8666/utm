@@ -37,6 +37,8 @@ public final class Actor {
     public static boolean ammoJump = true;
     public static int ammoWallrun = 2;
     public static int ammoWallclimb = 1;
+    public static int ammoWallkick = 1;
+    public static boolean wallkickDid = false;
 
     public static double jumpingTime = -1;
     public static double lastJumpBuffer = 0;
@@ -57,6 +59,7 @@ public final class Actor {
     public static String jumpPhase = "left";
 
     private static boolean lastSlide = false;
+    private static Vec3 lastRoot = null;
     private static double boostRemaining = 0;
     private static double boostUntil = 0;
     private static final Set<String> freezeInstances = new HashSet<>();
@@ -183,6 +186,8 @@ public final class Actor {
         ammoJump = true;
         ammoWallrun = 2;
         ammoWallclimb = 1;
+        ammoWallkick = 1;
+        Dash.wallkickExhausted = false;
         Wallrun.resetNormal();
     }
 
@@ -199,6 +204,8 @@ public final class Actor {
         bonusMomentum = 0;
         preparing = -1;
         boostRemaining = 0;
+        lastRoot = null;
+        wallkickDid = false;
         freezeInstances.clear();
         resetAmmo();
     }
@@ -210,6 +217,35 @@ public final class Actor {
 
     public static boolean physicsDisabled() {
         return Wallrun.active || Climb.active || Climb.barrierVault;
+    }
+
+    private static boolean falseGround(Vec3 previous, Vec3 current, Vec3 look) {
+        double out = 3 * SCALE;
+        double mag = Math.ceil(previous.distanceTo(current) / SCALE);
+
+        for (int r = 0; r <= 8; r++) {
+            double angle = Math.toRadians(360.0 * r / 8.0);
+            Vec3 target = new Vec3(
+                    look.x * Math.cos(angle) + look.z * Math.sin(angle), 0,
+                    -look.x * Math.sin(angle) + look.z * Math.cos(angle));
+
+            for (int i = 0; i <= mag; i++) {
+                Vec3 pos = current.lerp(previous, i / mag);
+                Cast.Hit front = Cast.ray(pos, target.scale(out));
+                if (!front.hit()) continue;
+
+                Cast.Hit ledge = Cast.ray(pos.add(0, SCALE, 0), target.scale(out));
+                if (!ledge.hit()) {
+                    for (int k = 0; k <= 40; k++) {
+                        Vec3 probe = front.pos().add(0, SCALE, 0).add(target.scale(k * 0.025 * SCALE));
+                        if (Cast.ray(probe, new Vec3(0, -1.1 * SCALE, 0)).hit()) return true;
+                    }
+                }
+                break;
+            }
+        }
+
+        return false;
     }
 
     // per step
@@ -265,7 +301,22 @@ public final class Actor {
         Humanoid.gravity = parkourIs() ? 0 : ParkourMovement.gravity;
         Humanoid.disabled = physicsDisabled();
 
+        Vec3 rootNow = rootPos(p);
+        if (air && lastRoot != null && !lastRoot.equals(rootNow) && velocity.y > 30 * SCALE && !parkourIs()) {
+            if (falseGround(lastRoot, rootNow, rootLook(p))) {
+                air = false;
+                ground = true;
+
+                if (Settings.newGrounding) {
+                    Humanoid.state = Humanoid.State.RUNNING;
+                    HumanoidPhysics.grounded = true;
+                }
+            }
+        }
+        lastRoot = rootNow;
+
         if (ground) {
+            wallkickDid = false;
             resetAmmo();
             jumpingTime = -1;
         }
@@ -305,6 +356,16 @@ public final class Actor {
                 if (!Settings.newGroundingKeepChain || shouldBoostExpire()) Dash.holdForLanding = false;
                 if (!slide && (!Settings.newGroundingKeepChain || shouldBoostExpire())) Dash.dropChain();
             }
+
+            if (Dash.wallkickExhausted) {
+                Dash.wallkickExhausted = false;
+                Dash.lastAirUse = now;
+            }
+        }
+
+        if (air) {
+            if (!withinCoyote()) Powerslide.last = 0;
+            if (wallkickDid && Dash.afterboosted && Dash.active) Dash.lastUse = now;
         }
 
         boolean clutching = Wallrun.active && Wallrun.vertical && Wallrun.wallboostAttempt;

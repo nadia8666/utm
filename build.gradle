@@ -12,6 +12,16 @@ base {
     archivesName = mod_id
 }
 
+configurations {
+    create("mixinAgent") {
+        canBeConsumed = false
+        canBeResolved = true
+        defaultDependencies {
+            add(dependencyFactory.create("dev.vfyjxf:mixin-hotswap-agent:1.1").setTransitive(false))
+        }
+    }
+}
+
 sourceSets {
     main {
         resources {
@@ -23,6 +33,8 @@ sourceSets {
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 repositories {
+    mavenCentral()
+
     maven { url = "https://maven.createmod.net" }
 
     maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" }
@@ -81,6 +93,11 @@ neoForge {
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             logLevel = org.slf4j.event.Level.DEBUG
+
+            def files = configurations.mixinAgent.files
+            if (!files.isEmpty()) {
+                jvmArgument '-javaagent:' + files.first().toPath()
+            }
         }
 
         client {
@@ -174,6 +191,7 @@ dependencies {
     // mixin squared
     compileOnly(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:0.3.7-beta.1"))
     implementation(jarJar("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:0.3.7-beta.1"))
+    additionalRuntimeClasspath("dev.vfyjxf:mixin-hotswap-agent:1.1")
 }
 
 def gitHash = {

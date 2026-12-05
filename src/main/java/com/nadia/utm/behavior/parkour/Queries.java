@@ -6,7 +6,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Queries {
     public static final double S = Actor.SCALE;
 
-    public enum Kind {JUMP, WALLCLIMB, WALLRUN, CLIMB, MANTLE, VAULT, POWERSLIDE, COIL}
+    public enum Kind {JUMP, WALLCLIMB, WALLRUN, WALLKICK, CLIMB, MANTLE, VAULT, POWERSLIDE, COIL}
 
     public record Response(Kind kind, Cast.Hit hit, boolean flag, Climb.Args args, Vec3 dir, double speed) {
         static Response of(Kind kind) {
@@ -245,6 +245,7 @@ public final class Queries {
 
         if (Dash.airActive) {
             if ((r = wallrunBase(d, "wallrun", allowPrecisionClimb)) != null) return r;
+            if (Wallkick.canKick(d.root, d.dir)) return new Response(Kind.WALLKICK, null, false, null, d.dir, 0);
             if ((r = wallrunBase(d, "wallclimb", allowPrecisionClimb)) != null) return r;
             if ((r = mantleVault(d)) != null) return r;
             return jump();
@@ -303,6 +304,7 @@ public final class Queries {
                 if (!started && r.flag() && !Powerslide.active && !Actor.coiling && !Actor.parkourIs()) Coil.coil();
             }
             case COIL -> Coil.coil();
+            case WALLKICK -> Wallkick.perform(r.dir());
         }
     }
 
