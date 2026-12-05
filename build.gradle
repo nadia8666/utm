@@ -132,28 +132,28 @@ neoForge {
 dependencies {
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
-    implementation("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false }
-    implementation("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}")
+    jarJar(implementation("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false })
+    jarJar(implementation("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}"))
     compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
-    runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
-    implementation("com.tterrag.registrate:Registrate:${registrate_version}")
+    jarJar(runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"))
+    jarJar(implementation("com.tterrag.registrate:Registrate:${registrate_version}"))
 
     // EMI+JEI
-    implementation("dev.emi:emi-neoforge:${emi_version}")
+    jarJar(implementation("dev.emi:emi-neoforge:${emi_version}"))
     compileOnly("mezz.jei:jei-1.21.1-neoforge-api:19.27.0.340")
-    runtimeOnly("maven.modrinth:jei:YAcQ6elZ")
+    jarJar(runtimeOnly("maven.modrinth:jei:YAcQ6elZ"))
 
     // curios
     compileOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1:api"
-    runtimeOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1"
+    jarJar(runtimeOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1")
 
-    compileOnly("maven.modrinth:figura:yXFi1fed") // figura
+    jarJar(compileOnly("maven.modrinth:figura:yXFi1fed")) // figura
 
-    implementation("maven.modrinth:backported-spears:uUy23VAp") // backported spears
-    implementation("maven.modrinth:showcase-item:AD6eBCKn") // showcase item
-    implementation("maven.modrinth:gravestone-mod:AZm51eX1") // gravestones
-    implementation("maven.modrinth:sophisticated-backpacks:ovVp31Ci") // sophisticated backpacks
-    implementation("maven.modrinth:sophisticated-core:23alQult") // sophisticated core
+    jarJar(implementation("maven.modrinth:backported-spears:uUy23VAp")) // backported spears
+    jarJar(implementation("maven.modrinth:showcase-item:AD6eBCKn")) // showcase item
+    jarJar(implementation("maven.modrinth:gravestone-mod:AZm51eX1")) // gravestones
+    jarJar(implementation("maven.modrinth:sophisticated-backpacks:ovVp31Ci")) // sophisticated backpacks
+    jarJar(implementation("maven.modrinth:sophisticated-core:23alQult")) // sophisticated core
 
     jarJar(implementation("maven.modrinth:extreme_sound_muffler:KXmiEin1")) // extreme sound muffler
     jarJar(implementation("maven.modrinth:sophisticated-backpacks-create-integration:bWd7B59k")) // sophisticated backpacks x create
@@ -178,14 +178,12 @@ dependencies {
     jarJar(runtimeOnly("maven.modrinth:moonlight:GqMmkb57")) // lib for vista
     runtimeOnly("cc.tweaked:cc-tweaked-$minecraft_version-forge:1.120.2")
 
-    implementation("foundry.imguimc:imguimc-neoforge-${minecraft_version}:$imguimc_version")
+    jarJar(implementation("foundry.imguimc:imguimc-neoforge-${minecraft_version}:$imguimc_version"))
 
-    compileOnly("maven.modrinth:punchy-fpa:aVZEe0j8") // punchy
-
-    implementation("foundry.veil:veil-neoforge-${project.minecraft_version}:${project.veil_version}") {
+    jarJar(implementation("foundry.veil:veil-neoforge-${project.minecraft_version}:${project.veil_version}") {
         exclude group: "maven.modrinth"
         exclude group: "me.fallenbreath"
-    }
+    })
 
     // mixin squared
     compileOnly(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:0.3.7-beta.1"))

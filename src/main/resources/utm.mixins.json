@@ -48,7 +48,6 @@
     "compat.figura.AvatarMixinExtensions",
     "compat.figura.CameraMixin",
     "compat.figura.FiguraCompatMixin",
-    "compat.figura$punchy.PunchyArmRendererMixin",
     "compat.gravestone.ObituaryScreenMixin",
     "compat.offroad.WheelMountRendererMixin",
     "compat.showcaseitem$jei.ShowcaseItemMixin",
