@@ -140,6 +140,7 @@ public final class Animator {
             float qx = 0, qy = 0, qz = 0, qw = 0;
             float globalSum = 0;
             boolean any = false;
+            Quaternionf rotationReference = new Quaternionf();
 
             int i = 0;
             while (i < sorted.size() && remaining > 1.0E-4f) {
@@ -155,6 +156,7 @@ public final class Animator {
 
                 if (sum > 0) {
                     float influence = Math.min(1, sum) * remaining;
+                    Quaternionf groupReference = new Quaternionf(rotationReference);
 
                     for (int k = i; k < end; k++) {
                         AnimationTrack track = sorted.get(k);
@@ -168,7 +170,7 @@ public final class Animator {
                         sy += (scale[1] - 1) * share;
                         sz += (scale[2] - 1) * share;
 
-                        float flip = rotation.w < 0 ? -1 : 1;
+                        float flip = groupReference.dot(rotation) < 0 ? -1 : 1;
                         qx += rotation.x * flip * share;
                         qy += rotation.y * flip * share;
                         qz += rotation.z * flip * share;
@@ -178,6 +180,9 @@ public final class Animator {
                     }
 
                     remaining -= influence;
+                    rotationReference.set(qx, qy, qz, qw + remaining);
+                    if (rotationReference.lengthSquared() > 1.0E-8f) rotationReference.normalize();
+                    else rotationReference.identity();
                 }
 
                 i = end;
