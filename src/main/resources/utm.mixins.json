@@ -8,6 +8,7 @@
     "BacktankBlockEntityMixin",
     "BacktankUtilAccessor",
     "BasinBlockEntityMixin",
+    "BlockItemMixin",
     "ClientboundAddEntityPacketMixin",
     "ClientboundSetEntityMotionPacketMixin",
     "ElytraItemMixin",
@@ -36,6 +37,7 @@
   ],
   "client": [
     "AnvilScreenMixin",
+    "BlockItemClientMixin",
     "CameraHeadMixin",
     "ClientLevelMixin",
     "CustomHeadLayerFirstPersonMixin",

@@ -30,9 +30,10 @@ public final class ParkourMovement {
     public static final float JUMP_FLOAT_DECAY = 64 * 0.28f;
     public static final float JUMP_SPEED_INFLUENCE = 0.4f;
     public static final float JUMP_POWER_BASE = 6 * 0.28f;
+    public static final double MINIMUM_JUMP_POWER = 4.09;
     public static final double JUMP_HOLD_WINDOW = 0.05;
 
-    public static final double GRAVITY = 75 * 0.28;
+    public static final double GRAVITY = Humanoid.JUMP_GRAVITY;
 
     // variables
     public static float momentum = BASE_MOMENTUM;

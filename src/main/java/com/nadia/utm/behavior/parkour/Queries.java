@@ -70,19 +70,33 @@ public final class Queries {
             return dir.scale(6 * S + extra);
         }
 
+        Vec3 headPos() {
+            return root.add(0, p.getBbHeight() - Cast.SPHERE_RADIUS - Actor.ROOT_HEIGHT, 0);
+        }
+
         Cast.Hit hips() {
             if (hips == null) hips = Cast.sphere(root.add(0, -1.2 * S, 0), hipsVec());
             return hips;
         }
 
+        Cast.Hit hipsWithCollisionRadius() {
+            double radius = p.getBbWidth() / 2;
+            Vec3 probe = hipsVec();
+            Vec3 offset = Actor.unit(dir).scale(radius);
+            Cast.Hit hit = Cast.sphere(root.add(0, -1.2 * S, 0).subtract(offset), probe.add(offset));
+            double length = Math.max(0, hit.length() - radius);
+            double alpha = probe.length() == 0 ? 1 : Math.clamp(length / probe.length(), 0, 1);
+            return new Cast.Hit(hit.hit(), hit.pos(), hit.normal(), length, alpha);
+        }
+
         Cast.Hit head() {
             if (head == null)
-                head = Cast.sphere(root.add(0, 1.5 * S, 0), dir.scale(Math.max(5 * S, hips().length() + 3 * S)));
+                head = Cast.sphere(headPos(), dir.scale(Math.max(5 * S, hips().length() + 3 * S)));
             return head;
         }
 
         Cast.Hit shortHead() {
-            if (shortHead == null) shortHead = Cast.sphere(root.add(0, 1.5 * S, 0), dir.scale(hips().length() + 1 * S));
+            if (shortHead == null) shortHead = Cast.sphere(headPos(), dir.scale(hips().length() + 1 * S));
             return shortHead;
         }
 
@@ -195,6 +209,7 @@ public final class Queries {
     private static Response mantleVault(Deps d) {
         double intentDot = d.intentDot();
         Cast.Hit hips = d.hips();
+        if (!hips.hit()) hips = d.hipsWithCollisionRadius();
         Cast.Hit head = d.head();
         Cast.Hit shortHead = d.shortHead();
         Vec3 up = new Vec3(0, 1, 0);

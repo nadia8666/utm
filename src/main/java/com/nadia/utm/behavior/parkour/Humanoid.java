@@ -6,6 +6,8 @@ public final class Humanoid {
     public enum State {NO_PHYSICS, IDLE, RUNNING, WALKING, JUMPING, FALLING, SLIDING}
 
     public static final double SCALE = 0.28;
+    public static final double JUMP_GRAVITY = 75 * SCALE;
+    public static final double ROOT_HEIGHT = 3 * SCALE;
 
     // state
     public static State state = State.IDLE;
