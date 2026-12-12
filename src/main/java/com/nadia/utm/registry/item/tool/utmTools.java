@@ -315,6 +315,35 @@ public class utmTools {
             }
     ).tags(Tags.Items.ENCHANTABLES, ItemTags.SWORD_ENCHANTABLE, ItemTags.WEAPON_ENCHANTABLE, ItemTags.FIRE_ASPECT_ENCHANTABLE, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORDS);
 
+    public static final utmItemContainer<SwordItem> STONE_PIKER = register("stone_piker", () -> {
+                Tier tier = utmToolBuilder.buildTier(
+                        BlockTags.INCORRECT_FOR_WOODEN_TOOL, 90, 8f, 0f, 15, () -> Ingredient.of(Items.COBBLESTONE)
+                );
+                return new SwordItem(tier, new Item.Properties().attributes(
+                        SwordItem.createAttributes(tier, 2.5f, -1.9f)).rarity(Rarity.COMMON));
+            } //todoNE: fix these
+    ).tags(Tags.Items.ENCHANTABLES, ItemTags.SWORD_ENCHANTABLE, ItemTags.WEAPON_ENCHANTABLE, ItemTags.FIRE_ASPECT_ENCHANTABLE, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORDS).handheld();
+
+    public static final utmItemContainer<SwordItem> DIAMOND_PIKER = register("diamond_piker", () -> {
+                Tier tier = utmToolBuilder.buildTier(
+                        BlockTags.INCORRECT_FOR_WOODEN_TOOL, 900, 8f, 0f, 15, () -> Ingredient.of(Items.DIAMOND)
+                );
+                return new SwordItem(tier, new Item.Properties().attributes(
+                        SwordItem.createAttributes(tier, 5f, -1.6f)).rarity(Rarity.COMMON));
+            } //todoNE: fix these
+    ).tags(Tags.Items.ENCHANTABLES, ItemTags.SWORD_ENCHANTABLE, ItemTags.WEAPON_ENCHANTABLE, ItemTags.FIRE_ASPECT_ENCHANTABLE, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORDS).handheld();
+
+
+    public static final utmItemContainer<Item> WOODEN_CANE = register("wooden_cane", new Item.Properties().attributes(CaneItem.createAttributes(utmToolBuilder.buildTier(
+            BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 140, 2f, 0f, 15, () -> Ingredient.of(Items.STICK)
+    ), 4f, -3.4f, 2.5f)).stacksTo(1).rarity(Rarity.COMMON)).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld(); // don't make it a swordd !!!
+    public static final utmItemContainer<Item> STURDY_WOODEN_CANE = register("sturdy_wooden_cane", new Item.Properties().attributes(CaneItem.createAttributes(utmToolBuilder.buildTier(
+            BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1400, 2f, 0f, 90, () -> Ingredient.of(Items.STICK)
+    ), 4f, -3f, 2.5f)).stacksTo(1).rarity(Rarity.UNCOMMON)).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld(); // don't make it a swordd !!!
+    public static final utmItemContainer<Item> COPPER_CANE = register("copper_cane", new Item.Properties().attributes(CaneItem.createAttributes(utmToolBuilder.buildTier(
+            BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 400, 2f, 0f, 5, () -> Ingredient.of(Items.COPPER_INGOT)
+    ), 5f, -3.2f, 3f)).stacksTo(1).rarity(Rarity.COMMON)).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld(); // don't make it a swordd !!!
+
     //armor
 
     //ArmorItem.Type.HELMET.getDurability(factor)

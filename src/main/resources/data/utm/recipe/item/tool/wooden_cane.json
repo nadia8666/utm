@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "canes",
+  "key": {
+    "X": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "XXX",
+    "  X",
+    " X "
+  ],
+  "result": {
+    "count": 1,
+    "id": "utm:wooden_cane"
+  }
+}

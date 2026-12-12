@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "cyclesword",
+  "key": {
+    "#": {
+      "item": "minecraft:rail"
+    },
+    "X": {
+      "item": "minecraft:iron_sword"
+    },
+    "C": {
+      "item": "minecraft:cobblestone"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    " XC",
+    "X#X",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "utm:cyclesword_dull"
+  }
+}
