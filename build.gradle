@@ -46,17 +46,6 @@ repositories {
         filter { includeGroup "maven.modrinth" }
     }
 
-    exclusiveContent {
-        forRepository {
-            maven {
-                url "https://cursemaven.com"
-            }
-        }
-        filter {
-            includeGroup "curse.maven"
-        }
-    }
-
     maven {
         name = "Jared's maven"
         url = "https://maven.blamejared.com/"
@@ -201,8 +190,8 @@ dependencies {
     implementation(jarJar("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:0.3.7-beta.1"))
     additionalRuntimeClasspath("dev.vfyjxf:mixin-hotswap-agent:1.1")
 
-    jarJar(runtimeOnly("curse.maven:sable_MIC-1606907:9966001"))
-    jarJar(implementation("curse.maven:better_cubic_chunks-1730932:9966001"))
+    //jarJar(runtimeOnly("local:makeitcompatible:1.4.2"))
+    //jarJar(implementation("local:bettercubicchunks:0.1.9"))
 }
 
 def gitHash = {
