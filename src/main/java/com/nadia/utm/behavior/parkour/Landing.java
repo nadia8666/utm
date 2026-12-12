@@ -1,7 +1,11 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.nadia.utm.client.animation.AnimationDef;
+import com.nadia.utm.client.animation.AnimationList;
+import com.nadia.utm.networking.payloads.ParkourDamagePayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.function.Consumer;
 
@@ -135,6 +139,32 @@ public final class Landing {
             }
 
             Actor.spoofAirborneLast = now;
+
+            AnimationList.safeStopType(AnimationDef.AnimType.AIR);
+
+            double animSpeed = Actor.speed() / Actor.SCALE / 24;
+            if ("stumble".equals(type)) {
+                AnimationList.LAND.play(0.25f);
+            } else if ("roll".equals(type)) {
+                AnimationList.ROLL.play(0.1f, 1, (float) Math.max(1, animSpeed));
+            } else if ("straight".equals(type)) {
+                AnimationList.LANDSTRAIGHT.play();
+            } else if ("fours".equals(type)) {
+                float fourSpeed = (float) (animSpeed * 1.25);
+                AnimationList.LAND4S.play(0.05f, 1, fourSpeed);
+
+                float length = AnimationList.LAND4S.length();
+                if (length > 0 && fourSpeed > 0) AnimationList.LAND4S.stopAfter(length * 0.75 / fourSpeed, 0.1f, now);
+            } else if ("hard".equals(type)) {
+                Actor.freeze("land", false);
+
+                boolean forward = Actor.velocity.dot(Actor.rootLook(p)) >= 0;
+                (forward ? AnimationList.LANDHARD : AnimationList.LANDHARD_BACKWARDS).play(0.1f);
+            }
+
+            if (damage > 0)
+                PacketDistributor.sendToServer(new ParkourDamagePayload(damage));
+
             onLand.accept(new Result(type, damage, rawDamage, studsFallen, prepMs));
         }
 

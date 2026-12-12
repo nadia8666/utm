@@ -1,5 +1,7 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.nadia.utm.client.animation.AnimationDef;
+import com.nadia.utm.client.animation.AnimationList;
 import net.minecraft.world.phys.Vec3;
 
 public final class Wallkick {
@@ -34,5 +36,8 @@ public final class Wallkick {
 
         Actor.setVelocity(new Vec3(velocity.x, UP_MOMENTUM, velocity.z));
         Actor.speedBoost();
+
+        AnimationList.safeStopType(AnimationDef.AnimType.AIR);
+        AnimationList.WALLKICK_BACK.play(0.1f);
     }
 }

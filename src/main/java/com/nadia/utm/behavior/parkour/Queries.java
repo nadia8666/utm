@@ -71,23 +71,23 @@ public final class Queries {
         }
 
         Cast.Hit hips() {
-            if (hips == null) hips = Cast.ray(root.add(0, -1.2 * S, 0), hipsVec());
+            if (hips == null) hips = Cast.sphere(root.add(0, -1.2 * S, 0), hipsVec());
             return hips;
         }
 
         Cast.Hit head() {
             if (head == null)
-                head = Cast.ray(root.add(0, 1.5 * S, 0), dir.scale(Math.max(5 * S, hips().length() + 3 * S)));
+                head = Cast.sphere(root.add(0, 1.5 * S, 0), dir.scale(Math.max(5 * S, hips().length() + 3 * S)));
             return head;
         }
 
         Cast.Hit shortHead() {
-            if (shortHead == null) shortHead = Cast.ray(root.add(0, 1.5 * S, 0), dir.scale(hips().length() + 1 * S));
+            if (shortHead == null) shortHead = Cast.sphere(root.add(0, 1.5 * S, 0), dir.scale(hips().length() + 1 * S));
             return shortHead;
         }
 
         Cast.Hit front() {
-            if (front == null) front = Cast.ray(root, dir.scale(5 * S));
+            if (front == null) front = Cast.sphere(root, dir.scale(5 * S));
             return front;
         }
 
@@ -201,7 +201,8 @@ public final class Queries {
 
         if (intentDot > -0.1 && hips.hit() && hips.normal().y < 0.3) {
             if (Climb.findHole(hips.pos(), d.dir, up) != null) {
-                return new Response(Kind.CLIMB, null, false, new Climb.Args(hips.pos(), d.dir, "Vault", d.dir), d.dir, 0);
+                Climb.Args args = new Climb.Args(hips.pos(), d.dir, "Vault", d.dir);
+                if (Climb.viable(args)) return new Response(Kind.CLIMB, null, false, args, d.dir, 0);
             }
         }
 
@@ -210,6 +211,7 @@ public final class Queries {
                 && hips.hit()
                 && (Actor.speed() >= minVaultSpeed || hips.length() < 4 * S)
                 && (!head.hit() || !shortHead.hit())
+                && Cast.passableAhead(d.root.subtract(0, Actor.ROOT_HEIGHT, 0), d.dir)
                 && hips.normal().y < 0.3
                 && Actor.velocity.y > -210 * S + 100 * S) {
             Cast.Hit floor = Cast.ray(hips.pos().add(0, 2.7 * S, 0).add(d.dir.scale(5 * S)), new Vec3(0, -2.7 * S, 0));

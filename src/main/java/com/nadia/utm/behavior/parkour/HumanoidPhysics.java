@@ -20,7 +20,7 @@ public final class HumanoidPhysics {
     private static final double DRAG_REFERENCE_DELTA = 1.0 / 120.0;
     private static final double RAW_INFLUENCE_FACTOR = 20;
     private static final double BUNNY_HOP_WINDOW = 0.1;
-    private static final double MIN_FALL_TIME = 0.08;
+    private static final double MIN_FALL_TIME = 0.2;
     private static final double WALL_NORMAL_LIMIT = 0.5;
     private static final double WALL_CONTACT_DAMPING_RATE = 2;
     private static final double WALL_CONTACT_MAX_DAMPING = 4;
@@ -35,6 +35,7 @@ public final class HumanoidPhysics {
     private static final double AIRBORNE_STEP_HEIGHT = 0.85;
     private static final double GROUND_SNAP_SPEED = 1 * Humanoid.SCALE;
     private static final double GROUNDED_MARGIN = 1 * Humanoid.SCALE;
+    private static final double STAIR_SNAP_MARGIN = 0.6;
     private static final double GROUND_PROBE = 1.0E-3;
     private static final double STAIR_INFLUENCE = 20;
     private static final double SLIDING_STAIR_INFLUENCE = 50;
@@ -186,6 +187,9 @@ public final class HumanoidPhysics {
 
         AABB box = player.getBoundingBox();
         Vec3 collided = collide(player, box, intended);
+        if (Climb.vaultActive && Cast.passableAhead(player.position(), intended)) {
+            collided = new Vec3(intended.x, collided.y, intended.z);
+        }
         double rise = 0;
         boolean canSnap = !jumping && (sliding || verticalSpeed <= GROUND_SNAP_SPEED);
 
@@ -201,8 +205,9 @@ public final class HumanoidPhysics {
         boolean onGround = standing(player, box.move(displacement));
 
         if (!onGround && canSnap && verticalSpeed <= 0) {
-            Vec3 snap = collide(player, box.move(displacement), new Vec3(0, -GROUNDED_MARGIN, 0));
-            if (snap.y > -GROUNDED_MARGIN + 1.0E-9) {
+            double snapMargin = wasGrounded ? STAIR_SNAP_MARGIN : GROUNDED_MARGIN;
+            Vec3 snap = collide(player, box.move(displacement), new Vec3(0, -snapMargin, 0));
+            if (snap.y > -snapMargin + 1.0E-9) {
                 displacement = displacement.add(0, snap.y, 0);
                 rise += snap.y;
                 onGround = true;

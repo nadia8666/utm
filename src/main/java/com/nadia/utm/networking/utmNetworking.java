@@ -159,6 +159,11 @@ public class utmNetworking {
                 }
             }
         }));
+        server(ParkourDamagePayload.DEF, (payload, context) -> context.enqueueWork(() -> {
+            ServerPlayer player = (ServerPlayer) context.player();
+            if (payload.damage() > 0)
+                player.hurt(player.damageSources().fall(), (float) (player.getMaxHealth() * (payload.damage() / 100)));
+        }));
         REGISTRAR.playBidirectional(GetOxygenPayload.TYPE, GetOxygenPayload.CODEC, (payload, context) -> {
             if (context.flow() == PacketFlow.SERVERBOUND) {
                 context.enqueueWork(() -> {

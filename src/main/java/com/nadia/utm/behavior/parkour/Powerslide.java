@@ -1,5 +1,6 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.nadia.utm.client.animation.AnimationList;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
@@ -29,6 +30,10 @@ public final class Powerslide {
 
         last = FixedSim.time;
         active = false;
+
+        AnimationList.POWERSLIDE_IN.safeStop(0.1f);
+        AnimationList.POWERSLIDE_SLOW.safeStop(0.15f);
+        AnimationList.POWERSLIDE.safeStop(0.15f);
     }
 
     public static boolean start(LocalPlayer p) {
@@ -51,6 +56,7 @@ public final class Powerslide {
         active = true;
         entrySpeed = vel.length();
         velocity = vel.scale(mult);
+        AnimationList.POWERSLIDE_IN.play(0.1f);
         last = now;
 
         return true;
@@ -117,6 +123,12 @@ public final class Powerslide {
         }
 
         if (now - last > FRICTIONLESS_WINDOW) velocity = velocity.scale(1 / (1 + FRICTION_FACTOR * delta));
+
+        boolean slow = velocity.length() < MIN_SPEED * 2;
+        if (now - last > 0.1) {
+            (slow ? AnimationList.POWERSLIDE_SLOW : AnimationList.POWERSLIDE).safePlay(0.15f);
+            (slow ? AnimationList.POWERSLIDE : AnimationList.POWERSLIDE_SLOW).safeStop(0.15f);
+        }
 
         dropdownCheck(p);
     }

@@ -1,5 +1,6 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.nadia.utm.client.animation.AnimationList;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
@@ -33,6 +34,8 @@ public final class Dropdown {
     }
 
     public static void stop(boolean stopAnim) {
+        if (stopAnim) AnimationList.DROPDOWN.safeStop();
+
         HumanoidPhysics.disableGrounding = false;
         active = false;
         did = false;
@@ -51,6 +54,7 @@ public final class Dropdown {
         phase = Phase.SLIDE;
 
         HumanoidPhysics.disableGrounding = true;
+        AnimationList.DROPDOWN.play(0.1f);
         Humanoid.state = Humanoid.State.FALLING;
         Actor.ground = false;
         did = true;

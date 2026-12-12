@@ -1,0 +1,14 @@
+schema_version = "1.0.0"
+
+id = "utm_animation_io"
+version = "1.0.0"
+name = "UTM Animation IO"
+tagline = "Minecraft player rig import and baked keyframe export for utm"
+maintainer = "utm"
+type = "add-on"
+
+blender_version_min = "4.2.0"
+
+license = [
+    "SPDX:GPL-3.0-or-later",
+]

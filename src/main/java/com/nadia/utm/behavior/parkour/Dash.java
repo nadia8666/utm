@@ -121,6 +121,12 @@ public final class Dash {
             return active ? (float) Math.clamp((FixedSim.time - lastUse) / CHARGE_TIME, 0, 1) : 0;
     }
 
+    public static float airAlpha() {
+        if (!airActive)
+            return (float) Math.clamp((FixedSim.time - lastAirUse) / AIR_COOLDOWN, 0, 1);
+        return 1f;
+    }
+
     public static void release(boolean automatic) {
         double now = FixedSim.time;
 

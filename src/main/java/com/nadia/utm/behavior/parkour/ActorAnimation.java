@@ -1,0 +1,160 @@
+package com.nadia.utm.behavior.parkour;
+
+import com.nadia.utm.client.animation.AnimHandle;
+import com.nadia.utm.client.animation.AnimationList;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.Random;
+
+public final class ActorAnimation {
+    private static final double SCALE = Actor.SCALE;
+    private static final double WALK_THRESHOLD = 0.2;
+    private static final double SLOW_THRESHOLD = 8;
+    private static final double RUN_ANIM_MULTIPLIER = 24;
+    private static final double MIN_FIDGET_TIME = 15;
+    private static final double MAX_FIDGET_TIME = 35;
+    private static final float MIN_WEIGHT = 0.0001f;
+    private static final double FALL_ANIM_DELAY = 0.15;
+
+    private static final Random RANDOM = new Random();
+
+    public static double timeSlow = 0;
+    public static double timeMoving = 0;
+    public static double stabilization = 0.001;
+    public static boolean freefalling = false;
+    private static double airborneTime = 0;
+
+    private static double fidgetBuildup = 0;
+    private static double nextFidget = MIN_FIDGET_TIME + RANDOM.nextDouble() * (MAX_FIDGET_TIME - MIN_FIDGET_TIME);
+
+    public static void reset() {
+        timeSlow = 0;
+        timeMoving = 0;
+        stabilization = 0.001;
+        freefalling = false;
+        airborneTime = 0;
+        fidgetBuildup = 0;
+    }
+
+    private static float clamp(double v, double a, double b) {
+        return (float) Actor.clamp(v, a, b);
+    }
+
+    public static void step(Minecraft mc, LocalPlayer p) {
+        double delta = FixedSim.TICK_DELTA;
+        double now = FixedSim.time;
+        boolean grounded = Actor.ground;
+        double speedStuds = grounded ? (Actor.velocity.with(Direction.Axis.Y, 0).length() / SCALE) : Actor.velocity.length() / SCALE;
+
+        boolean fallCandidate = !grounded && !Actor.rolling && !Actor.parkourIs();
+        boolean wasFalling = airborneTime > 0;
+        airborneTime = fallCandidate ? airborneTime + delta : 0;
+
+        if (grounded) AnimationList.IDLE_ANIM.safePlay(0.1f, 1, 0.6f);
+
+        if (fallCandidate) {
+            AnimationList.FALL.safePlay(0.25f);
+            if (!wasFalling && Actor.velocity.y <= 0) AnimationList.DROP.safePlay(0);
+        } else {
+            AnimationList.FALL.safeStop();
+            AnimationList.DROP.safeStop();
+        }
+
+        if (Actor.parkourIs()) AnimationList.ROLL.safeStop();
+
+        // run blending
+        boolean dashHeld = Dash.active && Binds.isDown(Binds.Bind.DASH);
+
+        if (speedStuds > WALK_THRESHOLD && grounded) {
+            double runSpeedAlpha = p.getLookAngle().dot(Actor.velocity) < 0.05 ? -1 : 1;
+            float animSpeed = (float) (Actor.speed() / SCALE / RUN_ANIM_MULTIPLIER * runSpeedAlpha);
+
+            double speed = speedStuds + (Dash.active ? 12 : 0);
+            double sprintT = Actor.alphaFromRange(speed, 24, 32, 0, 1);
+            double runT = Actor.alphaFromRange(speed, WALK_THRESHOLD, 24, 0, 1);
+            double jogT = Actor.clamp(speed / 12, 0, 1);
+            double dashT = dashHeld ? Actor.clamp((now - Dash.lastUse) / Dash.CHARGE_TIME, 0, 1) : 0;
+
+            float sprintWeight = clamp(sprintT - dashT, MIN_WEIGHT, 1);
+            float runWeight = clamp(runT - sprintT - dashT, MIN_WEIGHT, 1);
+            float jogWeight = clamp(jogT - runT - dashT, MIN_WEIGHT, 1);
+            float dashWeight = clamp(dashT, MIN_WEIGHT, 1);
+
+            AnimationList.RUN_INTERNAL.safePlay(0.1f, MIN_WEIGHT, 1);
+            AnimationList.SPRINT.safePlay(0.1f, sprintWeight, animSpeed);
+            AnimationList.RUN.safePlay(0.1f, runWeight, animSpeed);
+            AnimationList.JOG.safePlay(0.1f, jogWeight, animSpeed);
+
+            if (dashHeld) AnimationList.DASH.safePlay(0.1f, dashWeight, animSpeed);
+            else AnimationList.DASH.safeStop();
+
+            AnimationList.SPRINT.adjustWeight(sprintWeight);
+            AnimationList.RUN.adjustWeight(runWeight);
+            AnimationList.JOG.adjustWeight(jogWeight);
+            AnimationList.DASH.adjustWeight(dashWeight);
+            for (AnimHandle anim : AnimationList.runAnims()) anim.adjustSpeed(animSpeed);
+            AnimationList.RUN_INTERNAL.adjustSpeed(animSpeed);
+        }
+
+        if (!dashHeld || speedStuds <= WALK_THRESHOLD) AnimationList.DASH.safeStop();
+
+        // slow down
+        if (speedStuds <= SLOW_THRESHOLD && !Actor.frozen()) {
+            timeMoving = 0;
+            timeSlow = Actor.parkourIs() ? 0 : timeSlow + delta;
+
+            if (speedStuds <= WALK_THRESHOLD) {
+                for (AnimHandle anim : AnimationList.runAnims()) anim.safeStop();
+                AnimationList.RUN_INTERNAL.safeStop();
+            }
+        } else {
+            timeMoving += delta;
+            timeSlow = 0;
+        }
+
+        // hard landing
+        boolean toFreeze = AnimationList.LANDHARD.isPlaying() || AnimationList.LANDHARD_BACKWARDS.isPlaying();
+        if (!Actor.frozen() && toFreeze && Actor.ground) Actor.freeze("land", false);
+        else if (Actor.frozen() && !toFreeze) Actor.unfreeze("land", !Actor.ground);
+
+        // long falls
+        freefalling = ((Actor.airVelocity.y / SCALE < -210 + 75) || AnimationList.LONGFALL.isPlaying()) && Actor.air && !Actor.parkourIs();
+        if (freefalling) {
+            AnimationList.STABILIZEFALL.safePlay(0.25f);
+            AnimationList.STABILIZEFALL.adjustWeight((float) stabilization);
+
+            if (Binds.isDown(Binds.Bind.UPMOVE) && Binds.isDown(Binds.Bind.DOWNMOVE))
+                stabilization = Math.min(1, stabilization + delta);
+            else stabilization = Math.max(0.001, stabilization - delta);
+
+            AnimationList.LONGFALL.safePlay(1.25f, 1, 0.75f);
+        } else {
+            AnimationList.LONGFALL.safeStop(0.1f);
+            AnimationList.STABILIZEFALL.safeStop(0.25f);
+        }
+
+        // fidgets
+        if (mc.isWindowActive()) {
+            fidgetBuildup += delta * (timeSlow > 1 ? 1 : 2);
+
+            if (fidgetBuildup > nextFidget && timeSlow > 1 && !Actor.frozen()) {
+                nextFidget = MIN_FIDGET_TIME + RANDOM.nextDouble() * (MAX_FIDGET_TIME - MIN_FIDGET_TIME);
+
+                List<AnimHandle> fidgets = AnimationList.FIDGETS;
+                AnimHandle fidget = fidgets.get(RANDOM.nextInt(fidgets.size()));
+                fidget.play();
+                fidgetBuildup = -fidget.length();
+            }
+        }
+
+        Actor.rolling = AnimationList.ROLL.isPlaying();
+    }
+
+    public static Vec3 rollDirection(LocalPlayer p) {
+        return Actor.rootLook(p);
+    }
+}

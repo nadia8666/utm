@@ -1,6 +1,9 @@
 package com.nadia.utm.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
+import com.nadia.utm.behavior.parkour.MovementController;
+import com.nadia.utm.client.animation.AnimHandle;
+import com.nadia.utm.client.animation.AnimationList;
 import com.nadia.utm.networking.payloads.LesserAtkCooldownPayload;
 import com.nadia.utm.networking.payloads.MyAwesomeKarkParticlePayload;
 import com.nadia.utm.networking.payloads.Sword2AttackPayload;
@@ -9,6 +12,7 @@ import com.nadia.utm.registry.item.tool.utmTools;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -39,33 +43,35 @@ public class MinecraftMixin {
     @Nullable
     public ClientLevel level;
 
-    @Inject(
-            method = "startAttack",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/neoforged/neoforge/client/event/InputEvent$InteractionKeyMappingTriggered;isCanceled()Z",
-                    shift = At.Shift.AFTER
-            ),
-            cancellable = true
-    )
+    @Inject(method = "startAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;attack(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;)V"))
+    public void utm$parkourAttack(CallbackInfoReturnable<Boolean> cir) {
+        if (MovementController.enabled()) {
+            ItemStack held = MovementController.bound.getMainHandItem();
+            float strength = MovementController.bound.getAttackStrengthScale(0f);
+            boolean strong = strength >= 1f;
+
+            AnimHandle strongAnim = held.is(ItemTags.SWORDS) ? AnimationList.SWEEP_SWORD : held.is(ItemTags.AXES) ? AnimationList.SWEEP_AXE : AnimationList.ATTACK_GENERIC;
+            (strong ? strongAnim : AnimationList.ATTACK_GENERIC).play(0);
+        }
+    }
+
+    @Inject(method = "startAttack", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/event/InputEvent$InteractionKeyMappingTriggered;isCanceled()Z", shift = At.Shift.AFTER), cancellable = true)
     private void utm$postClick(CallbackInfoReturnable<Boolean> cir, @Local InputEvent.InteractionKeyMappingTriggered inputEvent, @Local ItemStack itemStack) {
         if (player == null) return;
 
         if (!inputEvent.isCanceled() && hitResult != null) {
-            if (itemStack.is(utmTools.SWORD_OF_KIRK.get()) && player.getAttackStrengthScale(0f) >=1f && (hitResult.getType().equals(HitResult.Type.BLOCK) || hitResult.getType().equals(HitResult.Type.MISS))) {
+            if (itemStack.is(utmTools.SWORD_OF_KIRK.get()) && player.getAttackStrengthScale(0f) >= 1f && (hitResult.getType().equals(HitResult.Type.BLOCK) || hitResult.getType().equals(HitResult.Type.MISS))) {
                 double xOff = -Mth.sin(player.getYRot() * ((float) Math.PI / 180F));
                 double yOff = Mth.cos(player.getYRot() * ((float) Math.PI / 180F));
                 PacketDistributor.sendToServer(new MyAwesomeKarkParticlePayload(player.position().toVector3f(), (player.getLookAngle()).toVector3f(), xOff, yOff));
 
-                if (inputEvent.shouldSwingHand())
-                    player.swing(InteractionHand.MAIN_HAND);
+                if (inputEvent.shouldSwingHand()) player.swing(InteractionHand.MAIN_HAND);
                 player.resetAttackStrengthTicker();
 
                 cir.setReturnValue(false);
             } else if ((itemStack.is(utmTools.SWORD2.get()) || (itemStack.is(utmTools.GLOOMSWORD8.get()))) && player.getAttackStrengthScale(0f) >= 1) {
                 PacketDistributor.sendToServer(new Sword2AttackPayload(player.position().toVector3f()));
-                if (inputEvent.shouldSwingHand())
-                    player.swing(InteractionHand.MAIN_HAND);
+                if (inputEvent.shouldSwingHand()) player.swing(InteractionHand.MAIN_HAND);
                 player.resetAttackStrengthTicker();
 
 
@@ -75,15 +81,16 @@ public class MinecraftMixin {
                     String targetUUID = result.getEntity().getUUID().toString();
 
                     PacketDistributor.sendToServer(new jumbo_josh(player.position().toVector3f(), targetUUID));
-                    if (inputEvent.shouldSwingHand())
-                        player.swing(InteractionHand.MAIN_HAND);
+                    if (inputEvent.shouldSwingHand()) player.swing(InteractionHand.MAIN_HAND);
                     player.resetAttackStrengthTicker();
 
                     // for some reason on these special conditions it doesn't actually hit the mob.. which is somethign that is NOt good. i think removing this--
                     //fixes that.
                     //cir.setReturnValue(false);
                 }
-            } else if (itemStack.is(utmTools.ARID_SWORD.get()) && hitResult.getType().equals(HitResult.Type.ENTITY) && 1==2) {
+            }
+            /*
+            *  else if (itemStack.is(utmTools.ARID_SWORD.get()) && hitResult.getType().equals(HitResult.Type.ENTITY) && 1 == 2) {
                 if (hitResult instanceof EntityHitResult result) {
                     String targetUUID = result.getEntity().getUUID().toString();
 
@@ -95,11 +102,13 @@ public class MinecraftMixin {
                     //fixes that.
                     //  cir.setReturnValue(false);
                 }
-            } else if (itemStack.is(utmTools.GLOVE.get()) && hitResult.getType().equals(HitResult.Type.ENTITY)) {
+            }
+            * */
+            else if (itemStack.is(utmTools.GLOVE.get()) && hitResult.getType().equals(HitResult.Type.ENTITY)) {
                 if (hitResult instanceof EntityHitResult result) {
                     String targetUUID = result.getEntity().getUUID().toString();
 
-               //     PacketDistributor.sendToServer(new LesserAtkCooldownPayload(player.position().toVector3f(), targetUUID, 1));
+                    //     PacketDistributor.sendToServer(new LesserAtkCooldownPayload(player.position().toVector3f(), targetUUID, 1));
                     player.resetAttackStrengthTicker();
                     PacketDistributor.sendToServer(new LesserAtkCooldownPayload(player.position().toVector3f(), targetUUID, 1));
 

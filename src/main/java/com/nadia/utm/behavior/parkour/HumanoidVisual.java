@@ -1,6 +1,7 @@
 package com.nadia.utm.behavior.parkour;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 public final class HumanoidVisual {
@@ -56,6 +57,15 @@ public final class HumanoidVisual {
         player.setOldPosAndRot();
 
         float yaw = player.getYRot();
+        if (Powerslide.active) {
+            Vec3 dir = Actor.unit(Powerslide.velocity.with(Direction.Axis.Y, 0));
+            if (Double.isFinite(dir.x) && Double.isFinite(dir.y) && Double.isFinite(dir.z))
+                yaw = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
+        }
         player.setYHeadRot(yaw);
+        player.setYBodyRot(yaw);
+        player.yBodyRotO = yaw;
+        player.yBodyRot = yaw;
+        player.yRotO = yaw;
     }
 }
