@@ -21,8 +21,6 @@ public final class PoseApplier {
     }
 
     public static void apply(PlayerModel<?> model, Pose pose, float netHeadYaw, float headPitch) {
-        Vector3f euler = new Vector3f();
-
         for (Bone bone : Bone.values()) {
             int index = bone.ordinal();
             ModelPart part = part(model, bone);
@@ -33,10 +31,7 @@ public final class PoseApplier {
                 part.y += pose.position[index][1];
                 part.z += pose.position[index][2];
 
-                pose.rotation[index].getEulerAnglesZYX(euler);
-                part.xRot = euler.x;
-                part.yRot = euler.y;
-                part.zRot = euler.z;
+                setRotationZYX(part, pose.rotation[index]);
 
                 part.xScale = pose.scale[index][0];
                 part.yScale = pose.scale[index][1];
@@ -55,6 +50,25 @@ public final class PoseApplier {
         model.rightSleeve.copyFrom(model.rightArm);
         model.leftPants.copyFrom(model.leftLeg);
         model.rightPants.copyFrom(model.rightLeg);
+    }
+
+    private static void setRotationZYX(ModelPart part, Quaternionf rotation) {
+        float x = rotation.x;
+        float y = rotation.y;
+        float z = rotation.z;
+        float w = rotation.w;
+        float sinY = Math.clamp(2 * (w * y - x * z), -1, 1);
+        float cosY = (float) Math.sqrt(Math.max(0, 1 - sinY * sinY));
+
+        part.yRot = (float) Math.asin(sinY);
+        if (cosY > 1.0E-6f) {
+            part.xRot = (float) Math.atan2(2 * (w * x + y * z), 1 - 2 * (x * x + y * y));
+            part.zRot = (float) Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z));
+        } else {
+            part.xRot = 0;
+            float numerator = 2 * (y * z - x * w);
+            part.zRot = (float) Math.atan2(sinY > 0 ? numerator : -numerator, 1 - 2 * (x * x + z * z));
+        }
     }
 
     private static void applyGlobal(PlayerModel<?> model, Pose pose) {

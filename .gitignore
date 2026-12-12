@@ -28,4 +28,4 @@ repo
 *.diff
 *.zip
 tools/roblox/
-*/__pycache__/*
+*.blend
