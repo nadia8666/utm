@@ -84,9 +84,9 @@ public final class AnimationRegistry implements ResourceManagerReloadListener {
 
             JsonObject channels = entry.getValue().getAsJsonObject();
             bones.put(bone, new Keyframes.BoneChannels(
-                    parseChannel(channels.getAsJsonArray("position")),
-                    parseChannel(channels.getAsJsonArray("rotation")),
-                    parseChannel(channels.getAsJsonArray("scale"))
+                    parseChannel(channels.getAsJsonArray("position"), false),
+                    parseChannel(channels.getAsJsonArray("rotation"), true),
+                    parseChannel(channels.getAsJsonArray("scale"), false)
             ));
         }
 
@@ -102,27 +102,41 @@ public final class AnimationRegistry implements ResourceManagerReloadListener {
         return new Keyframes(id, length, bones, List.copyOf(markers));
     }
 
-    private static Channel parseChannel(JsonArray array) {
+    private static Channel parseChannel(JsonArray array, boolean rotation) {
         if (array == null || array.isEmpty()) return null;
 
         record Row(float time, float[] value, Channel.Easing easing) {
         }
 
         List<Row> rows = new ArrayList<>();
+        int componentCount = -1;
         for (JsonElement element : array) {
             JsonObject key = element.getAsJsonObject();
             JsonArray value = key.getAsJsonArray("value");
+            int count = value.size();
+            if (count != 3 && (!rotation || count != 4)) {
+                throw new IllegalArgumentException(rotation
+                        ? "how did you mess this up"
+                        : "p or s has more than 3 components");
+            }
+            if (componentCount != -1 && componentCount != count) {
+                throw new IllegalArgumentException("9999999999e1");
+            }
+            componentCount = count;
+
+            float[] components = new float[count];
+            for (int i = 0; i < count; i++) components[i] = value.get(i).getAsFloat();
 
             rows.add(new Row(
                     key.get("time").getAsFloat(),
-                    new float[]{value.get(0).getAsFloat(), value.get(1).getAsFloat(), value.get(2).getAsFloat()},
+                    components,
                     Channel.Easing.parse(key.has("easing") ? key.get("easing").getAsString() : null)
             ));
         }
         rows.sort((a, b) -> Float.compare(a.time(), b.time()));
 
         float[] times = new float[rows.size()];
-        float[][] values = new float[rows.size()][3];
+        float[][] values = new float[rows.size()][componentCount];
         Channel.Easing[] easings = new Channel.Easing[rows.size()];
 
         for (int i = 0; i < rows.size(); i++) {

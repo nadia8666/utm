@@ -3,7 +3,6 @@ package com.nadia.utm.behavior.parkour;
 import com.nadia.utm.client.animation.AnimHandle;
 import com.nadia.utm.client.animation.AnimationDef;
 import com.nadia.utm.client.animation.AnimationList;
-import com.nadia.utm.utm;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
@@ -465,12 +464,9 @@ public final class Wallrun {
                         pushFuel -= pushSpeed / pushModifier;
                         velY += BASE_PUSH;
                         stepped = true;
-                        utm.LOGGER.warn("[UTM]: STEPPED");
                     } else if (wallboostAttempt) {
                         pushBoosted = true;
                         stepped = true;
-                        utm.LOGGER.warn("[UTM]: STEPPED");
-                        velX = velX; // TODO: asigned to itself?
                         velY = BASE_PUSH * 1.5 * pushBoostFuel;
                     }
                 }

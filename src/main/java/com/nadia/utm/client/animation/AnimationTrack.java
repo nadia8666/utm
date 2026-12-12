@@ -198,12 +198,17 @@ public final class AnimationTrack {
         }
 
         if (channels.rotation() != null) {
-            channels.rotation().sample(sampleTime, cache);
-            rotation.rotationZYX(
-                    (float) Math.toRadians(cache[2]),
-                    (float) Math.toRadians(cache[1]),
-                    (float) Math.toRadians(cache[0])
-            );
+            Channel rotationChannel = channels.rotation();
+            if (rotationChannel.isQuaternion()) {
+                rotationChannel.sampleQuaternion(sampleTime, rotation);
+            } else {
+                rotationChannel.sample(sampleTime, cache);
+                rotation.rotationZYX(
+                        (float) Math.toRadians(cache[2]),
+                        (float) Math.toRadians(cache[1]),
+                        (float) Math.toRadians(cache[0])
+                );
+            }
         } else {
             rotation.identity();
         }

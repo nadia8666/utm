@@ -296,5 +296,6 @@
   "fluid.utm.liquid_oxygen": "Liquid Oxygen",
   "fluid.utm.molten_steel": "Molten Steel",
   "fluid.utm.antiwater": "Antiwater",
-  "utm.gui.oxygen_furnace_menu": "Oxygen Furnace"
+  "utm.gui.oxygen_furnace_menu": "Oxygen Furnace",
+  "death.fell.accident.water": "%s broke their legs in the ocean"
 }
