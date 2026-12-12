@@ -1,5 +1,7 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.nadia.utm.client.animation.AnimationList;
+import com.nadia.utm.client.animation.AnimationSystem;
 import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.utmEventHost;
@@ -11,7 +13,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 // TODO: same deal with merging this
 @ForceLoad(dist = Dist.CLIENT)
 public class MovementController {
-    private static LocalPlayer bound;
+    public static LocalPlayer bound;
     public static boolean lastEnabled = false;
 
     private static void bind(LocalPlayer player) {
@@ -30,6 +32,7 @@ public class MovementController {
         Landing.reset();
         Queries.reset();
         Coil.reset();
+        ActorAnimation.reset();
     }
 
     private static void step() {
@@ -40,6 +43,8 @@ public class MovementController {
         Binds.drain(mc, bound);
         HumanoidInput.sample(mc, bound);
         Actor.update(mc, bound);
+        AnimationList.step();
+        ActorAnimation.step(mc, bound);
 
         Queries.step(bound);
         Dash.step();
@@ -74,6 +79,7 @@ public class MovementController {
         if (player != bound) bind(player);
 
         FixedSim.update(mc.isPaused(), MovementController::step);
+        AnimationSystem.onFrame(event);
     }
 
     public static boolean enabled() {

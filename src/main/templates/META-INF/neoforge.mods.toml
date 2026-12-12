@@ -10,15 +10,26 @@ displayName="${mod_name}"
 displayURL="https://github.com/nadia8666/utm/"
 logoFile="utm_icon.png"
 credits='''
+
 the people behin tcreate
+
 the ones who made create aeronautics & sable
+
 all of the jijed mods
+
 bry - grimble mod (a wonderful contribution)
+
 sophisticated backpacks guy & backported spears guy - makign a very difficult to expand mod
+
 figura team - adding many mod incompatabilties i have had to mixin to fix
+
 neoforge - making a great modloader
+
 minecraft - making a bad game goodish
-punchy developer - for making a closed source all rights reserved mod that i had to mixn to add figura compat. for
+
+punchy developers - making ARR anti-community mods
+
+ryanhcode - for making everything harder with sable
 '''
 authors="nadiarr, rblxpikmin"
 description='''

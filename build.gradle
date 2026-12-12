@@ -147,7 +147,7 @@ dependencies {
     compileOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1:api"
     jarJar(runtimeOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1")
 
-    jarJar(compileOnly("maven.modrinth:figura:yXFi1fed")) // figura
+    jarJar(compileOnly("maven.modrinth:figura:AvgeQoZm")) // figura
 
     jarJar(implementation("maven.modrinth:backported-spears:uUy23VAp")) // backported spears
     jarJar(implementation("maven.modrinth:showcase-item:AD6eBCKn")) // showcase item

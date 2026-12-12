@@ -1,5 +1,6 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.nadia.utm.client.animation.AnimationList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -33,6 +34,7 @@ public final class Actor {
     public static boolean lastAir = true;
     public static boolean sliding = false;
     public static boolean coiling = false;
+    public static boolean rolling = false;
     public static boolean inFalseCoyote = false;
     public static boolean ammoJump = true;
     public static int ammoWallrun = 2;
@@ -321,7 +323,10 @@ public final class Actor {
             jumpingTime = -1;
         }
 
-        if (!air && lastAir) Landing.land(p);
+        if (!air && lastAir) {
+            AnimationList.WALLKICK_BACK.safeStop();
+            Landing.land(p);
+        }
 
         inFalseCoyote = now - spoofAirborneLast <= SPOOF_COYOTE_TIME;
         landed = !air;
@@ -378,8 +383,10 @@ public final class Actor {
 
         // lock movemnt
         Vec3 rootLook = rootLook(p);
-        if (frozen() || Climb.active || Wallrun.active) {
+        if (frozen() || Climb.active || Wallrun.active || AnimationList.LANDSTRAIGHT.isPlaying()) {
             Humanoid.inputVector = Vec3.ZERO;
+        } else if (rolling && inputVector.length() < INPUT_ZERO_THRESHOLD) {
+            Humanoid.inputVector = rootLook;
         } else if (Dropdown.active) {
             Humanoid.inputVector = Dropdown.dir;
         } else if (Powerslide.active && Powerslide.velocity.lengthSqr() > 0) {

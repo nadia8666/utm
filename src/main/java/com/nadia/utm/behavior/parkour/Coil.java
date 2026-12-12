@@ -1,12 +1,12 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.nadia.utm.client.animation.AnimationList;
 import net.minecraft.client.player.LocalPlayer;
 
 public final class Coil {
     public static final double SCALE = Actor.SCALE;
     public static final double LIFT = 1.5 * SCALE;
     public static final double LIFT_LENGTH = 0.1;
-    public static final double ANIMATION_LENGTH = 2; // TODO: replace when animation is done
 
     private enum Phase {NONE, RISE, HOLD, LOWER}
 
@@ -14,7 +14,6 @@ public final class Coil {
     private static double added = 0;
     private static double lifted = 0;
     private static double lowered = 0;
-    private static double holdStart = 0;
 
     public static void reset() {
         Actor.coiling = false;
@@ -28,15 +27,16 @@ public final class Coil {
         if (Actor.coiling) return;
 
         Actor.coiling = true;
+        AnimationList.COIL.play(0.1f);
         phase = Phase.RISE;
         added = 0;
         lifted = 0;
     }
 
-    private static double moveUp(LocalPlayer p, double amount) {
-        double before = p.getY();
-        Actor.moveRootTo(p, Actor.rootPos(p).add(0, amount, 0));
-        return p.getY() - before;
+    private static double moveUp(LocalPlayer player, double amount) {
+        double before = player.getY();
+        Actor.moveRootTo(player, Actor.rootPos(player).add(0, amount, 0));
+        return player.getY() - before;
     }
 
     public static void step(LocalPlayer p) {
@@ -52,21 +52,18 @@ public final class Coil {
                 added += add;
                 lifted += moveUp(p, add);
 
-                if (added >= LIFT - 1.0E-9) {
+                if (added >= LIFT - 1.0E-9)
                     phase = Phase.HOLD;
-                    holdStart = now;
-                }
             }
             case HOLD -> {
-                if (now - holdStart >= ANIMATION_LENGTH || !Actor.air) {
+                if (!AnimationList.COIL.isPlaying() || !Actor.air) {
                     Actor.coiling = false;
 
                     if (Actor.air && lifted > 0) {
                         phase = Phase.LOWER;
                         lowered = 0;
-                    } else {
+                    } else
                         phase = Phase.NONE;
-                    }
                 }
             }
             case LOWER -> {

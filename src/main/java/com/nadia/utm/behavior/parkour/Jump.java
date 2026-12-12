@@ -1,5 +1,7 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.nadia.utm.client.animation.AnimationDef;
+import com.nadia.utm.client.animation.AnimationList;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
@@ -38,6 +40,9 @@ public final class Jump {
         double now = FixedSim.time;
         Dropdown.lastDropdown = 0;
         Actor.swapJumpPhase();
+        AnimationList.COIL.stop();
+        AnimationList.ROLL.stop();
+        AnimationList.safeStopType(AnimationDef.AnimType.GROUND);
 
         boolean wasSliding = Actor.sliding;
 
@@ -102,6 +107,10 @@ public final class Jump {
 
         double activeJumpPower = Actor.jumpPower() * ParkourMovement.jumpFloatPower;
 
+        boolean edgeJump = dashing && !(!chaining && down.hit()) && (!down.hit() || entryVelocity.y > noGroundMin);
+        boolean isLongJump = edgeJump && Dash.afterboosted;
+        boolean flailAnim = edgeJump && !Dash.afterboosted;
+
         boolean inputting = Actor.inputVector.length() > Actor.INPUT_ZERO_THRESHOLD;
         double horizontalSpeed = horizontalVelocity.length();
         boolean useTheoreticalSpeed = inputting && horizontalSpeed < Actor.BASE_SPEED;
@@ -120,7 +129,7 @@ public final class Jump {
             Vec3 targetDir = inputting ? clampWithinCone(Actor.unit(Actor.inputVector), slideDir) : slideDir;
             if (targetDir.lengthSqr() == 0) targetDir = slideDir;
 
-            target = targetDir.scale(Powerslide.entrySpeed); // TODO: previously targetDir.scale(Math.max(Powerslide.entrySpeed, target.length()));. this change also being made in pa. verify that we want to keep this slower alt?
+            target = targetDir.scale(isLongJump ? Math.max(target.length(), Powerslide.entrySpeed) : Powerslide.entrySpeed); // TODO: previously targetDir.scale(Math.max(Powerslide.entrySpeed, target.length()));. this change also being made in pa. verify that we want to keep this slower alt?
             Powerslide.stop();
         }
 
@@ -139,6 +148,11 @@ public final class Jump {
 
         Actor.setVelocity(new Vec3(target.x, targetY, target.z));
         Binds.clearSticky(Binds.Bind.UPMOVE);
+
+        boolean leftFoot = Actor.jumpPhase.equals("left");
+        if (isLongJump) (leftFoot ? AnimationList.EDGE_JUMP_L : AnimationList.EDGE_JUMP_R).play();
+        else if (flailAnim) AnimationList.FLAILJUMP.play(0.2f);
+        else (leftFoot ? AnimationList.JUMP_L : AnimationList.JUMP_R).play();
 
         ParkourMovement.jumpDecayActive = true;
         ParkourMovement.jumpDecayStart = Math.max(now, Actor.jumpingTime + 0.000001);

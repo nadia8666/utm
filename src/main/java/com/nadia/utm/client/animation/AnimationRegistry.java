@@ -1,0 +1,136 @@
+package com.nadia.utm.client.animation;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.BufferedReader;
+import java.util.*;
+
+public final class AnimationRegistry implements ResourceManagerReloadListener {
+    public static final AnimationRegistry INSTANCE = new AnimationRegistry();
+    public static final String KEYFRAME_DIR = "animation";
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("utm/animation");
+
+    private static final Map<ResourceLocation, AnimationDef> animations = new HashMap<>();
+    private static volatile Map<ResourceLocation, Keyframes> keyframes = Map.of();
+
+    static void register(AnimationDef def) {
+        if (animations.put(def.id(), def) != null) throw new IllegalStateException("duplicate animation " + def.id());
+    }
+
+    public static AnimationDef animation(ResourceLocation id) {
+        return animations.get(id);
+    }
+
+    public static Keyframes keyframes(ResourceLocation id) {
+        return keyframes.get(id);
+    }
+
+    public static Iterable<ResourceLocation> animationIds() {
+        return animations.keySet();
+    }
+
+    @Override
+    public void onResourceManagerReload(ResourceManager manager) {
+        Map<ResourceLocation, Keyframes> loaded = new HashMap<>();
+
+        for (Map.Entry<ResourceLocation, Resource> entry : manager.listResources(KEYFRAME_DIR, id -> id.getPath().endsWith(".json")).entrySet()) {
+            ResourceLocation id = idOf(entry.getKey());
+
+            try (BufferedReader reader = entry.getValue().openAsReader()) {
+                loaded.put(id, parseKeyframes(id, JsonParser.parseReader(reader).getAsJsonObject()));
+            } catch (Exception e) {
+                LOGGER.error("[UTM] failed to load {}", entry.getKey(), e);
+            }
+        }
+
+        keyframes = Map.copyOf(loaded);
+
+        int missing = 0;
+        for (AnimationDef def : animations.values()) {
+            if (!loaded.containsKey(def.keyframes())) missing++;
+            else if (def.firstPersonKeyframes() != null && !loaded.containsKey(def.firstPersonKeyframes())) {
+                LOGGER.warn("[UTM] animation {} has no first person keyframes {}", def.id(), def.firstPersonKeyframes());
+            }
+        }
+
+        LOGGER.info("[UTM] loaded {} sets, {}/{} animations have no keyframes", loaded.size(), missing, animations.size());
+    }
+
+    private static ResourceLocation idOf(ResourceLocation file) {
+        String path = file.getPath();
+        return ResourceLocation.fromNamespaceAndPath(file.getNamespace(), path.substring(KEYFRAME_DIR.length() + 1, path.length() - ".json".length()));
+    }
+
+    private static Keyframes parseKeyframes(ResourceLocation id, JsonObject json) {
+        float length = json.get("length").getAsFloat();
+        Map<Bone, Keyframes.BoneChannels> bones = new EnumMap<>(Bone.class);
+
+        for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject("bones").entrySet()) {
+            Bone bone = Bone.byKey(entry.getKey());
+            if (bone == null) {
+                LOGGER.warn("[UTM] keyframes {}: where is the {} bone?", id, entry.getKey());
+                continue;
+            }
+
+            JsonObject channels = entry.getValue().getAsJsonObject();
+            bones.put(bone, new Keyframes.BoneChannels(
+                    parseChannel(channels.getAsJsonArray("position")),
+                    parseChannel(channels.getAsJsonArray("rotation")),
+                    parseChannel(channels.getAsJsonArray("scale"))
+            ));
+        }
+
+        List<Keyframes.Marker> markers = new ArrayList<>();
+        if (json.has("markers")) {
+            for (JsonElement element : json.getAsJsonArray("markers")) {
+                JsonObject marker = element.getAsJsonObject();
+                markers.add(new Keyframes.Marker(marker.get("time").getAsFloat(), marker.get("name").getAsString()));
+            }
+        }
+        markers.sort((a, b) -> Float.compare(a.time(), b.time()));
+
+        return new Keyframes(id, length, bones, List.copyOf(markers));
+    }
+
+    private static Channel parseChannel(JsonArray array) {
+        if (array == null || array.isEmpty()) return null;
+
+        record Row(float time, float[] value, Channel.Easing easing) {
+        }
+
+        List<Row> rows = new ArrayList<>();
+        for (JsonElement element : array) {
+            JsonObject key = element.getAsJsonObject();
+            JsonArray value = key.getAsJsonArray("value");
+
+            rows.add(new Row(
+                    key.get("time").getAsFloat(),
+                    new float[]{value.get(0).getAsFloat(), value.get(1).getAsFloat(), value.get(2).getAsFloat()},
+                    Channel.Easing.parse(key.has("easing") ? key.get("easing").getAsString() : null)
+            ));
+        }
+        rows.sort((a, b) -> Float.compare(a.time(), b.time()));
+
+        float[] times = new float[rows.size()];
+        float[][] values = new float[rows.size()][3];
+        Channel.Easing[] easings = new Channel.Easing[rows.size()];
+
+        for (int i = 0; i < rows.size(); i++) {
+            times[i] = rows.get(i).time();
+            values[i] = rows.get(i).value();
+            easings[i] = rows.get(i).easing();
+        }
+
+        return new Channel(times, values, easings);
+    }
+}

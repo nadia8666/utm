@@ -7,7 +7,8 @@ public class utmClientConfig {
     public static final ModConfigSpec.BooleanValue ALTERNATE_TAB_MENU;
     public static final ModConfigSpec.BooleanValue NETHERITE_BACKTANK_ARM;
     public static final ModConfigSpec.BooleanValue RENDER_PLANETS;
-    public static final ModConfigSpec.BooleanValue FIGURA_PUNCHY;
+    public static final ModConfigSpec.BooleanValue ANIMATION_SYSTEM;
+    public static final ModConfigSpec.BooleanValue FIRST_PERSON_BODY;
     public static final ModConfigSpec SPEC;
 
     static {
@@ -20,8 +21,12 @@ public class utmClientConfig {
         RENDER_PLANETS = BUILDER.define("renderPlanets", true);
         BUILDER.pop();
 
+        BUILDER.push("client_animation");
+        ANIMATION_SYSTEM = BUILDER.define("animationSystem", true);
+        FIRST_PERSON_BODY = BUILDER.define("firstPersonBody", true);
+        BUILDER.pop();
+
         BUILDER.push("client_compat");
-        FIGURA_PUNCHY = BUILDER.define("figuraPunchy", true);
         BUILDER.pop();
         SPEC = BUILDER.build();
     }

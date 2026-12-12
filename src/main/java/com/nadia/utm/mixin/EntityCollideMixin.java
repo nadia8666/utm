@@ -24,6 +24,6 @@ public abstract class EntityCollideMixin {
     private boolean utm$ownGround(boolean onGround) {
         if (!MovementController.enabled()) return onGround;
 
-        return HumanoidPhysics.ownCollision && (Object) this instanceof LocalPlayer ? HumanoidPhysics.moveGrounded : onGround;
+        return HumanoidPhysics.ownCollision && (Object) this instanceof LocalPlayer ? HumanoidPhysics.moveGrounded || onGround : onGround;
     }
 }

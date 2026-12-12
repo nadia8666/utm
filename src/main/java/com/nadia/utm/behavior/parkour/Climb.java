@@ -1,5 +1,9 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.nadia.utm.client.animation.AnimHandle;
+import com.nadia.utm.client.animation.AnimationDef;
+import com.nadia.utm.client.animation.AnimationList;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -18,6 +22,7 @@ public final class Climb {
     public static final boolean ENABLED = true;
     public static final double PATH_SPEED = 30 * S;
     public static final double PATH_SPLIT = 0.6;
+    public static final double SINGLE_BLOCK_RISE = 1.05;
 
     public record Args(Vec3 pos, Vec3 normal, String type, Vec3 originDir) {
     }
@@ -35,6 +40,11 @@ public final class Climb {
     private static Vec3 tweenTo = Vec3.ZERO;
     private static String climbType = "Wide";
     private static Runnable followup = null;
+    private static AnimHandle pendingAnim = null;
+    private static boolean animFinished = false;
+    private static boolean stopOnlyOnLand = false;
+    private static float pendingFadeOut = 0.1f;
+    private static float minAnimTime = 0;
     private static boolean sweepPath = false;
     private static double startTime = 0;
     private static double tweenStart = 0;
@@ -112,6 +122,57 @@ public final class Climb {
         return best != null ? base.add(forward.scale(best)).add(0, targetHeight, 0) : null;
     }
 
+    private record Plan(String type, Vec3 hole, Vec3 landing, boolean sweep) {
+    }
+
+    private static Vec3 targetFor(String resolved, Vec3 pos, Vec3 normal) {
+        Vec3 up = new Vec3(0, 1, 0);
+        return switch (resolved) {
+            case "Wide", "Narrow" -> pos.subtract(normal.scale(0.25 * S)).add(up.scale(2.5 * S));
+            case "Vault" -> pos.add(normal.scale(3.5 * S));
+            case "Mantle" -> pos.add(normal.scale(1.5 * S)).add(up.scale(2.5 * S));
+            default -> pos.add(normal.scale(3 * S)).add(up.scale(2.5 * S));
+        };
+    }
+
+    private static Plan plan(LocalPlayer p, Vec3 pos, Vec3 normal, String type) {
+        Vec3 up = new Vec3(0, 1, 0);
+
+        Cast.Hit floor = Cast.ray(pos.add(up.scale(2.5 * S)).add(normal.scale(0.75 * S)), up.scale(-5 * S));
+        boolean isVault = !floor.hit();
+        Vec3 hole = findHole(pos, normal, up);
+
+        String resolved = (isVault || hole != null) ? "Vault" : (type != null ? type : "Wide");
+
+        if ("Vault".equals(resolved) && hole == null && Actor.localInputVector.lengthSqr() == 0) {
+            Cast.Hit ceiling = Cast.ray(pos.add(up).add(normal.scale(0.25 * S)), up.scale(4 * S));
+            if (!ceiling.hit()) resolved = "Wide";
+        }
+
+        Vec3 landing;
+        if (hole != null) {
+            landing = hole;
+        } else {
+            Vec3 target = targetFor(resolved, pos, normal);
+            double height = target.subtract(pos).dot(up);
+            landing = getClimb(pos, normal, target, height > 0 ? height : 0);
+        }
+
+        if (landing == null) return null;
+
+        boolean sweep = hole == null && !"Vault".equals(resolved);
+        boolean ledge = "Wide".equals(resolved) || "Narrow".equals(resolved);
+        if (ledge && landing.y - Actor.ROOT_HEIGHT - p.getY() <= SINGLE_BLOCK_RISE) return null;
+        if (sweep && !Cast.pathFree(p, Actor.rootPos(p), landing)) return null;
+
+        return new Plan(resolved, hole, landing, sweep);
+    }
+
+    public static boolean viable(Args args) {
+        LocalPlayer p = Minecraft.getInstance().player;
+        return p != null && plan(p, args.pos(), args.normal(), args.type()) != null;
+    }
+
     public static Args attemptClimb(Vec3 pos, Vec3 normal, String type, Vec3 originDir) {
         if (Actor.velocity.y <= Actor.PARKOUR_FALLING_THRESHOLD) return null;
 
@@ -153,7 +214,8 @@ public final class Climb {
 
         if (down != null && down.hit() && floorSpace != null && !floorSpace.hit()) {
             String resolved = type != null ? type : (Actor.velocity.y > 0 ? "Narrow" : "Wide");
-            return new Args(down.pos().add(normal.scale(minThickness)), normal.scale(-1), resolved, originDir);
+            Args args = new Args(down.pos().add(normal.scale(minThickness)), normal.scale(-1), resolved, originDir);
+            return viable(args) ? args : null;
         }
 
         return null;
@@ -164,9 +226,10 @@ public final class Climb {
     }
 
     public static void start(LocalPlayer p, Vec3 pos, Vec3 normal, String type, Vec3 originDir, Cast.Hit result, Runnable after) {
+        Plan plan = plan(p, pos, normal, type);
+        if (plan == null) return;
+
         double now = FixedSim.time;
-        Vec3 up = new Vec3(0, 1, 0);
-        Vec3 entryVelocity = Actor.velocity;
 
         if (Wallrun.active) Wallrun.end(p);
 
@@ -175,21 +238,14 @@ public final class Climb {
         followup = after;
         Actor.freeze("climb", false);
 
-        Cast.Hit floor = Cast.ray(pos.add(up.scale(2.5 * S)).add(normal.scale(0.75 * S)), up.scale(-5 * S));
-        boolean isVault = !floor.hit();
-        Vec3 hole = findHole(pos, normal, up);
-
-        String resolved = (isVault || hole != null) ? "Vault" : (type != null ? type : "Wide");
-
-        if ("Vault".equals(resolved) && hole == null && Actor.localInputVector.lengthSqr() == 0) {
-            Cast.Hit ceiling = Cast.ray(pos.add(up).add(normal.scale(0.25 * S)), up.scale(4 * S));
-            if (!ceiling.hit()) resolved = "Wide";
-        }
+        Vec3 up = new Vec3(0, 1, 0);
+        String resolved = plan.type();
+        Vec3 hole = plan.hole();
+        Vec3 landing = plan.landing();
 
         double climbSpeedAlpha = Actor.alphaFromRange(Actor.speed(), Actor.BASE_SPEED, Actor.MAX_SPEED, 0, 1);
         double climbSpeed = 1 - Math.cos(climbSpeedAlpha * Math.PI / 2);
 
-        Vec3 targetPos = pos;
         double length = 0;
         double animSpeed = 1;
         double fadeIn = 0.1;
@@ -197,14 +253,12 @@ public final class Climb {
 
         switch (resolved) {
             case "Wide", "Narrow" -> {
-                targetPos = pos.subtract(normal.scale(0.25 * S)).add(up.scale(2.5 * S));
                 exitVelocity = normal.scale(Actor.speed());
                 length = 19.0 / 30.0;
                 animSpeed = 1.25 + climbSpeed * 0.75;
                 endState = Humanoid.State.RUNNING;
             }
             case "Vault" -> {
-                targetPos = pos.add(normal.scale(3.5 * S));
                 exitVelocity = Actor.unit(normal.subtract(up.scale(0.25))).scale(Actor.speed());
                 length = 16.0 / 30.0;
                 animSpeed = 1.1 + climbSpeed * 0.35;
@@ -212,14 +266,12 @@ public final class Climb {
                 barrierVault = true;
             }
             case "Mantle" -> {
-                targetPos = pos.add(normal.scale(1.5 * S)).add(up.scale(2.5 * S));
                 exitVelocity = normal.scale(Actor.speed());
                 length = 8.0 / 30.0;
                 animSpeed = 1 + climbSpeed * 0.3;
                 endState = Humanoid.State.RUNNING;
             }
             default -> {
-                targetPos = pos.add(normal.scale(3 * S)).add(up.scale(2.5 * S));
                 exitVelocity = normal.scale(Actor.speed());
                 length = 12.0 / 30.0;
                 animSpeed = 1 + climbSpeed * 0.6;
@@ -228,28 +280,9 @@ public final class Climb {
             }
         }
 
-        Vec3 landing;
-        if (hole != null) {
-            targetPos = hole;
-            landing = hole;
-        } else {
-            double height = targetPos.subtract(pos).dot(up);
-            landing = getClimb(pos, normal, targetPos, height > 0 ? height : 0);
-        }
-
-        if (landing == null) {
-            barrierVault = false;
-            Actor.unfreeze("climb", true);
-            active = false;
-            followup = null;
-            Humanoid.state = Humanoid.State.FALLING;
-            Actor.setVelocity(entryVelocity.subtract(normal.scale(Math.max(0, entryVelocity.dot(normal)))));
-            return;
-        }
-
         Vec3 rootNow = Actor.rootPos(p);
         tweenDuration = fadeIn;
-        sweepPath = hole == null && !"Vault".equals(resolved);
+        sweepPath = plan.sweep();
 
         if (sweepPath) {
             double pathLength = Math.abs(landing.y - rootNow.y) + Math.hypot(landing.x - rootNow.x, landing.z - rootNow.z);
@@ -266,11 +299,46 @@ public final class Climb {
         animEndAt = now + Math.max(0, length - skipTime) / animSpeed;
         phase = Phase.TWEEN;
 
+        AnimHandle anim = switch (resolved) {
+            case "Wide" -> AnimationList.LEDGECLIMB;
+            case "Narrow" -> AnimationList.LEDGECLIMB2;
+            case "Vault" -> AnimationList.BARRIERVAULT;
+            case "Mantle" -> AnimationList.MANTLE;
+            default -> AnimationList.FASTMANTLE;
+        };
+        float fadeOut = switch (resolved) {
+            case "Wide", "Narrow" -> 0.2f;
+            case "Vault" -> 0.15f;
+            default -> 0.1f;
+        };
+
+        if (pendingAnim != null && pendingAnim != anim) pendingAnim.stop(pendingFadeOut);
+        AnimationList.safeStopType(AnimationDef.AnimType.AIR);
+        anim.safeStop();
+        anim.play(0.1f, 1, (float) animSpeed, (float) skipTime);
+
+        pendingAnim = anim;
+        pendingFadeOut = fadeOut;
+        animFinished = false;
+        stopOnlyOnLand = "Vault".equals(resolved);
+        minAnimTime = "Vault".equals(resolved) ? 20f / 30f : 0f;
+
         Actor.speedBoost();
         Actor.resetAmmo();
     }
 
+    // ends the climb animation once the climb is over, vaults hold it until the player lands
+    private static void stepAnimation() {
+        if (pendingAnim == null || !animFinished || active) return;
+        if (stopOnlyOnLand && Actor.air && !Actor.parkourIs()) return;
+        if (pendingAnim.time() < minAnimTime) return;
+
+        pendingAnim.stop(pendingFadeOut);
+        pendingAnim = null;
+    }
+
     public static void step(LocalPlayer p) {
+        stepAnimation();
         stepVault(p);
         if (!active) return;
 
@@ -290,7 +358,7 @@ public final class Climb {
                     target = new Vec3(tweenFrom.x + (tweenTo.x - tweenFrom.x) * slide, tweenTo.y,
                             tweenFrom.z + (tweenTo.z - tweenFrom.z) * slide);
                 }
-                Actor.moveRootTo(p, target);
+                Actor.setRootPos(p, target);
             } else {
                 Actor.setRootPos(p, tweenFrom.lerp(tweenTo, alpha));
             }
@@ -316,6 +384,7 @@ public final class Climb {
 
     private static void finish(LocalPlayer p) {
         phase = Phase.NONE;
+        animFinished = true;
         barrierVault = false;
         active = false;
 
@@ -344,6 +413,10 @@ public final class Climb {
         p.setOnGround(false);
         Actor.jumpingTime = FixedSim.time;
         Actor.lastVaultJump = FixedSim.time;
+        AnimationList.MANTLE.stop(0.35f);
+        AnimationList.FASTMANTLE.stop(0.35f);
+        AnimationList.MONKEYVAULT.stop(0.35f);
+        AnimationList.SPRINGBOARD.play(0.2f);
         Actor.speedBoost();
         Actor.lastLandedTick = 0;
     }
@@ -361,6 +434,7 @@ public final class Climb {
     // monkey vault (why is it called that?). wait. i just ifgured it out.
     public static void startVault(LocalPlayer p, double speed, Cast.Hit hips, Vec3 dir) {
         vaultActive = true;
+        AnimationList.MONKEYVAULT.play(0.1f, 1, 2);
         vaultDir = dir;
         vaultSpeed = speed;
         vaultHips = hips;
@@ -391,6 +465,7 @@ public final class Climb {
 
             if (Binds.isDown(Binds.Bind.UPMOVE) && vaultHips != null && vaultHips.hit())
                 vaultJump(p, vaultDir, vaultSpeed);
+            else AnimationList.MONKEYVAULT.stop(0.2f);
             return;
         }
 
@@ -398,7 +473,7 @@ public final class Climb {
         Actor.setVelocity(new Vec3(0, 7 * S, 0).add(vaultDir.scale(vaultSpeed)));
 
         double offset = Actor.rootPos(p).subtract(vaultHips.pos()).dot(vaultDir);
-        vaultPassed = offset > 0.5 * S;
+        vaultPassed = offset > 0.5 * S && Cast.spaceFree(p.position());
 
         if (offset > vaultBest + VAULT_SNAP) {
             vaultBest = offset;

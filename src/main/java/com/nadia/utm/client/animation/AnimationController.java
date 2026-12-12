@@ -1,0 +1,121 @@
+package com.nadia.utm.client.animation;
+
+import com.nadia.utm.networking.payloads.AnimationPayload;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+public final class AnimationController {
+    private static final float EYE_Y = -1.904f;
+    private static final float PURGE_INTERVAL = 2f;
+
+    private static final Map<UUID, Animator> ANIMATORS = new HashMap<>();
+    private static final Vector3f CAMERA_DELTA = new Vector3f();
+    private static boolean cameraValid = false;
+    private static float purgeTimer = 0;
+
+    public static Animator get(AbstractClientPlayer player) {
+        return ANIMATORS.get(player.getUUID());
+    }
+
+    public static Animator localOrNull() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return player == null ? null : ANIMATORS.get(player.getUUID());
+    }
+
+    public static Animator local() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) throw new IllegalStateException("no local player");
+
+        return ANIMATORS.computeIfAbsent(player.getUUID(), id -> new Animator(id, true));
+    }
+
+    public static void clear() {
+        ANIMATORS.clear();
+        AnimHandle.resetAll();
+        cameraValid = false;
+    }
+
+    public static void applyRemote(UUID player, List<AnimationPayload.Operator> operators) {
+        LocalPlayer self = Minecraft.getInstance().player;
+        if (self == null || self.getUUID().equals(player)) return;
+
+        Animator animator = ANIMATORS.computeIfAbsent(player, id -> new Animator(id, false));
+        for (AnimationPayload.Operator operator : operators) animator.applyRemote(operator);
+    }
+
+    public static void update(float dt) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer self = mc.player;
+
+        if (self == null || mc.level == null) {
+            clear();
+            return;
+        }
+
+        purgeTimer += dt;
+        if (purgeTimer >= PURGE_INTERVAL) {
+            purgeTimer = 0;
+            ANIMATORS.keySet().removeIf(id -> !id.equals(self.getUUID()) && mc.level.getPlayerByUUID(id) == null);
+        }
+
+        for (Animator animator : ANIMATORS.values()) animator.update(dt);
+
+        Animator me = ANIMATORS.get(self.getUUID());
+        if (me == null) {
+            cameraValid = false;
+            return;
+        }
+
+        List<AnimationPayload.Operator> operators = me.drainPending();
+        for (int from = 0; from < operators.size(); from += AnimationPayload.MAX_OPS) {
+            List<AnimationPayload.Operator> chunk = List.copyOf(operators.subList(from, Math.min(operators.size(), from + AnimationPayload.MAX_OPS)));
+            PacketDistributor.sendToServer(new AnimationPayload(self.getUUID(), chunk));
+        }
+
+        updateCamera(me);
+    }
+
+    private static void updateCamera(Animator local) {
+        if (!local.hasActive()) {
+            cameraValid = false;
+            return;
+        }
+
+        Pose pose = local.evaluate(true);
+        int head = Bone.HEAD.ordinal();
+        if (!pose.touched[head]) {
+            cameraValid = false;
+            return;
+        }
+
+        Quaternionf rotation = pose.rotation[head];
+        float[] scale = pose.scale[head];
+        float[] position = pose.position[head];
+
+        Vector3f eye = new Vector3f(0, EYE_Y * scale[1], 0);
+        rotation.transform(eye);
+
+        CAMERA_DELTA.set(position[0] + eye.x, position[1] + eye.y - EYE_Y, position[2] + eye.z);
+        cameraValid = true;
+    }
+
+    public static Vec3 cameraOffset(LocalPlayer player, float partialTick) {
+        if (!cameraValid || !FirstPersonBody.enabled(Minecraft.getInstance())) return null;
+
+        float yaw = player.getViewYRot(partialTick);
+        Vector3f local = new Vector3f(-CAMERA_DELTA.x, -CAMERA_DELTA.y, CAMERA_DELTA.z).div(16f);
+        local.rotateY((float) Math.toRadians(180.0 - yaw));
+
+        return new Vec3(local.x, local.y, local.z);
+    }
+}

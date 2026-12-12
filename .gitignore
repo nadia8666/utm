@@ -26,3 +26,6 @@ run-data
 repo
 !*.ase
 *.diff
+*.zip
+tools/roblox/
+*/__pycache__/*

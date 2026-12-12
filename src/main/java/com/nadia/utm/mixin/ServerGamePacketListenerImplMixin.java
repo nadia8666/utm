@@ -1,6 +1,7 @@
 package com.nadia.utm.mixin;
 
 import com.nadia.utm.behavior.parkour.MovementController;
+import dev.ryanhcode.sable.mixinterface.entity.entities_stick_sublevels.player.ServerboundMovePlayerPacketExtension;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -33,6 +34,7 @@ public class ServerGamePacketListenerImplMixin {
         ServerPlayer player = sgpl.player;
         PacketUtils.ensureRunningOnSameThread(packet, sgpl, player.serverLevel());
         ServerLevel serverlevel = player.serverLevel();
+        ((ServerboundMovePlayerPacketExtension) packet).sable$handle(player);
         double x = utm$clampH(packet.getX(player.getX()));
         double y = utm$clampV(packet.getY(player.getY()));
         double z = utm$clampH(packet.getZ(player.getZ()));
