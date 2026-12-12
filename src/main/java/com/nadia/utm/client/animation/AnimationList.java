@@ -85,10 +85,10 @@ public final class AnimationList {
     public static final AnimHandle WALLRUN_R = add("wallrun_r", AnimType.AIR, ACTION, true);
     public static final AnimHandle WALLRUN_L_END = add("wallrun_l_end", AnimType.AIR, ACTION, false);
     public static final AnimHandle WALLRUN_R_END = add("wallrun_r_end", AnimType.AIR, ACTION, false);
-    public static final AnimHandle WALLRUN_L_JUMP = add("wallrun_l_jump", AnimType.AIR, ACTION, false);
-    public static final AnimHandle WALLRUN_R_JUMP = add("wallrun_r_jump", AnimType.AIR, ACTION, false);
-    public static final AnimHandle WALLRUN_L_JUMP_SHALLOW = add("wallrun_l_jump_shallow", AnimType.AIR, ACTION, false);
-    public static final AnimHandle WALLRUN_R_JUMP_SHALLOW = add("wallrun_r_jump_shallow", AnimType.AIR, ACTION, false);
+    public static final AnimHandle WALLRUN_L_JUMP = add("wallrun_l_jump", AnimType.AIR, ACTION4, false);
+    public static final AnimHandle WALLRUN_R_JUMP = add("wallrun_r_jump", AnimType.AIR, ACTION4, false);
+    public static final AnimHandle WALLRUN_L_JUMP_SHALLOW = add("wallrun_l_jump_shallow", AnimType.AIR, ACTION4, false);
+    public static final AnimHandle WALLRUN_R_JUMP_SHALLOW = add("wallrun_r_jump_shallow", AnimType.AIR, ACTION4, false);
     public static final AnimHandle WALLBOUNCE = add("wallbounce", AnimType.AIR, ACTION, false);
     public static final AnimHandle WALLKICK_BACK = add("wallkick_back", AnimType.AIR, ACTION, false);
 
