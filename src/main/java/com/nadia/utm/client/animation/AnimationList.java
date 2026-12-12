@@ -112,6 +112,7 @@ public final class AnimationList {
     public static final AnimHandle ATTACK_GENERIC = add(AnimationDef.builder("attack_generic").type(AnimType.NONE).priority(ITEM_ATTACK).global());
     public static final AnimHandle SWEEP_SWORD = add(AnimationDef.builder("sweep_sword").type(AnimType.NONE).priority(ITEM_ATTACK).global());
     public static final AnimHandle SWEEP_AXE = add(AnimationDef.builder("sweep_axe").type(AnimType.NONE).priority(ITEM_ATTACK).global());
+    public static final AnimHandle SIT = add("sit", AnimType.NONE, ACTION4, true);
 
     // utility
     public static final List<AnimHandle> FIDGETS = List.of(FIDGET1, FIDGET2, FIDGET3, FIDGET4);

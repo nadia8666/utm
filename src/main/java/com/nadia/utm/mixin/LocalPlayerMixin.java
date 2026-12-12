@@ -38,7 +38,7 @@ public abstract class LocalPlayerMixin extends Player {
 
     @Inject(method = "aiStep", at = @At("HEAD"), cancellable = true)
     public void utm$parkourStep(CallbackInfo ci) {
-        if (!MovementController.enabled()) return;
+        if (!MovementController.enabled() || this.isPassenger()) return;
 
         ci.cancel();
 

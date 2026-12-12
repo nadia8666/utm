@@ -15,6 +15,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 public class MovementController {
     public static LocalPlayer bound;
     public static boolean lastEnabled = false;
+    private static boolean lastRiding = false;
 
     private static void bind(LocalPlayer player) {
         bound = player;
@@ -62,6 +63,11 @@ public class MovementController {
 
     public static void onRender(RenderFrameEvent.Pre event) {
         if (!enabled()) {
+            if (lastRiding) {
+                AnimationList.SIT.stop(0);
+                AnimationSystem.onFrame(event);
+                lastRiding = false;
+            }
             if (lastEnabled) lastEnabled = false;
             return;
         }
@@ -77,6 +83,27 @@ public class MovementController {
         }
 
         if (player != bound) bind(player);
+
+        if (player.isPassenger()) {
+            if (!lastRiding) {
+                HumanoidVisual.restoreSim(player);
+                HumanoidVisual.reset(player);
+                HumanoidPhysics.reset(player);
+                FixedSim.reset();
+                AnimationList.safeStopAll();
+                lastRiding = true;
+            }
+
+            AnimationList.SIT.safePlay();
+            AnimationSystem.onFrame(event);
+            return;
+        }
+
+        if (lastRiding) {
+            AnimationList.SIT.stop();
+            bind(player);
+            lastRiding = false;
+        }
 
         FixedSim.update(mc.isPaused(), MovementController::step);
         AnimationSystem.onFrame(event);
