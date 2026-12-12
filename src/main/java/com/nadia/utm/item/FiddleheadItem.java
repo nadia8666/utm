@@ -1,5 +1,8 @@
 package com.nadia.utm.item;
 
+import com.nadia.utm.behavior.parkour.Actor;
+import com.nadia.utm.behavior.parkour.Humanoid;
+import com.nadia.utm.behavior.parkour.HumanoidPhysics;
 import com.nadia.utm.registry.dimension.utmDimensions;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -28,14 +31,18 @@ public class FiddleheadItem extends Item {
 
         if (!isTooDamagedToUse(itemstack)) {
             Vec3 angle = player.getLookAngle();
-            double mult = level.dimension().equals(utmDimensions.SPACE_KEY) ? 0.5 : player.isFallFlying() & (player.position().y > 512) ? 20 : 0.5;
+         //   double mult = level.dimension().equals(utmDimensions.SPACE_KEY) ? 0.5 : player.isFallFlying() & (player.position().y > 512) ? 20 : 0.5;
+            double mult = 2.5f;
 
-            Vec3 speed = player.getDeltaMovement();
-            Vec3 add = new Vec3(angle.x * mult, angle.y * Math.min(mult, 1), angle.z * mult);
+            Vec3 speed = Actor.velocity;
+            Vec3 add = new Vec3(angle.x * mult, angle.y * Math.min(mult,mult), angle.z * mult);
             Vec3 newSpeed = speed.add(add);
+            HumanoidPhysics.setVelocity(newSpeed);
+       //     player.setDeltaMovement(newSpeed.x, newSpeed.y, newSpeed.z);
 
-            player.setDeltaMovement(newSpeed.x, newSpeed.y, newSpeed.z);
             itemstack.setDamageValue(itemstack.getDamageValue() + 1); // there is probably a better way to do this with HurtAndBreak...
+
+            player.getCooldowns().addCooldown(this,20); //5 + 3 + 1
 
             return InteractionResultHolder.consume(itemstack);
         } else {
