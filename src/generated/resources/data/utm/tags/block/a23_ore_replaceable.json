@@ -3,9 +3,9 @@
     "minecraft:stone_bricks",
     "minecraft:stone",
     "minecraft:cobblestone",
-    "minecraft:andesite",
-    "minecraft:cobbled_deepslate",
+    "minecraft:deepslate",
     "minecraft:tuff",
-    "minecraft:deepslate"
+    "minecraft:cobbled_deepslate",
+    "minecraft:andesite"
   ]
 }

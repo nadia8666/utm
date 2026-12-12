@@ -42,8 +42,8 @@ public class CaneItem extends TieredItem {
         return new Tool(List.of(Rule.minesAndDrops(List.of(Blocks.BEEHIVE), 400.0F), Rule.overrideSpeed(BlockTags.SWORD_EFFICIENT, 1.5F)), 1.0F, 2);
     }
 
-    public static ItemAttributeModifiers createAttributes(Tier tier, int attackDamage, float attackSpeed,float knockback) {
-        return createAttributes(tier, (float)attackDamage, attackSpeed, knockback);
+    public static ItemAttributeModifiers createAttributes(Tier tier, int attackDamage, float attackSpeed,float speed) {
+        return createAttributes(tier, (float)attackDamage, attackSpeed, speed);
     }
 
     public static ItemAttributeModifiers createAttributes(Tier p_330371_, float p_331976_, float p_332104_, float p_332105_) {
@@ -53,7 +53,7 @@ public class CaneItem extends TieredItem {
                         (double)(p_331976_ + p_330371_.getAttackDamageBonus()), Operation.ADD_VALUE)
                 , EquipmentSlotGroup.MAINHAND)
                 .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, (double)p_332104_, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                .add(Attributes.ATTACK_KNOCKBACK, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, (double)p_332105_, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, (double)p_332105_, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
                 .build();
     }
 
