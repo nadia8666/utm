@@ -16,7 +16,7 @@ public final class Cast {
     public static final double SPHERE_RADIUS = 0.125;
     private static final double SEAM_EPSILON = 0.002;
     private static final double PASS_MIN = 0.3;
-    private static final double PASS_MAX = 1.0;
+    private static final double PASS_MAX = 2.0;
     private static final double PASS_STEP = 0.1;
 
     public record Hit(boolean hit, Vec3 pos, Vec3 normal, double length, double alpha) {

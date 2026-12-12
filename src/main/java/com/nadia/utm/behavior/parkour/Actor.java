@@ -10,7 +10,7 @@ import java.util.Set;
 
 public final class Actor {
     public static final double SCALE = Humanoid.SCALE;
-    public static final double ROOT_HEIGHT = 3 * SCALE;
+    public static final double ROOT_HEIGHT = Humanoid.ROOT_HEIGHT;
     public static final double BASE_SPEED = 12 * SCALE;
     public static final double MAX_SPEED = 32 * SCALE;
     public static final double SPRINT_THRESHOLD = 24 * SCALE;
@@ -161,7 +161,7 @@ public final class Actor {
     }
 
     public static double jumpPower() {
-        return ParkourMovement.JUMP_POWER_BASE + speed() * ParkourMovement.JUMP_SPEED_INFLUENCE;
+        return Math.max(ParkourMovement.MINIMUM_JUMP_POWER, ParkourMovement.JUMP_POWER_BASE + speed() * ParkourMovement.JUMP_SPEED_INFLUENCE);
     }
 
     public static void swapJumpPhase() {

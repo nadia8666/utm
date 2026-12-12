@@ -1,11 +1,14 @@
 package com.nadia.utm.behavior.parkour;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
@@ -59,10 +62,15 @@ public final class HumanoidPhysics {
     private static Vec3 velocityOverride2 = null;
     private static final List<Vec3> nudges = new ArrayList<>();
     private static final List<BounceListener> bounceListeners = new ArrayList<>();
+    private static BlockPos placementPushOut = null;
 
     // api
     public static void nudge(Vec3 impulse) {
         nudges.add(impulse);
+    }
+
+    public static void queuePushFromPlace(BlockPos pos) { // i named this function good
+        placementPushOut = pos.immutable();
     }
 
     public static void setVelocity(Vec3 velocity) {
@@ -88,6 +96,7 @@ public final class HumanoidPhysics {
         nudges.clear();
         velocityOverride = null;
         velocityOverride2 = null;
+        placementPushOut = null;
         headBlocked = false;
         grounded = player.onGround();
         lastGroundedTime = FixedSim.time;
@@ -254,6 +263,31 @@ public final class HumanoidPhysics {
         boolean sliding = Humanoid.sliding;
 
         stepOffset -= stepOffset * Math.min(delta * (sliding ? SLIDING_STAIR_INFLUENCE : STAIR_INFLUENCE), 1);
+
+        if (placementPushOut != null) {
+            BlockPos pos = placementPushOut;
+            placementPushOut = null;
+            AABB playerBox = player.getBoundingBox();
+            BlockState state = player.level().getBlockState(pos);
+            VoxelShape shape = state.getCollisionShape(player.level(), pos, CollisionContext.of(player));
+
+            double top = Double.NEGATIVE_INFINITY;
+            for (AABB local : shape.toAabbs()) {
+                AABB blockBox = local.move(pos);
+                if (blockBox.intersects(playerBox)) top = Math.max(top, blockBox.maxY);
+            }
+
+            if (Double.isFinite(top)) {
+                double lift = Math.max(0, top - playerBox.minY) + 0.01;
+                AABB target = playerBox.move(0, lift, 0);
+                if (player.level().noCollision(player, target)) {
+                    player.setPos(player.getX(), player.getY() + lift, player.getZ());
+                    player.setOnGround(false);
+                    grounded = false;
+                    stepOffset += lift;
+                }
+            }
+        }
 
         if (!Humanoid.gravityCancelled) working = working.subtract(0, Humanoid.gravity * delta, 0);
 
