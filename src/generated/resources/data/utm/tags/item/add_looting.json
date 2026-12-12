@@ -1,6 +1,9 @@
 {
   "values": [
     "utm:arid_trident",
-    "utm:arid_bat"
+    "utm:arid_bat",
+    "utm:wooden_cane",
+    "utm:sturdy_wooden_cane",
+    "utm:copper_cane"
   ]
 }

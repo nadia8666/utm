@@ -335,14 +335,18 @@ public class utmTools {
 
 
     public static final utmItemContainer<Item> WOODEN_CANE = register("wooden_cane", new Item.Properties().attributes(CaneItem.createAttributes(utmToolBuilder.buildTier(
-            BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 140, 2f, 0f, 15, () -> Ingredient.of(Items.STICK)
+            BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 75, 2f, 0f, 15, () -> Ingredient.of(Items.STICK)
     ), 4f, -3.4f, 2.5f)).stacksTo(1).rarity(Rarity.COMMON)).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld(); // don't make it a swordd !!!
     public static final utmItemContainer<Item> STURDY_WOODEN_CANE = register("sturdy_wooden_cane", new Item.Properties().attributes(CaneItem.createAttributes(utmToolBuilder.buildTier(
             BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1400, 2f, 0f, 90, () -> Ingredient.of(Items.STICK)
     ), 4f, -3f, 2.5f)).stacksTo(1).rarity(Rarity.UNCOMMON)).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld(); // don't make it a swordd !!!
     public static final utmItemContainer<Item> COPPER_CANE = register("copper_cane", new Item.Properties().attributes(CaneItem.createAttributes(utmToolBuilder.buildTier(
-            BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 400, 2f, 0f, 5, () -> Ingredient.of(Items.COPPER_INGOT)
+            BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 275, 2f, 0f, 5, () -> Ingredient.of(Items.COPPER_INGOT)
     ), 5f, -3.2f, 3f)).stacksTo(1).rarity(Rarity.COMMON)).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld(); // don't make it a swordd !!!
+    public static final utmItemContainer<Item> FLINT_KNIFE = register("flint_knife", new Item.Properties().attributes(CaneItem.createAttributes(utmToolBuilder.buildTier(
+            BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 3, 2f, 0f, 5, () -> Ingredient.of(Items.COPPER_INGOT)
+    ), 9f, -1f, -2.5f)).stacksTo(1).rarity(Rarity.COMMON)).handheld(); // don't make it a swordd !!!
+
 
     //armor
 
