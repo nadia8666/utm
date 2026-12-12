@@ -53,7 +53,7 @@ public class BatItem extends TieredItem {
                         (double)(p_331976_ + p_330371_.getAttackDamageBonus()), Operation.ADD_VALUE)
                 , EquipmentSlotGroup.MAINHAND)
                 .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, (double)p_332104_, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                .add(Attributes.ATTACK_KNOCKBACK, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, (double)p_332105_, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, (double)p_332105_, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
                 .build();
     }
 
