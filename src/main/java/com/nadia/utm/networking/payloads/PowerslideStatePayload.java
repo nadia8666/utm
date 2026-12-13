@@ -12,6 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
 
 public record PowerslideStatePayload(boolean active) implements CustomPacketPayload {
@@ -41,5 +42,10 @@ public record PowerslideStatePayload(boolean active) implements CustomPacketPayl
             ));
         }
         player.refreshDimensions();
+    }
+
+    public static boolean isActive(Player player) {
+        AttributeInstance height = player.getAttribute(utmAttributes.CHARACTER_HEIGHT);
+        return height != null && height.hasModifier(HEIGHT_MODIFIER);
     }
 }

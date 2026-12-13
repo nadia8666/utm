@@ -89,7 +89,7 @@ public final class Powerslide {
                 current.minX, current.minY, current.minZ,
                 current.maxX, current.minY + standingHeight, current.maxZ
         );
-        return !player.level().noCollision(player, standing);
+        return !Cast.boxFree(player, standing);
     }
 
     private static void refreshHitbox() {
@@ -106,6 +106,7 @@ public final class Powerslide {
 
         Vec3 root = Actor.rootPos(p);
         Vec3 look = Actor.rootLook(p);
+        double heightScale = Actor.heightScale(p);
         double step = 1.0 / 3.0 * S;
 
         Cast.Hit hit = null;
@@ -113,18 +114,18 @@ public final class Powerslide {
         double steps = Actor.alphaFromRange(Actor.velocity.length(), 0, MIN_SPEED, 4 * S, 8 * S) / step;
 
         for (int length = 1; length <= steps; length++) {
-            Cast.Hit casted = Cast.ray(root.add(look.scale(length * step)), new Vec3(0, -5.5 * S, 0));
+            Cast.Hit casted = Cast.ray(root.add(look.scale(length * step)), new Vec3(0, -5.5 * S * heightScale, 0));
             if (!casted.hit()) break;
 
             maxLength = length * step;
             hit = casted;
         }
 
-        Cast.Hit forward = Cast.ray(root.add(0, -2.5 * S, 0), look.scale(maxLength + S));
-        Cast.Hit farDown = Cast.ray(forward.pos(), new Vec3(0, -4.5 * S, 0));
+        Cast.Hit forward = Cast.ray(root.add(0, -2.5 * S * heightScale, 0), look.scale(maxLength + S));
+        Cast.Hit farDown = Cast.ray(forward.pos(), new Vec3(0, -4.5 * S * heightScale, 0));
 
         if (hit != null && !forward.hit() && !farDown.hit() && !Actor.parkourIs() && Actor.velocity.y <= S) {
-            Vec3 dropPos = hit.pos().add(look.scale(0.5 * S)).add(0, -1.5 * S, 0);
+            Vec3 dropPos = hit.pos().add(look.scale(0.5 * S)).add(0, -1.5 * S * heightScale, 0);
 
             Dropdown.powerslideEntry = true;
             Dropdown.powerslideSpeed = entrySpeed;

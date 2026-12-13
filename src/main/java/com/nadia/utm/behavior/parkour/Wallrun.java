@@ -323,7 +323,8 @@ public final class Wallrun {
         double marginBack = 3 * S;
         double marginFront = lateral ? 1.5 * S : 0.6 * S;
         double fullMargin = marginBack + marginFront;
-        double upReach = 4 * S;
+        double heightScale = Actor.heightScale(p);
+        double upReach = 4 * S * heightScale;
         Vec3 rayPos = pos.add(normal.scale(marginBack));
         Vec3 rayRight = wallRight(normal).scale(-1);
         Vec3 root = Actor.rootPos(p);
@@ -332,7 +333,7 @@ public final class Wallrun {
         Cast.Hit upCast = Cast.ray(rayPos.add(0, upReach, 0), normal.scale(-fullMargin));
         Vec3 collisionBase = rayPos.subtract(normal.scale(0.5 * S));
         Cast.Hit upEx = Cast.ray(collisionBase, new Vec3(0, upReach, 0));
-        Cast.Hit up = Cast.ray(collisionBase, new Vec3(0, Math.max(3 * S, 1.1), 0));
+        Cast.Hit up = Cast.ray(collisionBase, new Vec3(0, Math.max(3 * S, 1.1) * heightScale, 0));
         double sideReach = HALF_WIDTH + 0.75 * S;
         Cast.Hit leftHit = Cast.ray(collisionBase, rayRight.scale(-sideReach));
         Cast.Hit rightHit = Cast.ray(collisionBase, rayRight.scale(sideReach));
@@ -401,7 +402,7 @@ public final class Wallrun {
             maxVx = 0;
         }
 
-        Cast.Hit downHit = Cast.ray(root, new Vec3(0, -3 * S, 0));
+        Cast.Hit downHit = Cast.ray(root, new Vec3(0, -3 * S * heightScale, 0));
         boolean downHitHit = downHit.hit();
         boolean groundContact = HumanoidPhysics.hasGroundSupport(p);
         boolean ground = Actor.ground || downHitHit || groundContact;
@@ -569,7 +570,9 @@ public final class Wallrun {
 
                 if (Math.hypot(velX, velY) <= 5 * S || currentTick > verticalDuration) timeHanging += delta;
 
-                Climb.Args args = casted.hit() ? Climb.attemptClimb(casted.pos(), casted.normal(), null, normal.scale(-1)) : null;
+                Climb.Args args = casted.hit()
+                        ? Climb.attemptClimb(p, casted.pos(), casted.normal(), null, normal.scale(-1))
+                        : null;
                 boolean clutchUnder = clutchNow && now - clutchStart >= 0.2;
                 boolean canAutoClimb = !wallboostAttempt || clutchUnder;
                 waitingForWallboostClimb = wallboostAttempt && args != null && !canAutoClimb;

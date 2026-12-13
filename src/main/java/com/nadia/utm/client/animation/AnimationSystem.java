@@ -20,7 +20,10 @@ public final class AnimationSystem {
         float delta = lastNanos == 0 ? 0 : Math.min(MAX_FRAME_DELTA, (now - lastNanos) / 1.0E9f);
         lastNanos = now; // ipod
 
-        if (Minecraft.getInstance().isPaused()) delta = 0;
+        Minecraft mc = Minecraft.getInstance();
+        boolean paused = mc.isPaused();
+        if (paused) delta = 0;
+        if (!paused && mc.player != null) ItemAnimationSystem.updateUse(mc.player);
 
         AnimationController.update(delta);
     }

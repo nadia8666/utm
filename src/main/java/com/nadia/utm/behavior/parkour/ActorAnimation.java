@@ -49,7 +49,6 @@ public final class ActorAnimation {
     public static void step(Minecraft mc, LocalPlayer p) {
         double delta = FixedSim.TICK_DELTA;
         double now = FixedSim.time;
-        ItemAnimationSystem.updateUse(p);
         boolean grounded = Actor.ground;
         double speedStuds = grounded ? (Actor.velocity.with(Direction.Axis.Y, 0).length() / SCALE) : Actor.velocity.length() / SCALE;
 
