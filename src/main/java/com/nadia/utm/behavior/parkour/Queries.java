@@ -71,11 +71,11 @@ public final class Queries {
         }
 
         Vec3 headPos() {
-            return root.add(0, p.getBbHeight() - Cast.SPHERE_RADIUS - Actor.ROOT_HEIGHT, 0);
+            return root.add(0, p.getBbHeight() - Cast.SPHERE_RADIUS - Actor.rootHeight(p), 0);
         }
 
         Cast.Hit hips() {
-            if (hips == null) hips = Cast.sphere(root.add(0, -1.2 * S, 0), hipsVec());
+            if (hips == null) hips = Cast.sphere(root.add(0, -Actor.scaledHeight(p, 1.2 * S), 0), hipsVec());
             return hips;
         }
 
@@ -83,7 +83,7 @@ public final class Queries {
             double radius = p.getBbWidth() / 2;
             Vec3 probe = hipsVec();
             Vec3 offset = Actor.unit(dir).scale(radius);
-            Cast.Hit hit = Cast.sphere(root.add(0, -1.2 * S, 0).subtract(offset), probe.add(offset));
+            Cast.Hit hit = Cast.sphere(root.add(0, -Actor.scaledHeight(p, 1.2 * S), 0).subtract(offset), probe.add(offset));
             double length = Math.max(0, hit.length() - radius);
             double alpha = probe.length() == 0 ? 1 : Math.clamp(length / probe.length(), 0, 1);
             return new Cast.Hit(hit.hit(), hit.pos(), hit.normal(), length, alpha);
@@ -146,17 +146,18 @@ public final class Queries {
 
         if (Climb.ENABLED && intentDot > -0.1) {
             if (climbRayCheck(front)) {
-                Climb.Args args = Climb.attemptClimb(front.pos(), d.dir.scale(-1), null, d.dir);
+                Climb.Args args = Climb.attemptClimb(d.p, front.pos(), d.dir.scale(-1), null, d.dir);
                 if (args != null) return new Response(Kind.CLIMB, null, false, args, d.dir, 0);
             } else if (allowPrecisionClimb) {
-                double height = 5 * S;
+                double height = Actor.scaledHeight(d.p, 5 * S);
                 double resolution = 20;
                 double current = 0;
 
                 for (int i = 1; i <= (int) (5 * resolution); i++) {
                     Cast.Hit pFront = Cast.ray(d.root.add(0, current, 0), d.dir.scale(5 * S));
                     if (climbRayCheck(pFront)) {
-                        Climb.Args args = Climb.attemptClimb(pFront.pos().subtract(0, current, 0), d.dir.scale(-1), "Wide", d.dir);
+                        Climb.Args args = Climb.attemptClimb(d.p, pFront.pos().subtract(0, current, 0),
+                                d.dir.scale(-1), "Wide", d.dir);
                         if (args != null) return new Response(Kind.CLIMB, null, false, args, d.dir, 0);
                     }
                     current += height / (5 * resolution);
@@ -215,7 +216,7 @@ public final class Queries {
         Vec3 up = new Vec3(0, 1, 0);
 
         if (intentDot > -0.1 && hips.hit() && hips.normal().y < 0.3) {
-            if (Climb.findHole(hips.pos(), d.dir, up) != null) {
+            if (Climb.findHole(d.p, hips.pos(), d.dir, up) != null) {
                 Climb.Args args = new Climb.Args(hips.pos(), d.dir, "Vault", d.dir);
                 if (Climb.viable(args)) return new Response(Kind.CLIMB, null, false, args, d.dir, 0);
             }
@@ -228,7 +229,9 @@ public final class Queries {
                 && (!head.hit() || !shortHead.hit())
                 && hips.normal().y < 0.3
                 && Actor.velocity.y > -210 * S + 100 * S) {
-            Cast.Hit floor = Cast.ray(hips.pos().add(0, 2.7 * S, 0).add(d.dir.scale(5 * S)), new Vec3(0, -2.7 * S, 0));
+            double floorProbeHeight = Actor.scaledHeight(d.p, 2.7 * S);
+            Cast.Hit floor = Cast.ray(hips.pos().add(0, floorProbeHeight, 0).add(d.dir.scale(5 * S)),
+                    new Vec3(0, -floorProbeHeight, 0));
             Cast.Hit backside = Cast.ray(hips.pos().add(d.dir.scale(5 * S)), d.dir.scale(-5 * S));
             double vaultSpeed = Math.max(Actor.BASE_SPEED, Math.max(
                     new Vec3(Actor.velocity.x, Math.max(0, Actor.velocity.y), Actor.velocity.z).length(),
@@ -238,10 +241,10 @@ public final class Queries {
                 String climbType = Actor.speed() > 20 * S ? "FastMantle" : "Mantle";
                 if (head.hit()) climbType = "Mantle";
 
-                Climb.Args args = Climb.attemptClimb(hips.pos(), d.dir.scale(-1), climbType, d.dir);
+                Climb.Args args = Climb.attemptClimb(d.p, hips.pos(), d.dir.scale(-1), climbType, d.dir);
                 if (args != null) return new Response(Kind.MANTLE, hips, false, args, d.dir, vaultSpeed);
             } else if (!head.hit() && Actor.speed() >= minVaultSpeed
-                    && Cast.passableAhead(d.root.subtract(0, Actor.ROOT_HEIGHT, 0), d.dir)) {
+                    && Cast.passableAhead(d.root.subtract(0, Actor.rootHeight(d.p), 0), d.dir)) {
                 return new Response(Kind.VAULT, hips, false, null, d.dir, vaultSpeed);
             }
         }
@@ -262,7 +265,7 @@ public final class Queries {
 
         if (Dash.airActive) {
             if ((r = wallrunBase(d, "wallrun", allowPrecisionClimb)) != null) return r;
-            if (Wallkick.canKick(d.root, d.dir)) return new Response(Kind.WALLKICK, null, false, null, d.dir, 0);
+            if (Wallkick.canKick(p, d.root, d.dir)) return new Response(Kind.WALLKICK, null, false, null, d.dir, 0);
             if ((r = wallrunBase(d, "wallclimb", allowPrecisionClimb)) != null) return r;
             if ((r = mantleVault(d)) != null) return r;
             return jump();

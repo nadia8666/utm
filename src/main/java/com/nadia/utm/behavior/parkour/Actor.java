@@ -1,6 +1,7 @@
 package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.client.animation.AnimationList;
+import com.nadia.utm.registry.attribute.utmAttributes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -85,7 +86,20 @@ public final class Actor {
     }
 
     public static Vec3 rootPos(LocalPlayer p) {
-        return p.position().add(0, ROOT_HEIGHT, 0);
+        return p.position().add(0, rootHeight(p), 0);
+    }
+
+    public static double heightScale(LocalPlayer p) {
+        var attribute = p.getAttribute(utmAttributes.CHARACTER_HEIGHT);
+        return attribute == null ? 1 : attribute.getValue();
+    }
+
+    public static double scaledHeight(LocalPlayer p, double height) {
+        return height * heightScale(p);
+    }
+
+    public static double rootHeight(LocalPlayer p) {
+        return scaledHeight(p, ROOT_HEIGHT);
     }
 
     public static Vec3 rootLook(LocalPlayer p) {
@@ -94,7 +108,7 @@ public final class Actor {
     }
 
     public static void setRootPos(LocalPlayer p, Vec3 root) {
-        p.setPos(root.subtract(0, ROOT_HEIGHT, 0));
+        p.setPos(root.subtract(0, rootHeight(p), 0));
     }
 
     public static Vec3 moveRootTo(LocalPlayer p, Vec3 target) {
@@ -221,9 +235,10 @@ public final class Actor {
         return Wallrun.active || Climb.active || Climb.barrierVault;
     }
 
-    private static boolean falseGround(Vec3 previous, Vec3 current, Vec3 look) {
+    private static boolean falseGround(LocalPlayer p, Vec3 previous, Vec3 current, Vec3 look) {
         double out = 3 * SCALE;
         double mag = Math.ceil(previous.distanceTo(current) / SCALE);
+        double castHeight = heightScale(p);
 
         for (int r = 0; r <= 8; r++) {
             double angle = Math.toRadians(360.0 * r / 8.0);
@@ -236,11 +251,11 @@ public final class Actor {
                 Cast.Hit front = Cast.ray(pos, target.scale(out));
                 if (!front.hit()) continue;
 
-                Cast.Hit ledge = Cast.ray(pos.add(0, SCALE, 0), target.scale(out));
+                Cast.Hit ledge = Cast.ray(pos.add(0, SCALE * castHeight, 0), target.scale(out));
                 if (!ledge.hit()) {
                     for (int k = 0; k <= 40; k++) {
-                        Vec3 probe = front.pos().add(0, SCALE, 0).add(target.scale(k * 0.025 * SCALE));
-                        if (Cast.ray(probe, new Vec3(0, -1.1 * SCALE, 0)).hit()) return true;
+                        Vec3 probe = front.pos().add(0, SCALE * castHeight, 0).add(target.scale(k * 0.025 * SCALE));
+                        if (Cast.ray(probe, new Vec3(0, -1.1 * SCALE * castHeight, 0)).hit()) return true;
                     }
                 }
                 break;
@@ -305,7 +320,7 @@ public final class Actor {
 
         Vec3 rootNow = rootPos(p);
         if (air && lastRoot != null && !lastRoot.equals(rootNow) && velocity.y > 30 * SCALE && !parkourIs()) {
-            if (falseGround(lastRoot, rootNow, rootLook(p))) {
+            if (falseGround(p, lastRoot, rootNow, rootLook(p))) {
                 air = false;
                 ground = true;
 

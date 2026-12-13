@@ -107,11 +107,14 @@ public final class HumanoidVisual {
         direction = direction.normalize();
 
         AABB box = player.getBoundingBox();
+        double heightScale = Actor.heightScale(player);
         for (double distance = 0; distance <= DUCK_LOOKAHEAD; distance += DUCK_PROBE_STEP) {
             AABB ahead = box.move(direction.scale(distance));
-            AABB low = new AABB(ahead.minX, ahead.minY + 0.05, ahead.minZ, ahead.maxX, ahead.minY + 0.95, ahead.maxZ);
-            AABB high = new AABB(ahead.minX, ahead.minY + 1.01, ahead.minZ, ahead.maxX, ahead.minY + 1.7, ahead.maxZ);
-            if (player.level().noCollision(player, low) && !player.level().noCollision(player, high)) return true;
+            AABB low = new AABB(ahead.minX, ahead.minY + 0.05 * heightScale, ahead.minZ,
+                    ahead.maxX, ahead.minY + 0.95 * heightScale, ahead.maxZ);
+            AABB high = new AABB(ahead.minX, ahead.minY + 1.01 * heightScale, ahead.minZ,
+                    ahead.maxX, ahead.minY + 1.7 * heightScale, ahead.maxZ);
+            if (Cast.boxFree(player, low) && !Cast.boxFree(player, high)) return true;
         }
         return false;
     }

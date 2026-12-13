@@ -56,7 +56,7 @@ public final class Jump {
 
         Vec3 root = Actor.rootPos(p);
         Vec3 look = Actor.rootLook(p);
-        Cast.Hit down = Cast.ray(root.add(look.scale(2 * S)), new Vec3(0, -4 * S, 0));
+        Cast.Hit down = Cast.ray(root.add(look.scale(2 * S)), new Vec3(0, -Actor.scaledHeight(p, 4 * S), 0));
 
         double edgeJumpMult = Dash.afterboosted ? 1 : 0.65;
         boolean dashing = Dash.active

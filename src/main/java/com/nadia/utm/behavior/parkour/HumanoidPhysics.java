@@ -1,5 +1,6 @@
 package com.nadia.utm.behavior.parkour;
 
+import dev.ryanhcode.sable.Sable;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.Axis;
@@ -166,7 +167,8 @@ public final class HumanoidPhysics {
         if (move.lengthSqr() == 0) return move;
 
         List<VoxelShape> entityShapes = player.level().getEntityCollisions(player, box.expandTowards(move));
-        return Entity.collideBoundingBox(player, move, box, player.level(), entityShapes);
+        Vec3 allowed = Entity.collideBoundingBox(player, move, box, player.level(), entityShapes);
+        return Cast.withPlotCollisions(player, box, move, allowed);
     }
 
     private static double horizontalDistanceSqr(Vec3 v) {
@@ -282,7 +284,7 @@ public final class HumanoidPhysics {
             if (Double.isFinite(top)) {
                 double lift = Math.max(0, top - playerBox.minY) + 0.01;
                 AABB target = playerBox.move(0, lift, 0);
-                if (player.level().noCollision(player, target)) {
+                if (Cast.boxFree(player, target)) {
                     player.setPos(player.getX(), player.getY() + lift, player.getZ());
                     player.setOnGround(false);
                     grounded = false;
@@ -351,6 +353,8 @@ public final class HumanoidPhysics {
 
         MoveResult moved = moveBody(player, intended, working.y, grounded, jumping, sliding, working.length() > Humanoid.walkSpeed * 2);
 
+        var trackedSubLevel = Sable.HELPER.getTrackingSubLevel(player);
+        Vec3 positionBeforeMove = player.position();
         player.setDeltaMovement(working);
         ownCollision = true;
         moveGrounded = moved.onGround();
@@ -359,14 +363,26 @@ public final class HumanoidPhysics {
         } finally {
             ownCollision = false;
         }
-        player.setOnGround(moved.onGround());
+        Vec3 actualMovement = player.position().subtract(positionBeforeMove);
+        boolean plotKicked = trackedSubLevel != null && Sable.HELPER.getTrackingSubLevel(player) == null;
+        if (plotKicked) {
+            working = player.getDeltaMovement();
+            target = working;
+        }
+
+        boolean onGround = moved.onGround() || player.onGround();
+        player.setOnGround(onGround);
         stepOffset += moved.rise();
 
         Vec3 actual = moved.collided();
-        headBlocked = intended.y > 0 && intended.y - actual.y > COLLISION_EPSILON;
+        if (!plotKicked
+                && (player.horizontalCollision || player.verticalCollision)
+                && actualMovement.distanceToSqr(moved.displacement()) > COLLISION_EPSILON * COLLISION_EPSILON)
+            actual = actualMovement;
+        headBlocked = !plotKicked && intended.y > 0 && intended.y - actual.y > COLLISION_EPSILON;
 
         // collision response
-        Vec3 normal = collisionNormal(intended, actual);
+        Vec3 normal = plotKicked ? null : collisionNormal(intended, actual);
         boolean wallContact = false;
 
         if (normal != null) {
@@ -434,18 +450,18 @@ public final class HumanoidPhysics {
         nudges.clear();
 
         if (Double.isNaN(target.x + target.y + target.z)) target = last;
-        if (moved.onGround() && target.y < 0) target = target.with(Axis.Y, 0);
+        if (onGround && target.y < 0) target = target.with(Axis.Y, 0);
 
         Humanoid.velocity = target;
         publish(player, target);
-        grounded = moved.onGround();
+        grounded = onGround;
 
         // state
         if (sliding) {
             Humanoid.state = Humanoid.State.SLIDING;
-        } else if (working.y <= 0 && FixedSim.time - lastGroundedTime >= MIN_FALL_TIME && !moved.onGround()) {
+        } else if (working.y <= 0 && FixedSim.time - lastGroundedTime >= MIN_FALL_TIME && !onGround) {
             Humanoid.state = Humanoid.State.FALLING;
-        } else if (moved.onGround()) {
+        } else if (onGround) {
             double horizontalSpeed = goal.scale(Humanoid.walkThreshold * 2).length();
 
             if (horizontalSpeed >= Humanoid.walkThreshold) Humanoid.state = Humanoid.State.RUNNING;

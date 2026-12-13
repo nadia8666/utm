@@ -132,4 +132,14 @@ public abstract class LocalPlayerMixin extends Player {
             ci.cancel();
         }
     }
+
+    @Inject(method = "startUsingItem", at = @At("RETURN"))
+    private void utm$startUseAnimation(InteractionHand hand, CallbackInfo ci) {
+        if (MovementController.enabled()) ItemAnimationSystem.updateUse((LocalPlayer) (Object) this);
+    }
+
+    @Inject(method = "stopUsingItem", at = @At("RETURN"))
+    private void utm$stopUseAnimation(CallbackInfo ci) {
+        if (MovementController.enabled()) ItemAnimationSystem.updateUse((LocalPlayer) (Object) this);
+    }
 }

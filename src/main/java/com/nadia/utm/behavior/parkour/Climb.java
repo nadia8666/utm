@@ -68,27 +68,31 @@ public final class Climb {
         followup = null;
     }
 
-    private static Vec3 feet(Vec3 root) {
-        return root.subtract(0, Actor.ROOT_HEIGHT, 0);
+    private static Vec3 feet(LocalPlayer p, Vec3 root) {
+        return root.subtract(0, Actor.rootHeight(p), 0);
     }
 
     // holes
-    public static Vec3 findHole(Vec3 pos, Vec3 forward, Vec3 up) {
+    public static Vec3 findHole(LocalPlayer p, Vec3 pos, Vec3 forward, Vec3 up) {
+        double heightScale = Actor.heightScale(p);
+        double verticalStep = STEP * heightScale;
+        double minCeiling = MIN_CEILING * heightScale;
+        double maxCeiling = MAX_CEILING * heightScale;
         Double minHeight = null;
-        for (double h = 0; h <= MIN_CEILING; h += STEP) {
-            if (!Cast.ray(pos.add(up.scale(h)).subtract(forward.scale(STEP)), forward.scale(STEP * 2)).hit()) {
-                minHeight = h;
+        for (double sampleHeight = 0; sampleHeight <= minCeiling; sampleHeight += verticalStep) {
+            if (!Cast.ray(pos.add(up.scale(sampleHeight)).subtract(forward.scale(STEP)), forward.scale(STEP * 2)).hit()) {
+                minHeight = sampleHeight;
                 break;
             }
         }
         if (minHeight == null) return null;
 
-        Vec3 entryPos = pos.add(up.scale(minHeight + STEP));
-        if (!Cast.ray(entryPos, up.scale(MAX_CEILING)).hit()) return null;
+        Vec3 entryPos = pos.add(up.scale(minHeight + verticalStep));
+        if (!Cast.ray(entryPos, up.scale(maxCeiling)).hit()) return null;
 
         double depth = 0;
         while (depth < MAX_HOLE_DEPTH) {
-            if (!Cast.ray(entryPos.add(forward.scale(depth)), up.scale(MAX_CEILING)).hit()) break;
+            if (!Cast.ray(entryPos.add(forward.scale(depth)), up.scale(maxCeiling)).hit()) break;
             depth += STEP;
         }
 
@@ -96,23 +100,25 @@ public final class Climb {
 
         double radius = 0.3;
         Vec3 exit = entryPos.add(forward.scale(depth + radius + STEP));
-        Cast.Hit floor = Cast.ray(exit, up.scale(-(MIN_CEILING + MAX_CEILING)));
+        Cast.Hit floor = Cast.ray(exit, up.scale(-(minCeiling + maxCeiling)));
         if (!floor.hit()) return exit;
 
-        return floor.pos().add(up.scale(HIP_HEIGHT));
+        return floor.pos().add(up.scale(HIP_HEIGHT * heightScale));
     }
 
     // find THe free spot i should rename this function
-    public static Vec3 getClimb(Vec3 origin, Vec3 forward, Vec3 targetPos, double heightAboveFloor) {
+    public static Vec3 getClimb(LocalPlayer p, Vec3 origin, Vec3 forward, Vec3 targetPos, double heightAboveFloor) {
         double along = targetPos.subtract(origin).dot(forward);
         Vec3 base = targetPos.subtract(forward.scale(along));
-        double targetHeight = heightAboveFloor > 0 ? Math.max(0, HIP_HEIGHT - heightAboveFloor) : 0;
+        double targetHeight = heightAboveFloor > 0
+                ? Math.max(0, HIP_HEIGHT * Actor.heightScale(p) - heightAboveFloor)
+                : 0;
 
         Double best = null;
         double dist = Math.min(along, 0);
         while (true) {
             Vec3 probe = base.add(forward.scale(dist)).add(0, targetHeight, 0);
-            if (Cast.spaceFree(feet(probe))) best = dist;
+            if (Cast.spaceFree(feet(p, probe))) best = dist;
             else if (best != null) break;
 
             if (dist >= along) break;
@@ -125,27 +131,31 @@ public final class Climb {
     private record Plan(String type, Vec3 hole, Vec3 landing, boolean sweep) {
     }
 
-    private static Vec3 targetFor(String resolved, Vec3 pos, Vec3 normal) {
+    private static Vec3 targetFor(LocalPlayer p, String resolved, Vec3 pos, Vec3 normal) {
         Vec3 up = new Vec3(0, 1, 0);
+        double ledgeHeight = Actor.scaledHeight(p, 2.5 * S);
         return switch (resolved) {
-            case "Wide", "Narrow" -> pos.subtract(normal.scale(0.25 * S)).add(up.scale(2.5 * S));
+            case "Wide", "Narrow" -> pos.subtract(normal.scale(0.25 * S)).add(up.scale(ledgeHeight));
             case "Vault" -> pos.add(normal.scale(3.5 * S));
-            case "Mantle" -> pos.add(normal.scale(1.5 * S)).add(up.scale(2.5 * S));
-            default -> pos.add(normal.scale(3 * S)).add(up.scale(2.5 * S));
+            case "Mantle" -> pos.add(normal.scale(1.5 * S)).add(up.scale(ledgeHeight));
+            default -> pos.add(normal.scale(3 * S)).add(up.scale(ledgeHeight));
         };
     }
 
     private static Plan plan(LocalPlayer p, Vec3 pos, Vec3 normal, String type) {
         Vec3 up = new Vec3(0, 1, 0);
+        double heightScale = Actor.heightScale(p);
 
-        Cast.Hit floor = Cast.ray(pos.add(up.scale(2.5 * S)).add(normal.scale(0.75 * S)), up.scale(-5 * S));
+        Cast.Hit floor = Cast.ray(pos.add(up.scale(2.5 * S * heightScale)).add(normal.scale(0.75 * S)),
+                up.scale(-5 * S * heightScale));
         boolean isVault = !floor.hit();
-        Vec3 hole = findHole(pos, normal, up);
+        Vec3 hole = findHole(p, pos, normal, up);
 
         String resolved = (isVault || hole != null) ? "Vault" : (type != null ? type : "Wide");
 
         if ("Vault".equals(resolved) && hole == null && Actor.localInputVector.lengthSqr() == 0) {
-            Cast.Hit ceiling = Cast.ray(pos.add(up).add(normal.scale(0.25 * S)), up.scale(4 * S));
+            Cast.Hit ceiling = Cast.ray(pos.add(up.scale(heightScale)).add(normal.scale(0.25 * S)),
+                    up.scale(4 * S * heightScale));
             if (!ceiling.hit()) resolved = "Wide";
         }
 
@@ -153,16 +163,17 @@ public final class Climb {
         if (hole != null) {
             landing = hole;
         } else {
-            Vec3 target = targetFor(resolved, pos, normal);
+            Vec3 target = targetFor(p, resolved, pos, normal);
             double height = target.subtract(pos).dot(up);
-            landing = getClimb(pos, normal, target, height > 0 ? height : 0);
+            landing = getClimb(p, pos, normal, target, height > 0 ? height : 0);
         }
 
         if (landing == null) return null;
 
         boolean sweep = hole == null && !"Vault".equals(resolved);
         boolean ledge = "Wide".equals(resolved) || "Narrow".equals(resolved);
-        if (ledge && landing.y - Actor.ROOT_HEIGHT - p.getY() <= SINGLE_BLOCK_RISE) return null;
+        if (ledge && landing.y - Actor.rootHeight(p) - p.getY() <= Actor.scaledHeight(p, SINGLE_BLOCK_RISE))
+            return null;
         if (sweep && !Cast.pathFree(p, Actor.rootPos(p), landing)) return null;
 
         return new Plan(resolved, hole, landing, sweep);
@@ -173,14 +184,15 @@ public final class Climb {
         return p != null && plan(p, args.pos(), args.normal(), args.type()) != null;
     }
 
-    public static Args attemptClimb(Vec3 pos, Vec3 normal, String type, Vec3 originDir) {
+    public static Args attemptClimb(LocalPlayer p, Vec3 pos, Vec3 normal, String type, Vec3 originDir) {
         if (Actor.velocity.y <= Actor.PARKOUR_FALLING_THRESHOLD) return null;
 
+        double heightScale = Actor.heightScale(p);
         double marginBack = 1.5 * S;
         double marginFront = 0.6 * S;
         double minThickness = 0.025 * S;
         double resolution = 0.025 * S;
-        double height = 5 * S;
+        double height = 5 * S * heightScale;
         Vec3 up = new Vec3(0, 1, 0);
 
         if ("Mantle".equals(type)) marginFront = 1.5 * S;
@@ -188,7 +200,7 @@ public final class Climb {
 
         pos = pos.add(normal.scale(marginBack));
 
-        double boxHeight = height + 0.5 * S;
+        double boxHeight = height + 0.5 * S * heightScale;
         Vec3 boxPos = pos.add(up.scale(boxHeight / 2));
         double half = 0.025 * S;
         AABB column = new AABB(boxPos.x - half, boxPos.y - boxHeight / 2, boxPos.z - half,
@@ -204,10 +216,11 @@ public final class Climb {
         for (int i = 0; i <= steps; i++) {
             double offset = i * resolution;
             down = Cast.ray(pos.add(up.scale(height)).subtract(normal.scale(marginBack + minThickness + offset)),
-                    up.scale(-(height + 0.5 * S)));
+                    up.scale(-(height + 0.5 * S * heightScale)));
 
             if (down.hit()) {
-                floorSpace = Cast.ray(down.pos().add(0, 0.5 * S, 0).add(normal.scale(offset)), normal.scale(-marginFront));
+                floorSpace = Cast.ray(down.pos().add(0, 0.5 * S * heightScale, 0).add(normal.scale(offset)),
+                        normal.scale(-marginFront));
                 if (!floorSpace.hit()) break;
             }
         }
@@ -329,7 +342,7 @@ public final class Climb {
         Actor.resetAmmo();
     }
 
-    // ends the climb animation once the climb is over, vaults hold it until the player lands
+    // for now only for climb ends
     private static void stepAnimation() {
         if (pendingAnim == null || !animFinished || active) return;
         if (stopOnlyOnLand && Actor.air && !Actor.parkourIs()) return;

@@ -1,16 +1,21 @@
 package com.nadia.utm.behavior.parkour;
 
+import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.companion.math.BoundingBox3d;
+import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 public final class Cast {
     public static final double SPHERE_RADIUS = 0.125;
@@ -52,9 +57,21 @@ public final class Cast {
 
         Direction face = result.getDirection();
         Vec3 normal = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
-        double distance = from.distanceTo(result.getLocation());
+        Vec3 pos = result.getLocation();
+        SubLevel hitFrame = Sable.HELPER.getContaining(mc.level, result.getBlockPos());
+        SubLevel rayFrame = Sable.HELPER.getContaining(mc.level, from);
+        if (hitFrame != null) {
+            pos = hitFrame.logicalPose().transformPosition(pos);
+            normal = hitFrame.logicalPose().transformNormal(normal);
+        }
+        if (rayFrame != null) {
+            pos = rayFrame.logicalPose().transformPositionInverse(pos);
+            normal = rayFrame.logicalPose().transformNormalInverse(normal);
+        }
+        normal = normal.normalize();
+        double distance = from.distanceTo(pos);
 
-        return new Hit(true, result.getLocation(), normal, distance, distance / length);
+        return new Hit(true, pos, normal, distance, distance / length);
     }
 
     public static Hit sphere(Vec3 from, Vec3 vec) {
@@ -67,33 +84,124 @@ public final class Cast {
 
         double r = SPHERE_RADIUS;
         AABB box = new AABB(from.x - r, from.y - r, from.z - r, from.x + r, from.y + r, from.z + r);
-        Vec3 allowed = Entity.collideBoundingBox(player, vec, box, mc.level, List.of());
+        Vec3 worldAllowed = Entity.collideBoundingBox(player, vec, box, mc.level, List.of());
+        Vec3 allowed = withPlotCollisions(player, box, vec, worldAllowed);
+        Vec3 blocked = vec.subtract(allowed);
+        if (blocked.lengthSqr() <= 1.0E-12) return new Hit(false, to, Vec3.ZERO, length, 1);
 
-        double blockedX = Math.abs(vec.x) - Math.abs(allowed.x);
-        double blockedY = Math.abs(vec.y) - Math.abs(allowed.y);
-        double blockedZ = Math.abs(vec.z) - Math.abs(allowed.z);
-        double blocked = Math.max(blockedX, Math.max(blockedY, blockedZ));
-        if (blocked <= 1.0E-6) return new Hit(false, to, Vec3.ZERO, length, 1);
-
-        Vec3 center = from.add(allowed);
         Vec3 normal;
         Vec3 pos;
-        if (blocked == blockedX) {
-            double sign = Math.signum(vec.x);
-            normal = new Vec3(-sign, 0, 0);
-            pos = center.add(sign * r, 0, 0);
-        } else if (blocked == blockedY) {
-            double sign = Math.signum(vec.y);
-            normal = new Vec3(0, -sign, 0);
-            pos = center.add(0, sign * r, 0);
+        if (allowed.equals(worldAllowed)) {
+            double blockedX = Math.abs(vec.x) - Math.abs(allowed.x);
+            double blockedY = Math.abs(vec.y) - Math.abs(allowed.y);
+            double blockedZ = Math.abs(vec.z) - Math.abs(allowed.z);
+            double maxBlocked = Math.max(blockedX, Math.max(blockedY, blockedZ));
+            Vec3 center = from.add(allowed);
+
+            if (maxBlocked == blockedX) {
+                double sign = Math.signum(vec.x);
+                normal = new Vec3(-sign, 0, 0);
+                pos = center.add(sign * r, 0, 0);
+            } else if (maxBlocked == blockedY) {
+                double sign = Math.signum(vec.y);
+                normal = new Vec3(0, -sign, 0);
+                pos = center.add(0, sign * r, 0);
+            } else {
+                double sign = Math.signum(vec.z);
+                normal = new Vec3(0, 0, -sign);
+                pos = center.add(0, 0, sign * r);
+            }
         } else {
-            double sign = Math.signum(vec.z);
-            normal = new Vec3(0, 0, -sign);
-            pos = center.add(0, 0, sign * r);
+            normal = allowed.subtract(vec).normalize();
+            pos = from.add(allowed).subtract(normal.scale(r));
         }
 
         double distance = from.distanceTo(pos);
         return new Hit(true, pos, normal, distance, Math.min(1, distance / length));
+    }
+
+    static Vec3 withPlotCollisions(LocalPlayer player, AABB box, Vec3 move, Vec3 allowed) {
+        if (move.lengthSqr() == 0) return allowed;
+
+        double bestProgress = allowed.dot(move) / move.lengthSqr();
+        Level level = player.level();
+        SubLevel movementFrame = movementFrame(player);
+        AABB worldBox = movementFrame == null
+                ? box
+                : transformBounds(box, movementFrame.logicalPose()::transformPosition);
+        Vec3 worldMove = movementFrame == null
+                ? move
+                : movementFrame.logicalPose().transformNormal(move);
+        AABB swept = worldBox.expandTowards(worldMove);
+
+        for (SubLevel subLevel : Sable.HELPER.getAllIntersecting(level, new BoundingBox3d(swept))) {
+            var pose = subLevel.logicalPose();
+            AABB localBox = transformBounds(worldBox, pose::transformPositionInverse);
+            Vec3 localMove = pose.transformNormalInverse(worldMove);
+            Vec3 localAllowed = Entity.collideBoundingBox(player, localMove, localBox, level, List.of());
+            Vec3 worldAllowed = pose.transformNormal(localAllowed);
+            Vec3 plotAllowed = movementFrame == null
+                    ? worldAllowed
+                    : movementFrame.logicalPose().transformNormalInverse(worldAllowed);
+            double progress = plotAllowed.dot(move) / move.lengthSqr();
+            if (progress < bestProgress) {
+                allowed = plotAllowed;
+                bestProgress = progress;
+            }
+        }
+
+        return allowed;
+    }
+
+    public static boolean boxFree(LocalPlayer player, AABB box) {
+        Level level = player.level();
+        if (!level.noCollision(player, box)) return false;
+
+        SubLevel movementFrame = movementFrame(player);
+        AABB worldBox = movementFrame == null
+                ? box
+                : transformBounds(box, movementFrame.logicalPose()::transformPosition);
+
+        for (SubLevel subLevel : Sable.HELPER.getAllIntersecting(level, new BoundingBox3d(worldBox))) {
+            AABB localBox = transformBounds(worldBox, subLevel.logicalPose()::transformPositionInverse);
+            if (level.getBlockCollisions(player, localBox).iterator().hasNext()) return false;
+        }
+
+        return true;
+    }
+
+    private static SubLevel movementFrame(LocalPlayer player) {
+        SubLevel tracked = Sable.HELPER.getTrackingSubLevel(player);
+        return tracked != null ? tracked : Sable.HELPER.getContaining(player.level(), player.position());
+    }
+
+    private static AABB transformBounds(AABB box, UnaryOperator<Vec3> transform) {
+        double minX = Double.POSITIVE_INFINITY;
+        double minY = Double.POSITIVE_INFINITY;
+        double minZ = Double.POSITIVE_INFINITY;
+        double maxX = Double.NEGATIVE_INFINITY;
+        double maxY = Double.NEGATIVE_INFINITY;
+        double maxZ = Double.NEGATIVE_INFINITY;
+
+        for (int x = 0; x <= 1; x++) {
+            for (int y = 0; y <= 1; y++) {
+                for (int z = 0; z <= 1; z++) {
+                    Vec3 point = transform.apply(new Vec3(
+                            x == 0 ? box.minX : box.maxX,
+                            y == 0 ? box.minY : box.maxY,
+                            z == 0 ? box.minZ : box.maxZ
+                    ));
+                    minX = Math.min(minX, point.x);
+                    minY = Math.min(minY, point.y);
+                    minZ = Math.min(minZ, point.z);
+                    maxX = Math.max(maxX, point.x);
+                    maxY = Math.max(maxY, point.y);
+                    maxZ = Math.max(maxZ, point.z);
+                }
+            }
+        }
+
+        return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
     public static boolean spaceFree(Vec3 feet) {
@@ -101,7 +209,7 @@ public final class Cast {
         if (player == null) return false;
 
         AABB box = player.getDimensions(player.getPose()).makeBoundingBox(feet);
-        return player.level().noCollision(player, box);
+        return boxFree(player, box);
     }
 
     public static boolean passableAhead(Vec3 feet, Vec3 dir) {
@@ -117,18 +225,19 @@ public final class Cast {
 
     public static boolean columnFree(AABB box) {
         LocalPlayer player = Minecraft.getInstance().player;
-        return player != null && player.level().noCollision(player, box);
+        return player != null && boxFree(player, box);
     }
 
     public static boolean pathFree(LocalPlayer player, Vec3 rootFrom, Vec3 rootTo) {
-        Vec3 from = rootFrom.subtract(0, Actor.ROOT_HEIGHT, 0);
-        Vec3 corner = new Vec3(from.x, rootTo.y - Actor.ROOT_HEIGHT, from.z);
-        Vec3 to = rootTo.subtract(0, Actor.ROOT_HEIGHT, 0);
+        double rootHeight = Actor.rootHeight(player);
+        Vec3 from = rootFrom.subtract(0, rootHeight, 0);
+        Vec3 corner = new Vec3(from.x, rootTo.y - rootHeight, from.z);
+        Vec3 to = rootTo.subtract(0, rootHeight, 0);
 
         var dimensions = player.getDimensions(player.getPose());
         AABB rise = dimensions.makeBoundingBox(from).expandTowards(corner.subtract(from));
         AABB slide = dimensions.makeBoundingBox(corner).expandTowards(to.subtract(corner));
 
-        return player.level().noCollision(player, rise) && player.level().noCollision(player, slide);
+        return boxFree(player, rise) && boxFree(player, slide);
     }
 }
