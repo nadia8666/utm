@@ -50,6 +50,8 @@
     "MinecraftMixin",
     "PlayerModelAnimMixin",
     "PlayerRendererFirstPersonMixin",
+    "PowerslideHitboxMixin",
+    "PowerslideCameraOverlayMixin",
     "RemainingAirOverlayMixin",
     "SchematicHandlerMixin",
     "compat.create.GoggleOverlayRendererMixin",
@@ -64,6 +66,7 @@
     "renderer.LayeredArmorItemMixin",
     "renderer.MultiBufferSourceMixin",
     "renderer.NetheriteBacktankFirstPersonRendererMixin",
+    "ItemInHandLayerPivotMixin",
     "renderer.glint.ElytraLayerMixin",
     "renderer.glint.HumanoidArmorLayerMixin",
     "renderer.glint.ItemRendererMixin"

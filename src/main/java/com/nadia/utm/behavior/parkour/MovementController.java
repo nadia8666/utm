@@ -63,6 +63,7 @@ public class MovementController {
 
     public static void onRender(RenderFrameEvent.Pre event) {
         if (!enabled()) {
+            if (lastEnabled && Powerslide.active) Powerslide.reset();
             if (lastRiding) {
                 AnimationList.SIT.stop(0);
                 AnimationSystem.onFrame(event);
@@ -85,6 +86,7 @@ public class MovementController {
         if (player != bound) bind(player);
 
         if (player.isPassenger()) {
+            if (Powerslide.active) Powerslide.reset();
             if (!lastRiding) {
                 HumanoidVisual.restoreSim(player);
                 HumanoidVisual.reset(player);

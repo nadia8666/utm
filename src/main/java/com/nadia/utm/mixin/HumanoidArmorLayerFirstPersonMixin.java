@@ -18,5 +18,9 @@ public abstract class HumanoidArmorLayerFirstPersonMixin {
         model.head.visible = false;
         model.hat.visible = false;
         model.body.visible = false;
+        if (FirstPersonBody.hideLegs) {
+            model.leftLeg.visible = false;
+            model.rightLeg.visible = false;
+        }
     }
 }

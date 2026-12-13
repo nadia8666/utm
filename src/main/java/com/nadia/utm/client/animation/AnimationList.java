@@ -85,10 +85,10 @@ public final class AnimationList {
     public static final AnimHandle WALLRUN_R = add("wallrun_r", AnimType.AIR, ACTION, true);
     public static final AnimHandle WALLRUN_L_END = add("wallrun_l_end", AnimType.AIR, ACTION, false);
     public static final AnimHandle WALLRUN_R_END = add("wallrun_r_end", AnimType.AIR, ACTION, false);
-    public static final AnimHandle WALLRUN_L_JUMP = add("wallrun_l_jump", AnimType.AIR, ACTION4, false);
-    public static final AnimHandle WALLRUN_R_JUMP = add("wallrun_r_jump", AnimType.AIR, ACTION4, false);
-    public static final AnimHandle WALLRUN_L_JUMP_SHALLOW = add("wallrun_l_jump_shallow", AnimType.AIR, ACTION4, false);
-    public static final AnimHandle WALLRUN_R_JUMP_SHALLOW = add("wallrun_r_jump_shallow", AnimType.AIR, ACTION4, false);
+    public static final AnimHandle WALLRUN_L_JUMP = add("wallrun_l_jump", AnimType.AIR, ACTION, false);
+    public static final AnimHandle WALLRUN_R_JUMP = add("wallrun_r_jump", AnimType.AIR, ACTION, false);
+    public static final AnimHandle WALLRUN_L_JUMP_SHALLOW = add("wallrun_l_jump_shallow", AnimType.AIR, ACTION, false);
+    public static final AnimHandle WALLRUN_R_JUMP_SHALLOW = add("wallrun_r_jump_shallow", AnimType.AIR, ACTION, false);
     public static final AnimHandle WALLBOUNCE = add("wallbounce", AnimType.AIR, ACTION, false);
     public static final AnimHandle WALLKICK_BACK = add("wallkick_back", AnimType.AIR, ACTION, false);
 
@@ -109,6 +109,22 @@ public final class AnimationList {
     // tools
     public static final AnimHandle PLACE_LEFT = add(AnimationDef.builder("place_left").type(AnimType.NONE).priority(ITEM_USE).global());
     public static final AnimHandle PLACE_RIGHT = add(AnimationDef.builder("place_right").type(AnimType.NONE).priority(ITEM_USE).global());
+    public static final AnimHandle BOW_PULL_START = add(AnimationDef.builder("bow_pull_start").type(AnimType.NONE).priority(ITEM_USE));
+    public static final AnimHandle BOW_PULL = add(AnimationDef.builder("bow_pull").type(AnimType.NONE).priority(ITEM_USE).looped());
+    public static final AnimHandle CROSSBOW_CHARGE_START = add(AnimationDef.builder("crossbow_charge_start").type(AnimType.NONE).priority(ITEM_USE));
+    public static final AnimHandle CROSSBOW_CHARGE = add(AnimationDef.builder("crossbow_charge").type(AnimType.NONE).priority(ITEM_USE).looped());
+    public static final AnimHandle SPEAR_CHARGE_START = add(AnimationDef.builder("spear_charge_start").type(AnimType.NONE).priority(ITEM_USE));
+    public static final AnimHandle SPEAR_CHARGE = add(AnimationDef.builder("spear_charge").type(AnimType.NONE).priority(ITEM_USE).looped());
+    public static final AnimHandle WEAPON_BLOCK = add(AnimationDef.builder("weapon_block").type(AnimType.NONE).priority(ITEM_USE).looped());
+    public static final AnimHandle EAT_RIGHT = add(AnimationDef.builder("eat_right").type(AnimType.NONE).priority(ITEM_USE).looped());
+    public static final AnimHandle EAT_LEFT = add(AnimationDef.builder("eat_left").type(AnimType.NONE).priority(ITEM_USE).looped());
+    public static final AnimHandle DRINK_RIGHT = add(AnimationDef.builder("drink_right").type(AnimType.NONE).priority(ITEM_USE).looped());
+    public static final AnimHandle DRINK_LEFT = add(AnimationDef.builder("drink_left").type(AnimType.NONE).priority(ITEM_USE).looped());
+    public static final AnimHandle FIREWORK_USE = add(AnimationDef.builder("firework_use").type(AnimType.NONE).priority(ITEM_USE).global());
+    public static final AnimHandle FLINT_AND_STEEL_USE = add(AnimationDef.builder("flint_and_steel_use").type(AnimType.NONE).priority(ITEM_USE).global());
+    public static final AnimHandle LANTERN_PLACE = add(AnimationDef.builder("lantern_place").type(AnimType.NONE).priority(ITEM_USE).global());
+    public static final AnimHandle SWORD_SWING = add(AnimationDef.builder("sword_swing").type(AnimType.NONE).priority(ITEM_ATTACK).global());
+    public static final AnimHandle AXE_SWING = add(AnimationDef.builder("axe_swing").type(AnimType.NONE).priority(ITEM_ATTACK).global());
     public static final AnimHandle ATTACK_GENERIC = add(AnimationDef.builder("attack_generic").type(AnimType.NONE).priority(ITEM_ATTACK).global());
     public static final AnimHandle SWEEP_SWORD = add(AnimationDef.builder("sweep_sword").type(AnimType.NONE).priority(ITEM_ATTACK).global());
     public static final AnimHandle SWEEP_AXE = add(AnimationDef.builder("sweep_axe").type(AnimType.NONE).priority(ITEM_ATTACK).global());

@@ -2,6 +2,7 @@ package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.client.animation.AnimHandle;
 import com.nadia.utm.client.animation.AnimationList;
+import com.nadia.utm.client.animation.ItemAnimationSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction;
@@ -32,6 +33,7 @@ public final class ActorAnimation {
     private static double nextFidget = MIN_FIDGET_TIME + RANDOM.nextDouble() * (MAX_FIDGET_TIME - MIN_FIDGET_TIME);
 
     public static void reset() {
+        ItemAnimationSystem.reset();
         timeSlow = 0;
         timeMoving = 0;
         stabilization = 0.001;
@@ -47,19 +49,20 @@ public final class ActorAnimation {
     public static void step(Minecraft mc, LocalPlayer p) {
         double delta = FixedSim.TICK_DELTA;
         double now = FixedSim.time;
+        ItemAnimationSystem.updateUse(p);
         boolean grounded = Actor.ground;
         double speedStuds = grounded ? (Actor.velocity.with(Direction.Axis.Y, 0).length() / SCALE) : Actor.velocity.length() / SCALE;
 
         boolean fallCandidate = !grounded && !Actor.rolling && !Actor.parkourIs();
-        boolean wasFalling = airborneTime > 0;
+        boolean wasFalling = airborneTime >= FALL_ANIM_DELAY;
         airborneTime = fallCandidate ? airborneTime + delta : 0;
 
         if (grounded) AnimationList.IDLE_ANIM.safePlay(0.1f, 1, 0.6f);
 
-        if (fallCandidate) {
+        if (airborneTime >= FALL_ANIM_DELAY) {
             AnimationList.FALL.safePlay(0.25f);
-            if (!wasFalling && Actor.velocity.y <= 0) AnimationList.DROP.safePlay(0);
-        } else {
+            if (!wasFalling && Actor.velocity.y <= 0) AnimationList.DROP.safePlay();
+        } else if (!fallCandidate) {
             AnimationList.FALL.safeStop();
             AnimationList.DROP.safeStop();
         }
@@ -92,10 +95,10 @@ public final class ActorAnimation {
             if (dashHeld) AnimationList.DASH.safePlay(0.1f, dashWeight, animSpeed);
             else AnimationList.DASH.safeStop();
 
-            AnimationList.SPRINT.adjustWeight(sprintWeight);
-            AnimationList.RUN.adjustWeight(runWeight);
-            AnimationList.JOG.adjustWeight(jogWeight);
-            AnimationList.DASH.adjustWeight(dashWeight);
+            AnimationList.SPRINT.adjustWeight(sprintWeight, 0.1f);
+            AnimationList.RUN.adjustWeight(runWeight, 0.1f);
+            AnimationList.JOG.adjustWeight(jogWeight, 0.1f);
+            AnimationList.DASH.adjustWeight(dashWeight, 0.1f);
             for (AnimHandle anim : AnimationList.runAnims()) anim.adjustSpeed(animSpeed);
             AnimationList.RUN_INTERNAL.adjustSpeed(animSpeed);
         }

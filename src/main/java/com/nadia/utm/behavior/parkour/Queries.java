@@ -226,7 +226,6 @@ public final class Queries {
                 && hips.hit()
                 && (Actor.speed() >= minVaultSpeed || hips.length() < 4 * S)
                 && (!head.hit() || !shortHead.hit())
-                && Cast.passableAhead(d.root.subtract(0, Actor.ROOT_HEIGHT, 0), d.dir)
                 && hips.normal().y < 0.3
                 && Actor.velocity.y > -210 * S + 100 * S) {
             Cast.Hit floor = Cast.ray(hips.pos().add(0, 2.7 * S, 0).add(d.dir.scale(5 * S)), new Vec3(0, -2.7 * S, 0));
@@ -241,7 +240,8 @@ public final class Queries {
 
                 Climb.Args args = Climb.attemptClimb(hips.pos(), d.dir.scale(-1), climbType, d.dir);
                 if (args != null) return new Response(Kind.MANTLE, hips, false, args, d.dir, vaultSpeed);
-            } else if (!head.hit() && Actor.speed() >= minVaultSpeed) {
+            } else if (!head.hit() && Actor.speed() >= minVaultSpeed
+                    && Cast.passableAhead(d.root.subtract(0, Actor.ROOT_HEIGHT, 0), d.dir)) {
                 return new Response(Kind.VAULT, hips, false, null, d.dir, vaultSpeed);
             }
         }
@@ -351,6 +351,12 @@ public final class Queries {
 
     // Auto Parkour. we all love auto parkour
     private static void iterate(LocalPlayer p) {
+        if (Climb.active || Climb.vaultActive) {
+            autoActive = false;
+            autoResponse = null;
+            return;
+        }
+
         double now = FixedSim.time;
         Response last = autoResponse;
 

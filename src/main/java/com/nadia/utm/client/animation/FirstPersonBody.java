@@ -15,6 +15,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 public final class FirstPersonBody {
     public static boolean rendering = false;
+    public static boolean hideLegs = false;
 
     public static boolean enabled(Minecraft mc) {
         if (mc.player == null || !MovementController.enabled()) return false;
@@ -41,6 +42,7 @@ public final class FirstPersonBody {
         MultiBufferSource.BufferSource buffer = mc.renderBuffers().bufferSource();
         int light = LevelRenderer.getLightColor(mc.level, BlockPos.containing(player.getEyePosition(partialTick)));
 
+        hideLegs = (AnimationList.POWERSLIDE.isPlaying() || AnimationList.POWERSLIDE_IN.isPlaying() || AnimationList.POWERSLIDE_SLOW.isPlaying()) && cam.y - player.getY() < 0.3;
         rendering = true;
         try {
             dispatcher.render(player, player.getX() - cam.x, player.getY() - cam.y, player.getZ() - cam.z,
@@ -48,6 +50,7 @@ public final class FirstPersonBody {
             buffer.endBatch();
         } finally {
             rendering = false;
+            hideLegs = false;
         }
     }
 }

@@ -1,15 +1,17 @@
 package com.nadia.utm.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.nadia.utm.registry.attribute.utmAttributes;
 import com.nadia.utm.registry.item.tool.utmTools;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -18,13 +20,45 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = LivingEntity.class, remap = false)
 public abstract class LivingEntityMixin extends Entity {
 
     public LivingEntityMixin(EntityType<?> entityType, Level level) {
         super(entityType, level);
+    }
+
+    @ModifyReturnValue(method = "getDimensions", at = @At("RETURN"))
+    private EntityDimensions utm$modifyCharacterHeight(EntityDimensions dimensions, Pose pose) {
+        if ((Object) this instanceof Player player) {
+            var height = player.getAttribute(utmAttributes.CHARACTER_HEIGHT);
+            if (height != null) return dimensions.scale(1, (float) height.getValue());
+        }
+        return dimensions;
+    }
+
+    @ModifyReturnValue(method = "getMaxHealth", at = @At("RETURN"))
+    private float utm$modifyMaxHealth(float maxHealth) {
+        if ((Object) this instanceof Player player) {
+            var scale = player.getAttribute(utmAttributes.MAX_HEALTH_SCALE);
+            if (scale != null) return (float) (maxHealth * scale.getValue());
+        }
+        return maxHealth;
+    }
+
+    @Inject(method = "onAttributeUpdated", at = @At("HEAD"))
+    private void utm$refreshCharacterAttributes(Holder<Attribute> attribute, CallbackInfo ci) {
+        if (attribute.is(utmAttributes.CHARACTER_HEIGHT))
+            refreshDimensions(); // yes its aweosme its deprecated HWAT DO WE REPLACE THI WITH?
+        if (attribute.is(utmAttributes.MAX_HEALTH_SCALE)) {
+            LivingEntity livingEntity = (LivingEntity) (Object) this;
+            float maxHealth = livingEntity.getMaxHealth();
+            if (livingEntity.getHealth() > maxHealth) livingEntity.setHealth(maxHealth);
+        }
     }
 
     //This is a foundational mixin which i think changes literally evyerhting about iframes since its from such a big mode
@@ -69,6 +103,11 @@ public abstract class LivingEntityMixin extends Entity {
             invulnerableTime=10;
         }
         return invulnerableTime;
+    }
+
+    @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
+    private void utm$disablePlayerSuffocationDamage(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        if ((Object) this instanceof Player && source.is(DamageTypes.IN_WALL)) cir.setReturnValue(false);
     }
 
 

@@ -1,8 +1,12 @@
 package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.client.animation.AnimationList;
+import com.nadia.utm.networking.payloads.PowerslideStatePayload;
+import com.nadia.utm.registry.attribute.utmAttributes;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class Powerslide {
     public static final double S = Actor.SCALE;
@@ -19,17 +23,27 @@ public final class Powerslide {
     private static double lastPowerslide = 0;
 
     public static void reset() {
+        boolean wasActive = active;
         active = false;
         velocity = Vec3.ZERO;
         last = 0;
         entrySpeed = 0;
+        if (wasActive) syncServerHitbox(false);
+        refreshHitbox();
     }
 
     public static void stop() {
+        stop(false);
+    }
+
+    private static void stop(boolean allowBlocked) {
         if (!active) return;
+        if (!allowBlocked && MovementController.bound != null && blockedAbove(MovementController.bound)) return;
 
         last = FixedSim.time;
         active = false;
+        syncServerHitbox(false);
+        refreshHitbox();
 
         AnimationList.POWERSLIDE_IN.safeStop(0.1f);
         AnimationList.POWERSLIDE_SLOW.safeStop(0.15f);
@@ -54,12 +68,37 @@ public final class Powerslide {
 
         lastPowerslide = now;
         active = true;
+        p.refreshDimensions();
+        syncServerHitbox(true);
         entrySpeed = vel.length();
         velocity = vel.scale(mult);
         AnimationList.POWERSLIDE_IN.play(0.1f);
         last = now;
 
         return true;
+    }
+
+    private static boolean blockedAbove(LocalPlayer player) {
+        var heightAttribute = player.getAttribute(utmAttributes.CHARACTER_HEIGHT);
+        double characterHeight = heightAttribute == null ? 1 : heightAttribute.getValue();
+        double standingHeight = player.getType().getDimensions().height() * player.getScale() * characterHeight;
+        AABB current = player.getBoundingBox();
+        if (standingHeight <= current.getYsize()) return false;
+
+        AABB standing = new AABB(
+                current.minX, current.minY, current.minZ,
+                current.maxX, current.minY + standingHeight, current.maxZ
+        );
+        return !player.level().noCollision(player, standing);
+    }
+
+    private static void refreshHitbox() {
+        if (MovementController.bound != null) MovementController.bound.refreshDimensions();
+    }
+
+    private static void syncServerHitbox(boolean sliding) {
+        if (MovementController.bound != null)
+            PacketDistributor.sendToServer(new PowerslideStatePayload(sliding));
     }
 
     private static boolean dropdownCheck(LocalPlayer p) {
@@ -89,7 +128,7 @@ public final class Powerslide {
 
             Dropdown.powerslideEntry = true;
             Dropdown.powerslideSpeed = entrySpeed;
-            stop();
+            stop(true);
             Dropdown.start(p, dropPos, look);
             return true;
         }

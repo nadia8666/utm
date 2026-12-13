@@ -3,7 +3,7 @@ package com.nadia.utm.mixin;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.nadia.utm.behavior.parkour.MovementController;
-import com.nadia.utm.client.animation.AnimationList;
+import com.nadia.utm.client.animation.ItemAnimationSystem;
 import net.minecraft.Util;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
@@ -14,7 +14,6 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.player.Player;
@@ -129,14 +128,7 @@ public abstract class LocalPlayerMixin extends Player {
     @Inject(method = "swing", at = @At("HEAD"), cancellable = true)
     public void utm$swing(InteractionHand hand, CallbackInfo ci) {
         if (MovementController.enabled()) {
-            HumanoidArm arm = hand == InteractionHand.MAIN_HAND
-                    ? MovementController.bound.getMainArm()
-                    : MovementController.bound.getMainArm().getOpposite();
-            if (arm == HumanoidArm.LEFT) {
-                AnimationList.PLACE_LEFT.play();
-            } else {
-                AnimationList.PLACE_RIGHT.play();
-            }
+            ItemAnimationSystem.onSwing((LocalPlayer) (Object) this, hand);
             ci.cancel();
         }
     }

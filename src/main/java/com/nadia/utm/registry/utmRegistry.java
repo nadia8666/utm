@@ -3,6 +3,7 @@ package com.nadia.utm.registry;
 import com.nadia.utm.block.displaylink.utmDisplaySources;
 import com.nadia.utm.item.spear.ThrowingSpearItem;
 import com.nadia.utm.registry.attachment.utmAttachments;
+import com.nadia.utm.registry.attribute.utmAttributes;
 import com.nadia.utm.registry.block.utmBlockContainer;
 import com.nadia.utm.registry.block.utmBlockEntities;
 import com.nadia.utm.registry.block.utmBlocks;
@@ -47,6 +48,7 @@ public class utmRegistry {
     public static final DeferredRegister<?> PARTICLE_TYPES = utmParticles.PARTICLE_TYPES;
     public static final DeferredRegister<?> GLOBAL_LOOT_MODIFIER_SERIALIZERS = utmLoot.GLOBAL_LOOT_MODIFIER_SERIALIZERS;
     public static final DeferredRegister<?> ATTACHMENTS = utmAttachments.ATTACHMENTS;
+    public static final DeferredRegister<?> ATTRIBUTES = utmAttributes.ATTRIBUTES;
     public static final DeferredRegister<?> FLUID_TYPES = utmFluids.FLUID_TYPES;
     public static final DeferredRegister<?> FLUIDS = utmFluids.FLUIDS;
     public static final DeferredRegister<?> DISPLAY_SOURCES = utmDisplaySources.DISPLAY_SOURCES;
@@ -94,6 +96,7 @@ public class utmRegistry {
         PARTICLE_TYPES.register(modEventBus);
         GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(modEventBus);
         ATTACHMENTS.register(modEventBus);
+        ATTRIBUTES.register(modEventBus);
         FLUID_TYPES.register(modEventBus);
         FLUIDS.register(modEventBus);
     }

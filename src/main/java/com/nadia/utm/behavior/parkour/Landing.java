@@ -70,7 +70,9 @@ public final class Landing {
         String type = null;
         double damage = 0;
 
-        if (Actor.velocity.y < 10 * S && !Actor.parkourIs() && now - last >= DEBOUNCE && Actor.airTime > 0.1) {
+        if (p.onGround() && HumanoidPhysics.hasGroundSupport(p)
+                && Actor.velocity.y < 10 * S && !Actor.parkourIs()
+                && now - last >= DEBOUNCE && Actor.airTime > 0.1) {
             accepted = true;
             last = now;
 

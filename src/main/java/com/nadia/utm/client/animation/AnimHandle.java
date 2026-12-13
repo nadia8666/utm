@@ -86,7 +86,7 @@ public final class AnimHandle {
         Animator animator = AnimationController.localOrNull();
         if (animator == null) return "no local animator";
         if (!animator.contains(track)) return "track missing from animator";
-        if (track.missingKeyframes()) return "keyframes were missing when it started";
+        if (track.missingKeyframes()) return "keyframes are unavailable";
         return null;
     }
 

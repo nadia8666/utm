@@ -20,5 +20,11 @@ public abstract class PlayerRendererFirstPersonMixin {
         model.hat.visible = false;
         model.body.visible = false;
         model.jacket.visible = false;
+        if (FirstPersonBody.hideLegs) {
+            model.leftLeg.visible = false;
+            model.rightLeg.visible = false;
+            model.leftPants.visible = false;
+            model.rightPants.visible = false;
+        }
     }
 }

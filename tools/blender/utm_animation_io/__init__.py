@@ -37,6 +37,8 @@ IK_BAKE_SCALE_TOLERANCE = 1e-4
 # blender direction -> model direction. a proper rotation, so rotations convert as C @ R @ C^T
 C = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
 CT = C.transposed()
+C4 = C.to_4x4()
+CT4 = CT.to_4x4()
 
 # pivot (model px), cube origin relative to pivot, cube size, bone head and tail offsets from the pivot
 # the pivot is what the game rotates the part around, the bone itself can point either way
@@ -48,6 +50,11 @@ PARTS = {
     "right_leg": {"pivot": (-1.9, 12, 0), "origin": (-2, 0, -2), "size": (4, 12, 4), "bone": ((0, 0, 0), (0, 12, 0))},
     "left_leg": {"pivot": (1.9, 12, 0), "origin": (-2, 0, -2), "size": (4, 12, 4), "bone": ((0, 0, 0), (0, 12, 0))},
 }
+ITEM_PIVOTS = {
+    "right_item": {"pivot": (-5, 12, 0), "rest": (0, 10, 0), "bone": ((0, 0, 0), (0, 2, 0)), "parent": "right_arm"},
+    "left_item": {"pivot": (5, 12, 0), "rest": (0, 10, 0), "bone": ((0, 0, 0), (0, 2, 0)), "parent": "left_arm"},
+}
+ALL_BONES = {**PARTS, **ITEM_PIVOTS}
 
 PART_PROP = "utm_part"
 
@@ -70,9 +77,9 @@ def create_box(name, pivot, origin, size):
 
     mesh = bpy.data.meshes.new(name)
     bm = bmesh.new()
-    bmesh.operators.create_cube(bm, size=1.0)
-    bmesh.operators.scale(bm, vec=dims, verts=bm.verts)
-    bmesh.operators.translate(bm, vec=center, verts=bm.verts)
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=dims, verts=bm.verts)
+    bmesh.ops.translate(bm, vec=center, verts=bm.verts)
     bm.to_mesh(mesh)
     bm.free()
 
@@ -90,15 +97,23 @@ def create_rig(context, with_meshes, with_camera):
     context.view_layer.objects.active = arm_obj
     arm_obj.select_set(True)
 
-    bpy.operators.object.mode_set(mode="EDIT")
+    bpy.ops.object.mode_set(mode="EDIT")
     for name, part in PARTS.items():
         bone = arm_data.edit_bones.new(name)
         bone.head = model_to_blender(add(part["pivot"], part["bone"][0]))
         bone.tail = model_to_blender(add(part["pivot"], part["bone"][1]))
         bone.roll = 0.0
-    bpy.operators.object.mode_set(mode="OBJECT")
+    for name, part in ITEM_PIVOTS.items():
+        bone = arm_data.edit_bones.new(name)
+        bone.head = model_to_blender(add(part["pivot"], part["bone"][0]))
+        bone.tail = model_to_blender(add(part["pivot"], part["bone"][1]))
+        bone.roll = 0.0
+        bone.parent = arm_data.edit_bones[part["parent"]]
+        bone.use_connect = False
+        bone.use_deform = False
+    bpy.ops.object.mode_set(mode="OBJECT")
 
-    for name in PARTS:
+    for name in ALL_BONES:
         arm_obj.pose.bones[name][PART_PROP] = name
 
     if with_meshes:
@@ -144,7 +159,7 @@ def create_rig(context, with_meshes, with_camera):
 class UTM_OT_import_rig(bpy.types.Operator):
     bl_idname = "utm.import_rig"
     bl_label = "Import Minecraft Rig"
-    bl_description = "Create the vanilla player rig: six part bones with exact pivots, reference boxes and the first person camera"
+    bl_description = "Create the vanilla player rig with exact pivots, item pivots, reference boxes and the first person camera"
     bl_options = {"REGISTER", "UNDO"}
 
     with_meshes: BoolProperty(name="Reference Boxes", default=True)
@@ -187,8 +202,8 @@ def keyframe_frames(arm_obj):
 def find_part_bones(arm_obj):
     found = {}
     for pose_bone in arm_obj.pose.bones:
-        part = pose_bone.get(PART_PROP) or (pose_bone.name if pose_bone.name in PARTS else None)
-        if part in PARTS:
+        part = pose_bone.get(PART_PROP) or (pose_bone.name if pose_bone.name in ALL_BONES else None)
+        if part in ALL_BONES:
             found[part] = pose_bone
     return found
 
@@ -216,13 +231,26 @@ def bake(context, arm_obj, frames, fps, start):
 
             for part, pose_bone in bones.items():
                 posed = evaluated.pose.bones[pose_bone.name].matrix
-                rest = pose_bone.bone.matrix_local
-                delta = posed @ rest.inverted()
-                pivot = model_to_blender(PARTS[part]["pivot"])
+                if part in ITEM_PIVOTS:
+                    parent = pose_bone.parent
+                    if parent is None or parent.name != ITEM_PIVOTS[part]["parent"]:
+                        continue
+                    parent_pose = evaluated.pose.bones[parent.name].matrix
+                    parent_axes = parent.bone.matrix_local.copy()
+                    parent_axes.translation = Vector((0, 0, 0))
+                    delta = C4 @ parent_axes @ (parent_pose.inverted() @ posed) @ parent_axes.inverted() @ CT4
+                    move, model_rotation, scale = delta.decompose()
+                    scale_values = (scale.x, scale.y, scale.z)
+                else:
+                    rest = pose_bone.bone.matrix_local
+                    delta = posed @ rest.inverted()
+                    pivot = model_to_blender(PARTS[part]["pivot"])
+                    move = C @ (delta @ pivot - pivot)
+                    _, rotation, scale = delta.decompose()
+                    model_rotation = (C @ rotation.to_matrix() @ CT).to_quaternion()
+                    scale_values = (scale.x, scale.z, scale.y)
 
-                move = (C @ (delta @ pivot - pivot)) * 16.0
-                _, rotation, scale = delta.decompose()
-                model_rotation = (C @ rotation.to_matrix() @ CT).to_quaternion()
+                move *= 16.0
                 model_rotation.normalize()
                 quaternion = (model_rotation.x, model_rotation.y, model_rotation.z, model_rotation.w)
                 previous = previous_rotation.get(part)
@@ -232,7 +260,7 @@ def bake(context, arm_obj, frames, fps, start):
 
                 samples[part]["position"].append((time, (move.x, move.y, move.z)))
                 samples[part]["rotation"].append((time, quaternion))
-                samples[part]["scale"].append((time, (scale.x, scale.z, scale.y)))
+                samples[part]["scale"].append((time, scale_values))
     finally:
         scene.frame_set(original_frame, subframe=original_subframe)
 
@@ -391,8 +419,20 @@ class UTM_OT_export_keyframes(bpy.types.Operator, ExportHelper):
         scene = context.scene
         fps = scene.render.fps / scene.render.fps_base
 
-        if not find_part_bones(arm_obj):
+        part_bones = find_part_bones(arm_obj)
+        if not part_bones:
             self.report({"ERROR"}, "No bones are named or tagged (custom property '%s') as minecraft parts" % PART_PROP)
+            return {"CANCELLED"}
+        invalid_pivots = [
+            part
+            for part, definition in ITEM_PIVOTS.items()
+            if part in part_bones and (
+                part_bones[part].parent is None
+                or part_bones[part].parent.name != definition["parent"]
+            )
+        ]
+        if invalid_pivots:
+            self.report({"ERROR"}, "Item pivot bones must be parented to their matching arm: %s" % ", ".join(invalid_pivots))
             return {"CANCELLED"}
 
         start, end = float(scene.frame_start), float(scene.frame_end)
@@ -498,7 +538,7 @@ def validate_animation(data):
         raise ValueError("Animation must contain a bones object")
 
     for part, channels in bones.items():
-        if part not in PARTS:
+        if part not in ALL_BONES:
             raise ValueError("Unknown UTM bone: %s" % part)
         if not isinstance(channels, dict):
             raise ValueError("Channels for %s must be an object" % part)
@@ -746,12 +786,38 @@ def pose_delta(part, bone, channels, time):
     rotation_blender.normalize()
     scale_blender = Vector((scale_values[0], scale_values[2], scale_values[1]))
     move_blender = (CT @ Vector(position)) * PX
-    pivot = model_to_blender(PARTS[part]["pivot"])
+    pivot = model_to_blender(ALL_BONES[part]["pivot"])
 
     rotation_scale = Matrix.LocRotScale(Vector((0, 0, 0)), rotation_blender, scale_blender)
     translation = move_blender - (rotation_scale @ pivot - pivot)
     delta = Matrix.LocRotScale(translation, rotation_blender, scale_blender)
     return delta @ bone.bone.matrix_local
+
+
+def pose_item_pivot(part, parent_bone, bone, channels, time):
+    if not any(channels.get(key) for key in ("position", "rotation", "scale")):
+        return parent_bone.bone.matrix_local.inverted() @ bone.bone.matrix_local
+
+    position = sample_channel(channels.get("position"), time) or ITEM_PIVOTS[part]["rest"]
+    rotation_values = sample_channel(channels.get("rotation"), time, rotation=True)
+    scale_values = sample_channel(channels.get("scale"), time) or (1.0, 1.0, 1.0)
+
+    if rotation_values is None:
+        rotation_model = Quaternion()
+    elif len(rotation_values) == 4:
+        x, y, z, w = quaternion_normalize(rotation_values)
+        rotation_model = Quaternion((w, x, y, z))
+    else:
+        rotation_model = Euler(tuple(math.radians(value) for value in rotation_values), "ZYX").to_quaternion()
+
+    rotation_blender = (CT @ rotation_model.to_matrix() @ C).to_quaternion()
+    rotation_blender.normalize()
+    scale_blender = Vector((scale_values[0], scale_values[2], scale_values[1]))
+    move_blender = (CT @ Vector(position)) * PX
+    pose_model = Matrix.LocRotScale(move_blender, rotation_blender, scale_blender)
+    parent_axes = parent_bone.bone.matrix_local.copy()
+    parent_axes.translation = Vector((0, 0, 0))
+    return parent_axes.inverted() @ pose_model @ parent_axes
 
 
 def pose_bone_depth(pose_bone):
@@ -1306,6 +1372,16 @@ class UTM_OT_import_keyframes(bpy.types.Operator, ImportHelper):
             missing_parts = sorted(set(PARTS) - set(part_bones))
             if missing_parts:
                 raise ValueError("Selected rig is missing UTM part bones: %s" % ", ".join(missing_parts))
+            invalid_pivots = [
+                part
+                for part, definition in ITEM_PIVOTS.items()
+                if part in part_bones and (
+                    part_bones[part].parent is None
+                    or part_bones[part].parent.name != definition["parent"]
+                )
+            ]
+            if invalid_pivots:
+                raise ValueError("Item pivot bones must be parented to their matching arm: %s" % ", ".join(invalid_pivots))
             ik_controls, ik_constraints, ik_drivers = find_ik_control_bones(arm_obj, part_bones)
             switch_assignments, static_constraints = ik_switch_assignments(
                 arm_obj,
@@ -1386,6 +1462,18 @@ class UTM_OT_import_keyframes(bpy.types.Operator, ImportHelper):
                 desired = {
                     part: pose_delta(part, bone, data["bones"].get(part, {}), time)
                     for part, bone in part_bones.items()
+                    if part not in ITEM_PIVOTS
+                }
+                item_pivot_poses = {
+                    part: pose_item_pivot(
+                        part,
+                        part_bones[definition["parent"]],
+                        part_bones[part],
+                        data["bones"].get(part, {}),
+                        time,
+                    )
+                    for part, definition in ITEM_PIVOTS.items()
+                    if part in part_bones
                 }
                 for constraint, influence in static_constraints:
                     constraint.influence = influence
@@ -1430,6 +1518,11 @@ class UTM_OT_import_keyframes(bpy.types.Operator, ImportHelper):
                         desired[part],
                         ik_controls[part],
                     )
+                for part, local_pose in item_pivot_poses.items():
+                    definition = ITEM_PIVOTS[part]
+                    parent_pose = arm_obj.pose.bones[definition["parent"]].matrix
+                    set_pose_bone_global_matrix(arm_obj, part_bones[part], parent_pose @ local_pose)
+                    context.view_layer.update()
                 baked_samples.append((frame, capture_pose_bones(pose_bones)))
         except (ValueError, RuntimeError) as error:
             for constraint, influence in original_static_influences:

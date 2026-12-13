@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = Entity.class, remap = false)
@@ -25,5 +26,11 @@ public abstract class EntityCollideMixin {
         if (!MovementController.enabled()) return onGround;
 
         return HumanoidPhysics.ownCollision && (Object) this instanceof LocalPlayer ? HumanoidPhysics.moveGrounded || onGround : onGround;
+    }
+
+    @Inject(method = "lerpMotion(DDD)V", at = @At("TAIL"))
+    private void utm$adoptExternalVelocity(double x, double y, double z, CallbackInfo ci) {
+        if (MovementController.enabled() && (Object) this instanceof LocalPlayer player)
+            HumanoidPhysics.adoptExternalVelocity(player);
     }
 }

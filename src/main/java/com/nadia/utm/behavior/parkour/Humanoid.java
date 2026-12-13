@@ -15,6 +15,7 @@ public final class Humanoid {
     public static Vec3 inputVector = Vec3.ZERO;
     public static Vec3 localInputVector = Vec3.ZERO;
     public static Vec3 goalDirection = Vec3.ZERO;
+    public static double inputScale = 1;
 
     // tuning
     public static double walkSpeed = 16 * SCALE;
@@ -42,5 +43,6 @@ public final class Humanoid {
         inputVector = Vec3.ZERO;
         localInputVector = Vec3.ZERO;
         goalDirection = Vec3.ZERO;
+        inputScale = 1;
     }
 }

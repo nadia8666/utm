@@ -68,11 +68,14 @@ public final class Wallrun {
     private static double scheduledJumpAt = -1;
     private static boolean blockedLast = false;
     private static boolean stepLeft = false;
+    private static int totalSteps = 0;
 
     public static void reset() {
         active = false;
         pushBoosted = false;
         scheduledJumpAt = -1;
+        stepLeft = false;
+        totalSteps = 0;
         normal = Vec3.ZERO;
         lastRunNormal = Vec3.ZERO;
         lastClimbNormal = Vec3.ZERO;
@@ -98,6 +101,10 @@ public final class Wallrun {
 
     private static Vec3 fromLocal(Vec3 n, double x, double y) {
         return wallRight(n).scale(x).add(wallUp(n).scale(y));
+    }
+
+    public static Vec3 visualVelocity() {
+        return fromLocal(normal, velX, velY);
     }
 
     public static boolean isClutching() {
@@ -164,6 +171,8 @@ public final class Wallrun {
         pushSpeed = MAX_PUSH_TIME - Actor.alphaFromRange(speed, Actor.BASE_SPEED, Actor.MAX_SPEED, 0, 1) * (MAX_PUSH_TIME - MIN_PUSH_TIME);
         pushFuel = pushSpeed * 1.25;
         pushModifier = 1;
+        stepLeft = Actor.jumpPhase.equals("left");
+        totalSteps = 0;
 
         wallboostAttempt = !lateral && Dash.airActive;
 
@@ -178,12 +187,23 @@ public final class Wallrun {
         AnimationList.safeStopType(AnimationDef.AnimType.AIR);
         if (lateral) {
             (isLeft ? AnimationList.WALLRUN_L : AnimationList.WALLRUN_R).play(0.2f);
+        }
+    }
+
+    private static void stopWallclimbAnimations(float fade) {
+        for (AnimHandle anim : new AnimHandle[]{
+                AnimationList.WALLCLIMB_L, AnimationList.WALLCLIMB_R,
+                AnimationList.WALLSTEP_L, AnimationList.WALLSTEP_R,
+                AnimationList.WALLCLIMB_LAST_L, AnimationList.WALLCLIMB_LAST_R}) {
+            anim.safeStop(fade);
+        }
+    }
+
+    private static void playLedgeClutch(AnimHandle anim, float weight, float startTime) {
+        if (anim.isPlaying() && !anim.track().isStopping()) {
+            anim.adjustWeight(weight);
         } else {
-            boolean last = Actor.ammoWallclimb <= 0;
-            AnimHandle grab = stepLeft
-                    ? (last ? AnimationList.WALLCLIMB_LAST_L : AnimationList.WALLCLIMB_L)
-                    : (last ? AnimationList.WALLCLIMB_LAST_R : AnimationList.WALLCLIMB_R);
-            grab.play(0.1f);
+            anim.play(0.05f, weight, 1, startTime);
         }
     }
 
@@ -195,6 +215,15 @@ public final class Wallrun {
                 AnimationList.LEDGE_CLUTCH, AnimationList.LEDGE_CLUTCH_LOW}) {
             anim.safeStop(0.1f);
         }
+    }
+
+    private static void restoreGroundedState(LocalPlayer p) {
+        p.setOnGround(true);
+        HumanoidPhysics.grounded = true;
+        if (Powerslide.active) Humanoid.state = Humanoid.State.SLIDING;
+        else Humanoid.state = Actor.flat(Actor.velocity).lengthSqr() > 1.0E-6
+                ? Humanoid.State.RUNNING
+                : Humanoid.State.IDLE;
     }
 
     private static void playJumpAnimation(String jumpType, Vec3 dir) {
@@ -374,7 +403,8 @@ public final class Wallrun {
 
         Cast.Hit downHit = Cast.ray(root, new Vec3(0, -3 * S, 0));
         boolean downHitHit = downHit.hit();
-        boolean ground = Actor.ground || downHitHit;
+        boolean groundContact = HumanoidPhysics.hasGroundSupport(p);
+        boolean ground = Actor.ground || downHitHit || groundContact;
         boolean fake = ground;
         boolean autoPogo = false;
 
@@ -506,10 +536,27 @@ public final class Wallrun {
                 else AnimationList.WALLCLUTCH.safeStop(0.2f);
 
                 if (stepped) {
-                    AnimationList.WALLSTEP_L.safeStop(0.05f);
-                    AnimationList.WALLSTEP_R.safeStop(0.05f);
+                    stopWallclimbAnimations((float) pushSpeed);
+
+                    AnimHandle climb = stepLeft ? AnimationList.WALLCLIMB_L : AnimationList.WALLCLIMB_R;
+                    AnimHandle step = stepLeft ? AnimationList.WALLSTEP_L : AnimationList.WALLSTEP_R;
+                    AnimHandle last = stepLeft ? AnimationList.WALLCLIMB_LAST_L : AnimationList.WALLCLIMB_LAST_R;
+
+                    if (pushBoosted) {
+                        last.play();
+                    } else if (speed > 26 * S) {
+                        if (totalSteps == 0) {
+                            step.play(0.075f, 0.75f, 1.25f);
+                            climb.play(0.075f, 0.25f, 1);
+                        } else {
+                            step.play();
+                        }
+                    } else {
+                        climb.play();
+                    }
+
                     stepLeft = !stepLeft;
-                    (stepLeft ? AnimationList.WALLSTEP_L : AnimationList.WALLSTEP_R).play(0.05f);
+                    totalSteps++;
                 }
             }
 
@@ -528,8 +575,14 @@ public final class Wallrun {
                 waitingForWallboostClimb = wallboostAttempt && args != null && !canAutoClimb;
 
                 if (waitingForWallboostClimb) {
-                    boolean low = args.pos().y < Actor.rootPos(p).y + 1.5 * S;
-                    (low ? AnimationList.LEDGE_CLUTCH_LOW : AnimationList.LEDGE_CLUTCH).safePlay(0.1f);
+                    float ledgeOffset = (float) (args.pos().y - Actor.rootPos(p).y);
+                    float highWeight = (float) Actor.clamp(ledgeOffset / (5 * S), 0, 1);
+                    float startTime = (float) (now - clutchStart);
+                    playLedgeClutch(AnimationList.LEDGE_CLUTCH, highWeight, startTime);
+                    playLedgeClutch(AnimationList.LEDGE_CLUTCH_LOW, 1 - highWeight, startTime);
+                    AnimationList.WALLCLUTCH.stop(0.05f);
+                    AnimationList.WALLCLIMB_LAST_L.stop(0.05f);
+                    AnimationList.WALLCLIMB_LAST_R.stop(0.05f);
                 } else {
                     AnimationList.LEDGE_CLUTCH.safeStop(0.1f);
                     AnimationList.LEDGE_CLUTCH_LOW.safeStop(0.1f);
@@ -565,6 +618,7 @@ public final class Wallrun {
                 end(p);
                 Dash.release(true);
                 AnimationList.BOOSTFAIL.play(0.05f);
+                if (groundContact) restoreGroundedState(p);
             }
         } else if (desiresToJumpOut || (Settings.autoParkour && currentTick >= duration) || autoPogo) {
             jumpOut(p);
@@ -575,6 +629,7 @@ public final class Wallrun {
                 scheduledJumpAt = now + 0.025;
         } else {
             end(p);
+            if (groundContact) restoreGroundedState(p);
         }
     }
 }

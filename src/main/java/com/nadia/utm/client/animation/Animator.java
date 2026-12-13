@@ -190,6 +190,12 @@ public final class Animator {
 
             if (!any) continue;
 
+            if (bone.isItemPivot()) {
+                px += bone.restX * remaining;
+                py += bone.restY * remaining;
+                pz += bone.restZ * remaining;
+            }
+
             pose.touched[index] = true;
             pose.globalShare[index] = Math.min(1, globalSum);
             pose.position[index][0] = px;

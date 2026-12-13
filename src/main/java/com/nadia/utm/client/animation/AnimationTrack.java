@@ -4,12 +4,12 @@ import com.nadia.utm.networking.payloads.AnimationPayload;
 import org.joml.Quaternionf;
 
 public final class AnimationTrack {
+    private static final float MIN_FADE = 0.1f;
+
     public final int id;
     public final AnimationDef def;
 
     private final Animator animator;
-    private final Keyframes thirdPerson;
-    private final Keyframes firstPerson;
     private final float[] cache = new float[3];
 
     private float time;
@@ -30,15 +30,14 @@ public final class AnimationTrack {
         this.weight = weight;
         this.weightTarget = weight;
         this.speed = speed;
-        this.fadeInTime = fadeIn;
-        this.fade = fadeIn <= 0 ? 1 : 0;
+        this.fadeInTime = Math.max(fadeIn, MIN_FADE);
+        this.fade = 0;
         this.time = startTime;
-        this.thirdPerson = AnimationRegistry.keyframes(def.keyframes());
-        this.firstPerson = def.firstPersonKeyframes() != null ? AnimationRegistry.keyframes(def.firstPersonKeyframes()) : null;
     }
 
     public float length() {
-        return thirdPerson == null ? 0 : thirdPerson.length();
+        Keyframes keyframes = AnimationRegistry.keyframes(def.keyframes());
+        return keyframes == null ? 0 : keyframes.length();
     }
 
     public float time() {
@@ -46,7 +45,7 @@ public final class AnimationTrack {
     }
 
     boolean missingKeyframes() {
-        return thirdPerson == null && AnimationRegistry.keyframes(def.keyframes()) != null;
+        return AnimationRegistry.keyframes(def.keyframes()) == null;
     }
 
     public boolean isPlaying() {
@@ -97,8 +96,7 @@ public final class AnimationTrack {
 
     void beginStop(float fadeOut) {
         stopping = true;
-        fadeOutTime = fadeOut;
-        if (fadeOut <= 0) finished = true;
+        fadeOutTime = Math.max(fadeOut, MIN_FADE);
     }
 
     void applyWeight(float newWeight, float over) {
@@ -139,7 +137,8 @@ public final class AnimationTrack {
         }
 
         float previous = time;
-        float length = length();
+        Keyframes thirdPerson = AnimationRegistry.keyframes(def.keyframes());
+        float length = thirdPerson == null ? 0 : thirdPerson.length();
 
         if (syncRoot != null && length > 0 && syncRoot.length() > 0) {
             time = syncRoot.time / syncRoot.length() * length;
@@ -150,7 +149,7 @@ public final class AnimationTrack {
         time += dt * speed;
 
         if (length <= 0) {
-            if (!def.looped() && !stopping) beginStop(def.fadeOut());
+            if (!stopping) beginStop(def.fadeOut());
             return;
         }
 
@@ -168,6 +167,7 @@ public final class AnimationTrack {
     }
 
     private void fireMarkers(float from, float to, boolean wrapped) {
+        Keyframes thirdPerson = AnimationRegistry.keyframes(def.keyframes());
         if (!animator.isMe || thirdPerson == null || thirdPerson.markers().isEmpty() || speed <= 0) return;
 
         for (Keyframes.Marker marker : thirdPerson.markers()) {
@@ -177,13 +177,17 @@ public final class AnimationTrack {
     }
 
     boolean sample(Bone bone, boolean firstPersonView, float[] position, Quaternionf rotation, float[] scale) {
+        Keyframes thirdPerson = AnimationRegistry.keyframes(def.keyframes());
+        Keyframes firstPerson = def.firstPersonKeyframes() == null
+                ? null
+                : AnimationRegistry.keyframes(def.firstPersonKeyframes());
         Keyframes keyframes = firstPersonView && firstPerson != null ? firstPerson : thirdPerson;
         if (keyframes == null) return false;
 
         Keyframes.BoneChannels channels = keyframes.bones().get(bone);
         if (channels == null) return false;
 
-        float length = length();
+        float length = thirdPerson == null ? 0 : thirdPerson.length();
         float sampleTime = keyframes == thirdPerson || length <= 0 ? time : time / length * keyframes.length();
 
         if (channels.position() != null) {
@@ -192,9 +196,9 @@ public final class AnimationTrack {
             position[1] = cache[1];
             position[2] = cache[2];
         } else {
-            position[0] = 0;
-            position[1] = 0;
-            position[2] = 0;
+            position[0] = bone.restX;
+            position[1] = bone.restY;
+            position[2] = bone.restZ;
         }
 
         if (channels.rotation() != null) {

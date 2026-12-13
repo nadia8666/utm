@@ -2,8 +2,7 @@ package com.nadia.utm.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.nadia.utm.behavior.parkour.MovementController;
-import com.nadia.utm.client.animation.AnimHandle;
-import com.nadia.utm.client.animation.AnimationList;
+import com.nadia.utm.client.animation.ItemAnimationSystem;
 import com.nadia.utm.networking.payloads.LesserAtkCooldownPayload;
 import com.nadia.utm.networking.payloads.MyAwesomeKarkParticlePayload;
 import com.nadia.utm.networking.payloads.Sword2AttackPayload;
@@ -12,7 +11,6 @@ import com.nadia.utm.registry.item.tool.utmTools;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -24,6 +22,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import javax.annotation.Nullable;
@@ -43,16 +42,31 @@ public class MinecraftMixin {
     @Nullable
     public ClientLevel level;
 
+    @Inject(method = "startAttack", at = @At("HEAD"))
+    private void utm$beginAttack(CallbackInfoReturnable<Boolean> cir) {
+        if (MovementController.enabled() && player != null) ItemAnimationSystem.beginAttack(player);
+    }
+
     @Inject(method = "startAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;attack(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;)V"))
     public void utm$parkourAttack(CallbackInfoReturnable<Boolean> cir) {
-        if (MovementController.enabled()) {
-            ItemStack held = MovementController.bound.getMainHandItem();
-            float strength = MovementController.bound.getAttackStrengthScale(0f);
-            boolean strong = strength >= 1f;
+        LocalPlayer localPlayer = MovementController.bound;
+        if (MovementController.enabled() && localPlayer != null)
+            ItemAnimationSystem.onAttack(localPlayer.getMainHandItem(), localPlayer.getAttackStrengthScale(0f) >= 1f);
+    }
 
-            AnimHandle strongAnim = held.is(ItemTags.SWORDS) ? AnimationList.SWEEP_SWORD : held.is(ItemTags.AXES) ? AnimationList.SWEEP_AXE : AnimationList.ATTACK_GENERIC;
-            (strong ? strongAnim : AnimationList.ATTACK_GENERIC).play(0);
-        }
+    @Inject(method = "startAttack", at = @At("RETURN"))
+    private void utm$endAttack(CallbackInfoReturnable<Boolean> cir) {
+        ItemAnimationSystem.endAttack();
+    }
+
+    @Inject(method = "startUseItem", at = @At("HEAD"))
+    private void utm$beginItemUse(CallbackInfo ci) {
+        if (MovementController.enabled() && player != null) ItemAnimationSystem.beginUse(player);
+    }
+
+    @Inject(method = "startUseItem", at = @At("RETURN"))
+    private void utm$endItemUse(CallbackInfo ci) {
+        ItemAnimationSystem.endUse();
     }
 
     @Inject(method = "startAttack", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/event/InputEvent$InteractionKeyMappingTriggered;isCanceled()Z", shift = At.Shift.AFTER), cancellable = true)

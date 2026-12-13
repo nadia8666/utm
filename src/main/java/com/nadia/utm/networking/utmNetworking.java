@@ -164,6 +164,9 @@ public class utmNetworking {
             if (payload.damage() > 0)
                 player.hurt(player.damageSources().fall(), (float) (player.getMaxHealth() * (payload.damage() / 100)));
         }));
+        server(PowerslideStatePayload.DEF, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) payload.apply(player);
+        }));
         REGISTRAR.playBidirectional(GetOxygenPayload.TYPE, GetOxygenPayload.CODEC, (payload, context) -> {
             if (context.flow() == PacketFlow.SERVERBOUND) {
                 context.enqueueWork(() -> {
