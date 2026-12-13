@@ -17,11 +17,13 @@ public final class PoseApplier {
             case LEFT_ARM -> model.leftArm;
             case RIGHT_LEG -> model.rightLeg;
             case LEFT_LEG -> model.leftLeg;
+            case RIGHT_ITEM_PIVOT, LEFT_ITEM_PIVOT -> null;
         };
     }
 
     public static void apply(PlayerModel<?> model, Pose pose, float netHeadYaw, float headPitch) {
         for (Bone bone : Bone.values()) {
+            if (bone.isItemPivot()) continue;
             int index = bone.ordinal();
             ModelPart part = part(model, bone);
             part.resetPose();
@@ -80,7 +82,7 @@ public final class PoseApplier {
         Quaternionf rotation = pose.touched[bodyIndex] ? pose.rotation[bodyIndex] : new Quaternionf();
 
         for (Bone bone : Bone.values()) {
-            if (bone == Bone.BODY) continue;
+            if (bone == Bone.BODY || bone.isItemPivot()) continue;
 
             float share = pose.globalShare[bone.ordinal()];
             if (share <= 0) continue;

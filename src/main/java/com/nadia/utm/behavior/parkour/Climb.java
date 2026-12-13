@@ -226,6 +226,8 @@ public final class Climb {
     }
 
     public static void start(LocalPlayer p, Vec3 pos, Vec3 normal, String type, Vec3 originDir, Cast.Hit result, Runnable after) {
+        if (active || vaultActive) return;
+
         Plan plan = plan(p, pos, normal, type);
         if (plan == null) return;
 
@@ -433,6 +435,8 @@ public final class Climb {
 
     // monkey vault (why is it called that?). wait. i just ifgured it out.
     public static void startVault(LocalPlayer p, double speed, Cast.Hit hips, Vec3 dir) {
+        if (active || vaultActive) return;
+
         vaultActive = true;
         AnimationList.MONKEYVAULT.play(0.1f, 1, 2);
         vaultDir = dir;

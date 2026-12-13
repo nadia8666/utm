@@ -41,7 +41,6 @@ public final class HumanoidPhysics {
     private static final double STAIR_SNAP_MARGIN = 0.6;
     private static final double GROUND_PROBE = 1.0E-3;
     private static final double STAIR_INFLUENCE = 20;
-    private static final double SLIDING_STAIR_INFLUENCE = 50;
 
     private record MoveResult(Vec3 displacement, Vec3 collided, boolean onGround, double rise) {
     }
@@ -87,6 +86,10 @@ public final class HumanoidPhysics {
 
     public static boolean isGrounded(LocalPlayer player) {
         return player.onGround() && Humanoid.state != Humanoid.State.JUMPING && !disableGrounding;
+    }
+
+    public static boolean hasGroundSupport(LocalPlayer player) {
+        return standing(player, player.getBoundingBox());
     }
 
     public static void reset(LocalPlayer player) {
@@ -206,7 +209,7 @@ public final class HumanoidPhysics {
             Vec3 stepped = stepUp(player, box, intended, collided, Powerslide.active ? POWERSLIDE_STEP_HEIGHT : wasGrounded ? GROUNDED_STEP_HEIGHT : AIRBORNE_STEP_HEIGHT);
             if (stepped != null) {
                 collided = stepped;
-                rise = fast ? 0 : stepped.y;
+                rise = wasGrounded && (!fast || Powerslide.active) ? stepped.y : 0;
             }
         }
 
@@ -229,6 +232,7 @@ public final class HumanoidPhysics {
     // step
     public static void step(LocalPlayer player) {
         double delta = FixedSim.TICK_DELTA;
+        stepOffset -= stepOffset * Math.min(delta * STAIR_INFLUENCE, 1);
 
         if (Humanoid.disabled || Humanoid.state == Humanoid.State.NO_PHYSICS) {
             if (Humanoid.disabled) {
@@ -261,8 +265,6 @@ public final class HumanoidPhysics {
         // gravity
         boolean jumping = Humanoid.state == Humanoid.State.JUMPING;
         boolean sliding = Humanoid.sliding;
-
-        stepOffset -= stepOffset * Math.min(delta * (sliding ? SLIDING_STAIR_INFLUENCE : STAIR_INFLUENCE), 1);
 
         if (placementPushOut != null) {
             BlockPos pos = placementPushOut;
@@ -321,7 +323,7 @@ public final class HumanoidPhysics {
             angledInfluence = Math.min(1 - horizontal.normalize().dot(goal), 1);
 
         if (goal.lengthSqr() > 0) {
-            Vec3 dir = goal.normalize().scale(Humanoid.walkSpeed);
+            Vec3 dir = goal.normalize().scale(Humanoid.walkSpeed * Humanoid.inputScale);
             double speed = Math.min(delta * RAW_INFLUENCE_FACTOR * influence * angledInfluence, 1);
 
             if (!sliding) {
@@ -432,16 +434,18 @@ public final class HumanoidPhysics {
         nudges.clear();
 
         if (Double.isNaN(target.x + target.y + target.z)) target = last;
+        if (moved.onGround() && target.y < 0) target = target.with(Axis.Y, 0);
 
         Humanoid.velocity = target;
         publish(player, target);
+        grounded = moved.onGround();
 
         // state
         if (sliding) {
             Humanoid.state = Humanoid.State.SLIDING;
-        } else if (working.y <= 0 && FixedSim.time - lastGroundedTime >= MIN_FALL_TIME && !grounded) {
+        } else if (working.y <= 0 && FixedSim.time - lastGroundedTime >= MIN_FALL_TIME && !moved.onGround()) {
             Humanoid.state = Humanoid.State.FALLING;
-        } else if (grounded) {
+        } else if (moved.onGround()) {
             double horizontalSpeed = goal.scale(Humanoid.walkThreshold * 2).length();
 
             if (horizontalSpeed >= Humanoid.walkThreshold) Humanoid.state = Humanoid.State.RUNNING;

@@ -1,9 +1,12 @@
 package com.nadia.utm.mixin;
 
+import com.nadia.utm.behavior.parkour.HumanoidVisual;
 import com.nadia.utm.client.animation.AnimationController;
+import com.nadia.utm.registry.attribute.utmAttributes;
 import net.minecraft.client.Camera;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -20,8 +23,12 @@ public abstract class CameraHeadMixin {
     @Unique
     private static final double UTM_PROBE_SPREAD = 0.1;
 
+    @Unique
+    private static final double UTM_DUCK_HEIGHT = 0.75;
+
     @Shadow
     protected abstract void setPosition(Vec3 position);
+
 
     @Shadow
     public abstract Vec3 getPosition();
@@ -30,12 +37,34 @@ public abstract class CameraHeadMixin {
     private void utm$attachToHead(BlockGetter level, Entity entity, boolean detached, boolean thirdPersonReverse, float partialTick, CallbackInfo ci) {
         if (detached || !(entity instanceof LocalPlayer player)) return;
 
+        if (player.getPose() == Pose.STANDING) {
+            double eye = player.getDefaultDimensions(Pose.STANDING).eyeHeight() * player.getScale();
+            double height = player.getAttributeBaseValue(utmAttributes.CHARACTER_HEIGHT);
+            eye *= height;
+            Vec3 current = getPosition();
+            setPosition(new Vec3(current.x, player.getPosition(partialTick).y + eye, current.z));
+        }
+
         Vec3 offset = AnimationController.cameraOffset(player, partialTick);
-        if (offset == null) return;
+        if (offset == null) offset = Vec3.ZERO;
+
+        double duck = HumanoidVisual.cameraDuck();
+        if (offset.lengthSqr() < 1.0E-8 && duck <= 0) return;
 
         Vec3 base = getPosition();
+        if (duck > 0) {
+            double ceiling = player.getPosition(partialTick).y + UTM_DUCK_HEIGHT;
+            Vec3 target = base.add(offset);
+            double targetY = target.y + (Math.min(target.y, ceiling) - target.y) * duck;
+            base = new Vec3(base.x, base.y + (Math.min(base.y, ceiling) - base.y) * duck, base.z);
+            offset = new Vec3(target.x, targetY, target.z).subtract(base);
+        }
+
         double length = offset.length();
-        if (length < 1.0E-4) return;
+        if (length < 1.0E-4) {
+            setPosition(base);
+            return;
+        }
 
         double allowed = length;
         for (int corner = 0; corner < 8; corner++) {

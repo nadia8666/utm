@@ -42,6 +42,7 @@ public final class AnimationRegistry implements ResourceManagerReloadListener {
     @Override
     public void onResourceManagerReload(ResourceManager manager) {
         Map<ResourceLocation, Keyframes> loaded = new HashMap<>();
+        Map<ResourceLocation, Keyframes> previous = keyframes;
 
         for (Map.Entry<ResourceLocation, Resource> entry : manager.listResources(KEYFRAME_DIR, id -> id.getPath().endsWith(".json")).entrySet()) {
             ResourceLocation id = idOf(entry.getKey());
@@ -50,6 +51,8 @@ public final class AnimationRegistry implements ResourceManagerReloadListener {
                 loaded.put(id, parseKeyframes(id, JsonParser.parseReader(reader).getAsJsonObject()));
             } catch (Exception e) {
                 LOGGER.error("[UTM] failed to load {}", entry.getKey(), e);
+                Keyframes lastGood = previous.get(id);
+                if (lastGood != null) loaded.put(id, lastGood);
             }
         }
 

@@ -5,6 +5,7 @@ import com.nadia.utm.config.utmCommonConfig;
 import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.utmEventHost;
+import com.nadia.utm.registry.attribute.utmAttributes;
 import com.nadia.utm.registry.utmRegistry;
 import com.nadia.utm.updater.AutoUpdater;
 import net.minecraft.resources.ResourceLocation;
@@ -46,6 +47,7 @@ public class utm {
         bus.addListener(this::commonSetup);
 
         utmRegistry.registerAll(bus);
+        bus.addListener(utmAttributes::modifyAttributes);
         NeoForge.EVENT_BUS.register(this);
         bus.addListener(utmRegistry::addCreative);
 

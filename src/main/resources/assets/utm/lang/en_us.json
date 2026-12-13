@@ -293,6 +293,8 @@
   "utm.ponder.solid_thruster.intro.text_4": "The more thrusters you use connected to a line of fuel, the more efficient they are",
   "utm.ponder.solid_thruster.intro.text_5": "Happy Engineering!",
 
+  "attribute.name.utm.character_height": "Character Height",
+  "attribute.name.utm.max_health_scale": "Maximum Health Scale",
   "fluid.utm.liquid_oxygen": "Liquid Oxygen",
   "fluid.utm.molten_steel": "Molten Steel",
   "fluid.utm.antiwater": "Antiwater",

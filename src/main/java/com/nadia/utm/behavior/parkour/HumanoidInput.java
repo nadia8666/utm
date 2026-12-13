@@ -13,9 +13,11 @@ public final class HumanoidInput {
         if (mc.screen != null) {
             Humanoid.inputVector = Vec3.ZERO;
             Humanoid.localInputVector = Vec3.ZERO;
+            Humanoid.inputScale = 1;
             return;
         }
 
+        Humanoid.inputScale = player.isUsingItem() ? 0.2 : 1;
         Vec3 goal = new Vec3(
                 Math.clamp(map(mc.options.keyRight.isDown()) - map(mc.options.keyLeft.isDown()), -1, 1),
                 0,

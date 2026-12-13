@@ -1,7 +1,9 @@
 package com.nadia.utm.behavior.parkour;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class HumanoidVisual {
@@ -12,6 +14,14 @@ public final class HumanoidVisual {
     private static Vec3 appliedPos = null;
     private static double previousOffset = 0;
     private static double simOffset = 0;
+    private static float previousBodyYaw = 0;
+    private static float simBodyYaw = 0;
+    private static double previousDuck = 0;
+    private static double simDuck = 0;
+
+    private static final double DUCK_LOOKAHEAD = 1.5;
+    private static final double DUCK_PROBE_STEP = 0.25;
+    private static final double DUCK_BLEND_TIME = 0.15;
 
     public static void reset(LocalPlayer player) {
         previousPos = player.position();
@@ -19,6 +29,10 @@ public final class HumanoidVisual {
         appliedPos = previousPos;
         previousOffset = 0;
         simOffset = 0;
+        previousBodyYaw = player.yBodyRot;
+        simBodyYaw = previousBodyYaw;
+        previousDuck = 0;
+        simDuck = 0;
     }
 
     // triggers before frame
@@ -31,18 +45,23 @@ public final class HumanoidVisual {
             HumanoidPhysics.adoptExternalVelocity(player);
             return;
         }
-
         if (!player.position().equals(simPos)) player.setPos(simPos);
     }
 
     public static void beginStep(LocalPlayer player) {
         previousPos = player.position();
         previousOffset = HumanoidPhysics.stepOffset;
+        previousBodyYaw = simBodyYaw;
+        previousDuck = simDuck;
     }
 
     public static void endStep(LocalPlayer player) {
         simPos = player.position();
         simOffset = HumanoidPhysics.stepOffset;
+        double blend = FixedSim.TICK_DELTA / DUCK_BLEND_TIME;
+        simDuck = Math.clamp(simDuck + (lowGapAhead(player) ? blend : -blend), 0, 1);
+        simBodyYaw = Mth.approachDegrees(simBodyYaw, targetBodyYaw(player), 900 * (float) FixedSim.TICK_DELTA);
+        if (bodyLocked()) simBodyYaw = player.getYRot();
     }
 
     // triggers after frame
@@ -50,22 +69,63 @@ public final class HumanoidVisual {
         if (simPos == null || previousPos == null) return;
 
         float alpha = FixedSim.alpha();
-        double offset = previousOffset + (simOffset - previousOffset) * alpha;
-
-        appliedPos = previousPos.lerp(simPos, alpha).subtract(0, offset, 0);
+        appliedPos = previousPos.lerp(simPos, alpha).subtract(0, stepOffset(), 0);
         player.setPos(appliedPos);
         player.setOldPosAndRot();
 
-        float yaw = player.getYRot();
+        float yaw = bodyLocked() ? player.getYRot() : Mth.rotLerp(alpha, previousBodyYaw, simBodyYaw);
         if (Powerslide.active) {
-            Vec3 dir = Actor.unit(Powerslide.velocity.with(Direction.Axis.Y, 0));
-            if (Double.isFinite(dir.x) && Double.isFinite(dir.y) && Double.isFinite(dir.z))
-                yaw = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
+            player.setYHeadRot(yaw);
+            player.yRotO = yaw;
+        } else {
+            player.setYHeadRot(player.getYRot());
         }
-        player.setYHeadRot(yaw);
         player.setYBodyRot(yaw);
         player.yBodyRotO = yaw;
         player.yBodyRot = yaw;
-        player.yRotO = yaw;
+    }
+
+    public static double cameraDuck() {
+        return previousDuck + (simDuck - previousDuck) * FixedSim.alpha();
+    }
+
+    private static double stepOffset() {
+        return previousOffset + (simOffset - previousOffset) * FixedSim.alpha();
+    }
+
+    private static boolean bodyLocked() {
+        return Minecraft.getInstance().options.getCameraType().isFirstPerson()
+                && !Powerslide.active
+                && !(Wallrun.active && Wallrun.lateral);
+    }
+
+    private static boolean lowGapAhead(LocalPlayer player) {
+        if (!Powerslide.active) return false;
+
+        Vec3 direction = Actor.flat(Powerslide.velocity);
+        if (direction.lengthSqr() <= 1.0E-6) return false;
+        direction = direction.normalize();
+
+        AABB box = player.getBoundingBox();
+        for (double distance = 0; distance <= DUCK_LOOKAHEAD; distance += DUCK_PROBE_STEP) {
+            AABB ahead = box.move(direction.scale(distance));
+            AABB low = new AABB(ahead.minX, ahead.minY + 0.05, ahead.minZ, ahead.maxX, ahead.minY + 0.95, ahead.maxZ);
+            AABB high = new AABB(ahead.minX, ahead.minY + 1.01, ahead.minZ, ahead.maxX, ahead.minY + 1.7, ahead.maxZ);
+            if (player.level().noCollision(player, low) && !player.level().noCollision(player, high)) return true;
+        }
+        return false;
+    }
+
+    private static float targetBodyYaw(LocalPlayer player) {
+        Vec3 direction = null;
+        if (Powerslide.active) direction = Powerslide.velocity;
+        else if (Wallrun.active && Wallrun.lateral) direction = Wallrun.visualVelocity();
+
+        if (direction == null) return player.getYRot();
+        direction = Actor.flat(direction);
+        if (direction.lengthSqr() <= 1.0E-6) return player.getYRot();
+        direction = Actor.unit(direction);
+        if (!Double.isFinite(direction.x) || !Double.isFinite(direction.z)) return player.getYRot();
+        return (float) Math.toDegrees(Math.atan2(-direction.x, direction.z));
     }
 }

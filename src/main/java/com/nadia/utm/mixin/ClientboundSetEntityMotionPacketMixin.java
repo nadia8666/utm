@@ -36,7 +36,7 @@ public class ClientboundSetEntityMotionPacketMixin implements ScaledClientMotion
 
     @ModifyConstant(method = {"getXa", "getYa", "getZa"}, constant = @Constant(doubleValue = 8000d))
     private double addDeltaScale(double constant) {
-        return constant / deltaScale;
+        return constant * deltaScale;
     }
 
     @Inject(method = "<init>(Lnet/minecraft/network/FriendlyByteBuf;)V", at = @At("TAIL"))
