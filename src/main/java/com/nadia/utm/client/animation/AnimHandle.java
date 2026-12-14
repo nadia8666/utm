@@ -66,7 +66,7 @@ public final class AnimHandle {
     }
 
     public float length() {
-        Keyframes keyframes = AnimationRegistry.keyframes(def.keyframes());
+        Keyframes keyframes = AnimationRegistry.keyframes(def.keyframes(0));
         return keyframes == null ? 0 : keyframes.length();
     }
 

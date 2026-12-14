@@ -39,7 +39,7 @@ public final class AnimationTrack {
     }
 
     public float length() {
-        Keyframes keyframes = AnimationRegistry.keyframes(def.keyframes());
+        Keyframes keyframes = AnimationRegistry.keyframes(def.keyframes(variant));
         return keyframes == null ? 0 : keyframes.length();
     }
 
@@ -48,7 +48,7 @@ public final class AnimationTrack {
     }
 
     boolean missingKeyframes() {
-        return AnimationRegistry.keyframes(def.keyframes()) == null;
+        return AnimationRegistry.keyframes(def.keyframes(variant)) == null;
     }
 
     public boolean isPlaying() {
@@ -140,7 +140,7 @@ public final class AnimationTrack {
         }
 
         float previous = time;
-        Keyframes thirdPerson = AnimationRegistry.keyframes(def.keyframes());
+        Keyframes thirdPerson = AnimationRegistry.keyframes(def.keyframes(variant));
         float length = thirdPerson == null ? 0 : thirdPerson.length();
 
         if (syncRoot != null && length > 0 && syncRoot.length() > 0) {
@@ -170,7 +170,7 @@ public final class AnimationTrack {
     }
 
     private void fireMarkers(float from, float to, boolean wrapped) {
-        Keyframes thirdPerson = AnimationRegistry.keyframes(def.keyframes());
+        Keyframes thirdPerson = AnimationRegistry.keyframes(def.keyframes(variant));
         if (!animator.isMe || thirdPerson == null || thirdPerson.markers().isEmpty() || speed <= 0) return;
 
         for (Keyframes.Marker marker : thirdPerson.markers()) {
@@ -180,10 +180,10 @@ public final class AnimationTrack {
     }
 
     boolean sample(Bone bone, boolean firstPersonView, float[] position, Quaternionf rotation, float[] scale) {
-        Keyframes thirdPerson = AnimationRegistry.keyframes(def.keyframes());
-        Keyframes firstPerson = def.firstPersonKeyframes() == null
+        Keyframes thirdPerson = AnimationRegistry.keyframes(def.keyframes(variant));
+        Keyframes firstPerson = def.firstPersonKeyframes(variant) == null
                 ? null
-                : AnimationRegistry.keyframes(def.firstPersonKeyframes());
+                : AnimationRegistry.keyframes(def.firstPersonKeyframes(variant));
         Keyframes keyframes = firstPersonView && firstPerson != null ? firstPerson : thirdPerson;
         if (keyframes == null) return false;
 
