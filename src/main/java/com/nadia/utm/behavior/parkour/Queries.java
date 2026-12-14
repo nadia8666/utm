@@ -237,7 +237,9 @@ public final class Queries {
                     new Vec3(Actor.velocity.x, Math.max(0, Actor.velocity.y), Actor.velocity.z).length(),
                     Math.max(Actor.speed(), 24 * S)));
 
-            if ((floor.hit() || !backside.hit() || (Actor.speed() < minVaultSpeed && hips.length() < 4 * S)) && !shortHead.hit()) {
+            boolean thick = Climb.thick(hips.pos(), hips.normal().scale(-1));
+
+            if ((thick || floor.hit() || !backside.hit() || (Actor.speed() < minVaultSpeed && hips.length() < 4 * S)) && !shortHead.hit()) {
                 String climbType = Actor.speed() > 20 * S ? "FastMantle" : "Mantle";
                 if (head.hit()) climbType = "Mantle";
 

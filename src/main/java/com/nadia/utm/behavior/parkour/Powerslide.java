@@ -2,7 +2,6 @@ package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.client.animation.AnimationList;
 import com.nadia.utm.networking.payloads.PowerslideStatePayload;
-import com.nadia.utm.registry.attribute.utmAttributes;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -78,9 +77,8 @@ public final class Powerslide {
         return true;
     }
 
-    private static boolean blockedAbove(LocalPlayer player) {
-        var heightAttribute = player.getAttribute(utmAttributes.CHARACTER_HEIGHT);
-        double characterHeight = heightAttribute == null ? 1 : heightAttribute.getValue();
+    static boolean blockedAbove(LocalPlayer player) {
+        double characterHeight = PowerslideStatePayload.standingHeightScale(player);
         double standingHeight = player.getType().getDimensions().height() * player.getScale() * characterHeight;
         AABB current = player.getBoundingBox();
         if (standingHeight <= current.getYsize()) return false;
@@ -106,7 +104,7 @@ public final class Powerslide {
 
         Vec3 root = Actor.rootPos(p);
         Vec3 look = Actor.rootLook(p);
-        double heightScale = Actor.heightScale(p);
+        double heightScale = PowerslideStatePayload.standingHeightScale(p);
         double step = 1.0 / 3.0 * S;
 
         Cast.Hit hit = null;
@@ -153,16 +151,19 @@ public final class Powerslide {
         boolean past = now - last > 0.5;
         boolean shouldExpire = !Actor.withinCoyote() && past;
 
-        if ((!Actor.ground && shouldExpire)
-                || velocity.length() < MIN_SPEED
+        boolean ending = (!Actor.ground && shouldExpire)
                 || (!Binds.isDown(Binds.Bind.DOWNMOVE) && past)
                 || Actor.frozen()
-                || Actor.parkourIs()) {
+                || Actor.parkourIs()
+                || velocity.length() < MIN_SPEED;
+        if (ending && !blockedAbove(p)) {
             stop();
             return;
         }
 
         if (now - last > FRICTIONLESS_WINDOW) velocity = velocity.scale(1 / (1 + FRICTION_FACTOR * delta));
+        if (velocity.length() < MIN_SPEED)
+            velocity = (velocity.lengthSqr() > 1.0E-6 ? velocity.normalize() : Actor.rootLook(p)).scale(MIN_SPEED);
 
         boolean slow = velocity.length() < MIN_SPEED * 2;
         if (now - last > 0.1) {

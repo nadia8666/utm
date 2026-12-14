@@ -2,7 +2,7 @@ package com.nadia.utm.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.nadia.utm.behavior.parkour.MovementController;
-import com.nadia.utm.client.animation.ItemAnimationSystem;
+import com.nadia.utm.client.animation.ItemAnimation;
 import com.nadia.utm.networking.payloads.LesserAtkCooldownPayload;
 import com.nadia.utm.networking.payloads.MyAwesomeKarkParticlePayload;
 import com.nadia.utm.networking.payloads.Sword2AttackPayload;
@@ -44,30 +44,31 @@ public class MinecraftMixin {
 
     @Inject(method = "startAttack", at = @At("HEAD"))
     private void utm$beginAttack(CallbackInfoReturnable<Boolean> cir) {
-        if (MovementController.enabled() && player != null) ItemAnimationSystem.beginAttack(player);
+        if (MovementController.enabled() && player != null) ItemAnimation.beginAttack(player);
     }
 
     @Inject(method = "startAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;attack(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;)V"))
     public void utm$parkourAttack(CallbackInfoReturnable<Boolean> cir) {
         LocalPlayer localPlayer = MovementController.bound;
         if (MovementController.enabled() && localPlayer != null)
-            ItemAnimationSystem.onAttack(localPlayer.getMainHandItem(), localPlayer.getAttackStrengthScale(0f) >= 1f);
+            ItemAnimation.onAttack(localPlayer.getMainHandItem(), localPlayer.getAttackStrengthScale(0f) >= 1f);
     }
 
     @Inject(method = "startAttack", at = @At("RETURN"))
     private void utm$endAttack(CallbackInfoReturnable<Boolean> cir) {
-        ItemAnimationSystem.endAttack();
+        ItemAnimation.endAttack();
     }
 
     @Inject(method = "startUseItem", at = @At("HEAD"))
     private void utm$beginItemUse(CallbackInfo ci) {
-        if (MovementController.enabled() && player != null) ItemAnimationSystem.beginUse(player);
+        if (MovementController.enabled() && player != null) ItemAnimation.beginUse(player);
     }
 
     @Inject(method = "startUseItem", at = @At("RETURN"))
     private void utm$endItemUse(CallbackInfo ci) {
-        ItemAnimationSystem.endUse();
+        ItemAnimation.endUse();
     }
+
 
     @Inject(method = "startAttack", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/event/InputEvent$InteractionKeyMappingTriggered;isCanceled()Z", shift = At.Shift.AFTER), cancellable = true)
     private void utm$postClick(CallbackInfoReturnable<Boolean> cir, @Local InputEvent.InteractionKeyMappingTriggered inputEvent, @Local ItemStack itemStack) {

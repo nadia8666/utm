@@ -121,6 +121,10 @@ public final class Cast {
     }
 
     static Vec3 withPlotCollisions(LocalPlayer player, AABB box, Vec3 move, Vec3 allowed) {
+        return withPlotCollisions(player, box, move, allowed, false);
+    }
+
+    static Vec3 withPlotCollisions(LocalPlayer player, AABB box, Vec3 move, Vec3 allowed, boolean uprightOnly) {
         if (move.lengthSqr() == 0) return allowed;
 
         double bestProgress = allowed.dot(move) / move.lengthSqr();
@@ -136,8 +140,12 @@ public final class Cast {
 
         for (SubLevel subLevel : Sable.HELPER.getAllIntersecting(level, new BoundingBox3d(swept))) {
             var pose = subLevel.logicalPose();
+            if (uprightOnly && Math.abs(pose.orientation().w()) < 1 - 1.0E-6) continue;
             AABB localBox = transformBounds(worldBox, pose::transformPositionInverse);
-            Vec3 localMove = pose.transformNormalInverse(worldMove);
+            Vec3 remaining = movementFrame == null
+                    ? allowed
+                    : movementFrame.logicalPose().transformNormal(allowed);
+            Vec3 localMove = pose.transformNormalInverse(remaining);
             Vec3 localAllowed = Entity.collideBoundingBox(player, localMove, localBox, level, List.of());
             Vec3 worldAllowed = pose.transformNormal(localAllowed);
             Vec3 plotAllowed = movementFrame == null
@@ -171,8 +179,7 @@ public final class Cast {
     }
 
     private static SubLevel movementFrame(LocalPlayer player) {
-        SubLevel tracked = Sable.HELPER.getTrackingSubLevel(player);
-        return tracked != null ? tracked : Sable.HELPER.getContaining(player.level(), player.position());
+        return Sable.HELPER.getContaining(player.level(), player.position());
     }
 
     private static AABB transformBounds(AABB box, UnaryOperator<Vec3> transform) {

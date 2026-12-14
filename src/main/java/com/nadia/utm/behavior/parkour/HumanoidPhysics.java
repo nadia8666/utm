@@ -1,11 +1,15 @@
 package com.nadia.utm.behavior.parkour;
 
 import dev.ryanhcode.sable.Sable;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BubbleColumnBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -42,11 +46,14 @@ public final class HumanoidPhysics {
     private static final double STAIR_SNAP_MARGIN = 0.6;
     private static final double GROUND_PROBE = 1.0E-3;
     private static final double STAIR_INFLUENCE = 20;
+    private static final double TPS = 20;
+    private static final double STICK_PROBE = 0.01;
 
     private record MoveResult(Vec3 displacement, Vec3 collided, boolean onGround, double rise) {
     }
 
     public static boolean ownCollision = false;
+    public static Vec3 ownMove = Vec3.ZERO;
     public static boolean moveGrounded = false;
     public static boolean disableGrounding = false;
     public static double stepOffset = 0;
@@ -111,10 +118,17 @@ public final class HumanoidPhysics {
 
     public static void adoptExternalVelocity(LocalPlayer player) {
         Vec3 current = player.getDeltaMovement();
-        if (!current.equals(published)) {
-            Humanoid.velocity = current;
-            published = current;
-        }
+        if (current.equals(published)) return;
+
+        Humanoid.velocity = current.lengthSqr() == 0
+                ? Vec3.ZERO
+                : Humanoid.velocity.add(current.subtract(published).scale(TPS));
+        publish(player, Humanoid.velocity);
+    }
+
+    public static void adoptPacketVelocity(LocalPlayer player, Vec3 perTick) {
+        Humanoid.velocity = perTick.scale(TPS);
+        publish(player, Humanoid.velocity);
     }
 
     // helpers
@@ -168,7 +182,7 @@ public final class HumanoidPhysics {
 
         List<VoxelShape> entityShapes = player.level().getEntityCollisions(player, box.expandTowards(move));
         Vec3 allowed = Entity.collideBoundingBox(player, move, box, player.level(), entityShapes);
-        return Cast.withPlotCollisions(player, box, move, allowed);
+        return Cast.withPlotCollisions(player, box, move, allowed, true);
     }
 
     private static double horizontalDistanceSqr(Vec3 v) {
@@ -205,7 +219,7 @@ public final class HumanoidPhysics {
             collided = new Vec3(intended.x, collided.y, intended.z);
         }
         double rise = 0;
-        boolean canSnap = !jumping && (sliding || verticalSpeed <= GROUND_SNAP_SPEED);
+        boolean canSnap = !disableGrounding && !jumping && (sliding || verticalSpeed <= GROUND_SNAP_SPEED);
 
         if (canSnap && blockedHorizontally(intended, collided)) {
             Vec3 stepped = stepUp(player, box, intended, collided, Powerslide.active ? POWERSLIDE_STEP_HEIGHT : wasGrounded ? GROUNDED_STEP_HEIGHT : AIRBORNE_STEP_HEIGHT);
@@ -216,7 +230,7 @@ public final class HumanoidPhysics {
         }
 
         Vec3 displacement = collided;
-        boolean onGround = standing(player, box.move(displacement));
+        boolean onGround = !disableGrounding && standing(player, box.move(displacement));
 
         if (!onGround && canSnap && verticalSpeed <= 0) {
             double snapMargin = wasGrounded ? STAIR_SNAP_MARGIN : GROUNDED_MARGIN;
@@ -235,6 +249,14 @@ public final class HumanoidPhysics {
     public static void step(LocalPlayer player) {
         double delta = FixedSim.TICK_DELTA;
         stepOffset -= stepOffset * Math.min(delta * STAIR_INFLUENCE, 1);
+
+        var chunk = player.chunkPosition();
+        if (!player.level().getChunkSource().hasChunk(chunk.x, chunk.z)
+                || Minecraft.getInstance().screen instanceof ReceivingLevelScreen) {
+            Humanoid.velocity = Vec3.ZERO;
+            publish(player, Vec3.ZERO);
+            return;
+        }
 
         if (Humanoid.disabled || Humanoid.state == Humanoid.State.NO_PHYSICS) {
             if (Humanoid.disabled) {
@@ -293,18 +315,30 @@ public final class HumanoidPhysics {
             }
         }
 
-        if (!Humanoid.gravityCancelled) working = working.subtract(0, Humanoid.gravity * delta, 0);
+        BlockState column = player.level().getBlockState(player.blockPosition());
+        boolean bubbled = column.is(Blocks.BUBBLE_COLUMN);
+
+        if (!Humanoid.gravityCancelled && !bubbled) working = working.subtract(0, Humanoid.gravity * delta, 0);
 
         // ground
         grounded = isGrounded(player);
         if (grounded) {
             lastGroundedTime = FixedSim.time;
-            if (working.y <= 0 && !sliding) working = working.with(Axis.Y, -Humanoid.gravity * delta);
+            if (working.y <= 0 && !sliding && !bubbled) working = working.with(Axis.Y, -Humanoid.gravity * delta);
         } else {
             lastUngroundedTime = FixedSim.time;
         }
 
         if (headBlocked) working = working.with(Axis.Y, Math.min(0, working.y));
+
+        if (bubbled) {
+            boolean dragDown = column.getValue(BubbleColumnBlock.DRAG_DOWN);
+            boolean surface = player.level().getBlockState(player.blockPosition().above()).isAir();
+            double y = dragDown
+                    ? Math.max(surface ? -18 : -6, working.y - 12 * delta)
+                    : Math.min(surface ? 36 : 14, working.y + (surface ? 40 : 24) * delta);
+            working = working.with(Axis.Y, y);
+        }
 
         // drag
         if (working.length() > 0 && (!grounded || FixedSim.time - lastUngroundedTime > BUNNY_HOP_WINDOW)) {
@@ -351,15 +385,17 @@ public final class HumanoidPhysics {
         Vec3 target = working;
         Vec3 intended = working.scale(delta);
 
-        MoveResult moved = moveBody(player, intended, working.y, grounded, jumping, sliding, working.length() > Humanoid.walkSpeed * 2);
+        MoveResult moved = moveBody(player, intended, working.y, grounded, jumping || bubbled, sliding, working.length() > Humanoid.walkSpeed * 2);
 
         var trackedSubLevel = Sable.HELPER.getTrackingSubLevel(player);
         Vec3 positionBeforeMove = player.position();
         player.setDeltaMovement(working);
         ownCollision = true;
+        ownMove = moved.displacement();
         moveGrounded = moved.onGround();
+        Vec3 request = moved.onGround() && moved.displacement().y <= 0 ? moved.displacement().add(0, -STICK_PROBE, 0) : moved.displacement();
         try {
-            player.move(MoverType.SELF, moved.displacement());
+            player.move(MoverType.SELF, request);
         } finally {
             ownCollision = false;
         }
@@ -370,7 +406,7 @@ public final class HumanoidPhysics {
             target = working;
         }
 
-        boolean onGround = moved.onGround() || player.onGround();
+        boolean onGround = !disableGrounding && (moved.onGround() || player.onGround());
         player.setOnGround(onGround);
         stepOffset += moved.rise();
 

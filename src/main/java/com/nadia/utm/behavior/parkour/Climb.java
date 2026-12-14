@@ -18,6 +18,7 @@ public final class Climb {
     public static final double VAULT_STALLING = 0.75;
     public static final double MAX_VAULT_GRACE = 1.5;
     public static final double VAULT_SNAP = 0.05 * S;
+    private static final double VAULT_MAX_THICKNESS = 0.3;
     public static final double VAULT_MIN_SPEED = 16 * S;
     public static final boolean ENABLED = true;
     public static final double PATH_SPEED = 30 * S;
@@ -70,6 +71,12 @@ public final class Climb {
 
     private static Vec3 feet(LocalPlayer p, Vec3 root) {
         return root.subtract(0, Actor.rootHeight(p), 0);
+    }
+
+    static boolean thick(Vec3 near, Vec3 into) {
+        Vec3 flat = new Vec3(into.x, 0, into.z).normalize();
+        Vec3 probe = near.add(flat.scale(VAULT_MAX_THICKNESS));
+        return Cast.ray(probe.add(0, 0.05, 0), new Vec3(0, -0.1, 0)).hit();
     }
 
     // holes
@@ -148,7 +155,7 @@ public final class Climb {
 
         Cast.Hit floor = Cast.ray(pos.add(up.scale(2.5 * S * heightScale)).add(normal.scale(0.75 * S)),
                 up.scale(-5 * S * heightScale));
-        boolean isVault = !floor.hit();
+        boolean isVault = !floor.hit() && !thick(pos, normal);
         Vec3 hole = findHole(p, pos, normal, up);
 
         String resolved = (isVault || hole != null) ? "Vault" : (type != null ? type : "Wide");
@@ -312,6 +319,8 @@ public final class Climb {
         tweenTo = landing;
         tweenStart = now;
         animEndAt = now + Math.max(0, length - skipTime) / animSpeed;
+        if (sweepPath && ("Mantle".equals(resolved) || "FastMantle".equals(resolved)))
+            tweenDuration = Math.min(tweenDuration, Math.max(fadeIn, animEndAt - now));
         phase = Phase.TWEEN;
 
         AnimHandle anim = switch (resolved) {
@@ -321,6 +330,7 @@ public final class Climb {
             case "Mantle" -> AnimationList.MANTLE;
             default -> AnimationList.FASTMANTLE;
         };
+
         float fadeOut = switch (resolved) {
             case "Wide", "Narrow" -> 0.2f;
             case "Vault" -> 0.15f;
@@ -330,7 +340,7 @@ public final class Climb {
         if (pendingAnim != null && pendingAnim != anim) pendingAnim.stop(pendingFadeOut);
         AnimationList.safeStopType(AnimationDef.AnimType.AIR);
         anim.safeStop();
-        anim.play(0.1f, 1, (float) animSpeed, (float) skipTime);
+        anim.play(anim == AnimationList.FASTMANTLE ? 0.05f : 0.1f, 1, (float) animSpeed, (float) skipTime);
 
         pendingAnim = anim;
         pendingFadeOut = fadeOut;
@@ -363,7 +373,13 @@ public final class Climb {
             double alpha = Math.min(1, (now - tweenStart) / tweenDuration);
             Actor.setVelocity(Vec3.ZERO);
 
-            if (sweepPath) {
+            if (sweepPath && ("Mantle".equals(climbType) || "FastMantle".equals(climbType))) {
+                double rise = Math.min(1, alpha / PATH_SPLIT);
+                double slide = alpha * alpha;
+                Actor.setRootPos(p, new Vec3(tweenFrom.x + (tweenTo.x - tweenFrom.x) * slide,
+                        tweenFrom.y + (tweenTo.y - tweenFrom.y) * rise,
+                        tweenFrom.z + (tweenTo.z - tweenFrom.z) * slide));
+            } else if (sweepPath) {
                 Vec3 target;
                 if (alpha < PATH_SPLIT) {
                     double rise = alpha / PATH_SPLIT;
@@ -428,8 +444,8 @@ public final class Climb {
         p.setOnGround(false);
         Actor.jumpingTime = FixedSim.time;
         Actor.lastVaultJump = FixedSim.time;
-        AnimationList.MANTLE.stop(0.35f);
-        AnimationList.FASTMANTLE.stop(0.35f);
+        //AnimationList.MANTLE.stop(0.35f);
+        //AnimationList.FASTMANTLE.stop(0.35f);
         AnimationList.MONKEYVAULT.stop(0.35f);
         AnimationList.SPRINGBOARD.play(0.2f);
         Actor.speedBoost();

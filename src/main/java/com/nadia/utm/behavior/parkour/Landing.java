@@ -125,6 +125,7 @@ public final class Landing {
 
             damage *= damageMult;
             if (rawDamage >= 100) damage = rawDamage;
+            if (p.isInWater()) damage = Math.min(damage, 100) * 0.25;
 
             if (damage > 0) Actor.incSpeed(-3 * S);
 

@@ -3,8 +3,11 @@ package com.nadia.utm.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.nadia.utm.behavior.parkour.MovementController;
+import com.nadia.utm.client.animation.ItemAnimation;
 import com.nadia.utm.registry.attribute.utmAttributes;
 import com.nadia.utm.registry.item.tool.utmTools;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.DamageTypeTags;
@@ -39,6 +42,13 @@ public abstract class LivingEntityMixin extends Entity {
             if (height != null) return dimensions.scale(1, (float) height.getValue());
         }
         return dimensions;
+    }
+
+    @Inject(method = "releaseUsingItem", at = @At("HEAD"))
+    private void utm$releaseItemUse(CallbackInfo ci) {
+        if ((Object) this instanceof LocalPlayer player && MovementController.enabled()) {
+            ItemAnimation.releasingUse = true;
+        }
     }
 
     @ModifyReturnValue(method = "getMaxHealth", at = @At("RETURN"))

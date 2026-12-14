@@ -1,6 +1,7 @@
 package com.nadia.utm.client.animation;
 
 import com.nadia.utm.networking.payloads.AnimationPayload;
+import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 
 public final class AnimationTrack {
@@ -11,6 +12,7 @@ public final class AnimationTrack {
 
     private final Animator animator;
     private final float[] cache = new float[3];
+    private final int variant;
 
     private float time;
     private float speed;
@@ -27,6 +29,7 @@ public final class AnimationTrack {
         this.animator = animator;
         this.id = id;
         this.def = def;
+        this.variant = def.series() ? Math.floorMod(Mth.murmurHash3Mixer(id), def.seriesCount()) : 0; // i promise its absolutely imperative we use murmurHash3Mixer
         this.weight = weight;
         this.weightTarget = weight;
         this.speed = speed;
