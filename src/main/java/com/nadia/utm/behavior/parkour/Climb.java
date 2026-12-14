@@ -444,8 +444,6 @@ public final class Climb {
         p.setOnGround(false);
         Actor.jumpingTime = FixedSim.time;
         Actor.lastVaultJump = FixedSim.time;
-        //AnimationList.MANTLE.stop(0.35f);
-        //AnimationList.FASTMANTLE.stop(0.35f);
         AnimationList.MONKEYVAULT.stop(0.35f);
         AnimationList.SPRINGBOARD.play(0.2f);
         Actor.speedBoost();

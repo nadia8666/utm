@@ -19,7 +19,6 @@ public final class ActorAnimation {
     private static final double MIN_FIDGET_TIME = 15;
     private static final double MAX_FIDGET_TIME = 35;
     private static final float MIN_WEIGHT = 0.0001f;
-    private static final double FALL_ANIM_DELAY = 0.15;
 
     private static final Random RANDOM = new Random();
 
@@ -53,13 +52,13 @@ public final class ActorAnimation {
         double speedStuds = grounded ? (Actor.velocity.with(Direction.Axis.Y, 0).length() / SCALE) : Actor.velocity.length() / SCALE;
 
         boolean fallCandidate = !grounded && !Actor.rolling && !Actor.parkourIs();
-        boolean wasFalling = airborneTime >= FALL_ANIM_DELAY;
+        boolean wasFalling = airborneTime >= 0;
         airborneTime = fallCandidate ? airborneTime + delta : 0;
 
         if (grounded) AnimationList.IDLE_ANIM.safePlay(0.1f, 1, 0.6f);
 
-        if (airborneTime >= FALL_ANIM_DELAY) {
-            AnimationList.FALL.safePlay(0.25f);
+        if (airborneTime >= 0) {
+            AnimationList.FALL.safePlay(.25f);
             if (!wasFalling && Actor.velocity.y <= 0) AnimationList.DROP.safePlay();
         } else if (!fallCandidate) {
             AnimationList.FALL.safeStop();
