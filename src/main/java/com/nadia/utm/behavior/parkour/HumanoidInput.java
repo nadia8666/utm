@@ -17,7 +17,7 @@ public final class HumanoidInput {
             return;
         }
 
-        Humanoid.inputScale = player.isUsingItem() ? 0.6 : 1;
+        Humanoid.inputScale = player.isUsingItem() ? 0.75 : 1;
         Vec3 goal = new Vec3(
                 Math.clamp(map(mc.options.keyRight.isDown()) - map(mc.options.keyLeft.isDown()), -1, 1),
                 0,
