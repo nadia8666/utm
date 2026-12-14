@@ -4,6 +4,7 @@ import com.nadia.utm.behavior.parkour.HumanoidPhysics;
 import com.nadia.utm.behavior.parkour.MovementController;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,7 +19,17 @@ public abstract class EntityCollideMixin {
     private void utm$ownCollision(Vec3 vec, CallbackInfoReturnable<Vec3> cir) {
         if (!MovementController.enabled()) return;
 
-        if (HumanoidPhysics.ownCollision && (Object) this instanceof LocalPlayer) cir.setReturnValue(vec);
+        if (!HumanoidPhysics.ownCollision || !((Object) this instanceof LocalPlayer)) return;
+
+        if (vec.distanceToSqr(HumanoidPhysics.ownMove) <= 1.0E-10) {
+            cir.setReturnValue(vec);
+            return;
+        }
+
+        Entity self = (Entity) (Object) this;
+        AABB box = self.getBoundingBox();
+        cir.setReturnValue(Entity.collideBoundingBox(self, vec, box, self.level(),
+                self.level().getEntityCollisions(self, box.expandTowards(vec))));
     }
 
     @ModifyVariable(method = "setOnGroundWithMovement", at = @At("HEAD"), argsOnly = true)
@@ -31,6 +42,6 @@ public abstract class EntityCollideMixin {
     @Inject(method = "lerpMotion(DDD)V", at = @At("TAIL"))
     private void utm$adoptExternalVelocity(double x, double y, double z, CallbackInfo ci) {
         if (MovementController.enabled() && (Object) this instanceof LocalPlayer player)
-            HumanoidPhysics.adoptExternalVelocity(player);
+            HumanoidPhysics.adoptPacketVelocity(player, new Vec3(x, y, z));
     }
 }

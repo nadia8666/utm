@@ -59,7 +59,8 @@ public final class HumanoidVisual {
         simPos = player.position();
         simOffset = HumanoidPhysics.stepOffset;
         double blend = FixedSim.TICK_DELTA / DUCK_BLEND_TIME;
-        simDuck = Math.clamp(simDuck + (lowGapAhead(player) ? blend : -blend), 0, 1);
+        boolean duck = lowGapAhead(player) || Powerslide.blockedAbove(player);
+        simDuck = Math.clamp(simDuck + (duck ? blend : -blend), 0, 1);
         simBodyYaw = Mth.approachDegrees(simBodyYaw, targetBodyYaw(player), 900 * (float) FixedSim.TICK_DELTA);
         if (bodyLocked()) simBodyYaw = player.getYRot();
     }
@@ -96,7 +97,7 @@ public final class HumanoidVisual {
     private static boolean bodyLocked() {
         return Minecraft.getInstance().options.getCameraType().isFirstPerson()
                 && !Powerslide.active
-                && !(Wallrun.active && Wallrun.lateral);
+                && !Wallrun.active;
     }
 
     private static boolean lowGapAhead(LocalPlayer player) {
@@ -107,7 +108,7 @@ public final class HumanoidVisual {
         direction = direction.normalize();
 
         AABB box = player.getBoundingBox();
-        double heightScale = Actor.heightScale(player);
+        double heightScale = com.nadia.utm.networking.payloads.PowerslideStatePayload.standingHeightScale(player);
         for (double distance = 0; distance <= DUCK_LOOKAHEAD; distance += DUCK_PROBE_STEP) {
             AABB ahead = box.move(direction.scale(distance));
             AABB low = new AABB(ahead.minX, ahead.minY + 0.05 * heightScale, ahead.minZ,
@@ -122,7 +123,7 @@ public final class HumanoidVisual {
     private static float targetBodyYaw(LocalPlayer player) {
         Vec3 direction = null;
         if (Powerslide.active) direction = Powerslide.velocity;
-        else if (Wallrun.active && Wallrun.lateral) direction = Wallrun.visualVelocity();
+        else if (Wallrun.active) direction = Wallrun.facing();
 
         if (direction == null) return player.getYRot();
         direction = Actor.flat(direction);

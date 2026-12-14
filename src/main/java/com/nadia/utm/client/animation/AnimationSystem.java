@@ -23,7 +23,7 @@ public final class AnimationSystem {
         Minecraft mc = Minecraft.getInstance();
         boolean paused = mc.isPaused();
         if (paused) delta = 0;
-        if (!paused && mc.player != null) ItemAnimationSystem.updateUse(mc.player);
+        if (!paused && mc.player != null) ItemAnimation.updateUse(mc.player);
 
         AnimationController.update(delta);
     }

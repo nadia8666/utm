@@ -2,7 +2,7 @@ package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.client.animation.AnimHandle;
 import com.nadia.utm.client.animation.AnimationList;
-import com.nadia.utm.client.animation.ItemAnimationSystem;
+import com.nadia.utm.client.animation.ItemAnimation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction;
@@ -33,7 +33,7 @@ public final class ActorAnimation {
     private static double nextFidget = MIN_FIDGET_TIME + RANDOM.nextDouble() * (MAX_FIDGET_TIME - MIN_FIDGET_TIME);
 
     public static void reset() {
-        ItemAnimationSystem.reset();
+        ItemAnimation.reset();
         timeSlow = 0;
         timeMoving = 0;
         stabilization = 0.001;

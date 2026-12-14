@@ -45,8 +45,9 @@ public final class FirstPersonBody {
         hideLegs = (AnimationList.POWERSLIDE.isPlaying() || AnimationList.POWERSLIDE_IN.isPlaying() || AnimationList.POWERSLIDE_SLOW.isPlaying()) && cam.y - player.getY() < 0.3;
         rendering = true;
         try {
-            dispatcher.render(player, player.getX() - cam.x, player.getY() - cam.y, player.getZ() - cam.z,
-                    player.getYRot(), partialTick, new PoseStack(), buffer, light);
+            Vec3 at = player.getPosition(partialTick);
+            dispatcher.render(player, at.x - cam.x, at.y - cam.y, at.z - cam.z,
+                    player.getViewYRot(partialTick), partialTick, new PoseStack(), buffer, light);
             buffer.endBatch();
         } finally {
             rendering = false;

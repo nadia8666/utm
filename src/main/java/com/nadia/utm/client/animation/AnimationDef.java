@@ -20,7 +20,9 @@ public record AnimationDef(
         float fadeIn,
         float fadeOut,
         @Nullable ResourceLocation syncRoot,
-        boolean global
+        boolean global,
+        boolean series,
+        int seriesCount
 ) {
     // should these be.. in a block comment?
     public enum AnimType {
@@ -56,6 +58,8 @@ public record AnimationDef(
         private float fadeOut = 0.1f;
         private ResourceLocation syncRoot;
         private boolean global = false;
+        private boolean series = false;
+        private int seriesCount = 1;
 
         private Builder(String name) {
             this.id = utm.key(name);
@@ -133,9 +137,15 @@ public record AnimationDef(
             return this;
         }
 
+        public Builder series(int count) {
+            this.series = true;
+            this.seriesCount = count;
+            return this;
+        }
+
         public AnimHandle register() {
             AnimationDef def = new AnimationDef(id, keyframes, firstPerson, priority, type, looped, fidget, uncancellable,
-                    stopEarlyFade, speed, weight, fadeIn, fadeOut, syncRoot, global);
+                    stopEarlyFade, speed, weight, fadeIn, fadeOut, syncRoot, global, series, seriesCount);
             AnimationRegistry.register(def);
             return new AnimHandle(def);
         }

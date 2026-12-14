@@ -103,6 +103,11 @@ public final class Wallrun {
         return wallRight(n).scale(x).add(wallUp(n).scale(y));
     }
 
+    public static Vec3 facing() {
+        if (!lateral) return normal.scale(-1);
+        return wallRight(normal).scale(left ? -1 : 1);
+    }
+
     public static Vec3 visualVelocity() {
         return fromLocal(normal, velX, velY);
     }

@@ -47,6 +47,10 @@ public class ServerGamePacketListenerImplMixin {
         double oz = player.getZ();
 
         player.absMoveTo(x, y, z, yr, xr);
+        player.setKnownMovement(new net.minecraft.world.phys.Vec3(x - ox, y - oy, z - oz));
+        player.setOnGround(packet.isOnGround());
+        if (packet.isOnGround() || player.isInWater()) player.resetFallDistance();
+        else if (y < oy) player.fallDistance += (float) (oy - y);
         serverlevel.getChunkSource().move(player);
         player.checkMovementStatistics(player.getX() - ox, player.getY() - oy, player.getZ() - oz);
 

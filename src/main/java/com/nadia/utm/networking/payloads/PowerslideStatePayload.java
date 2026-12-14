@@ -44,6 +44,14 @@ public record PowerslideStatePayload(boolean active) implements CustomPacketPayl
         player.refreshDimensions();
     }
 
+    public static double standingHeightScale(Player player) {
+        AttributeInstance height = player.getAttribute(utmAttributes.CHARACTER_HEIGHT);
+        if (height == null) return 1;
+
+        AttributeModifier slide = height.getModifier(HEIGHT_MODIFIER);
+        return slide == null ? height.getValue() : height.getValue() / (1 + slide.amount());
+    }
+
     public static boolean isActive(Player player) {
         AttributeInstance height = player.getAttribute(utmAttributes.CHARACTER_HEIGHT);
         return height != null && height.hasModifier(HEIGHT_MODIFIER);
