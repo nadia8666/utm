@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "item": "utm:wooden_cane"
+    }
+  ],
+  "results": [
+    {
+      "id": "utm:sturdy_wooden_cane"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-12T01:54:41.416981709	Item Models: utm
+// 1.21.1	2026-12-13T18:36:37.803680503	Item Models: utm
 6d60e0d2b0873e138bcfa8f5db0ca9cb6d7cd4fa assets/utm/models/item/adv_goggles.json
 0c35c7686bdc2e520fa2ede79bfa3e5855ad5ffc assets/utm/models/item/air_compressor.json
 9d13b4b18c25ee3c81b1cc65fd86954c95187339 assets/utm/models/item/aluminum_ingot.json
@@ -29,6 +29,7 @@ ee57729857243cecad25bea1fb6701974f0bab36 assets/utm/models/item/bapple.json
 805f5ab690adf26ccd877c944984eb1ff16f667f assets/utm/models/item/biome_sealer.json
 58985a695c6ea24a8bf377de256d8253052088bd assets/utm/models/item/blapis_blazuli.json
 ad8211f570ca3d70b9a16f23f5fecff29f0a71c6 assets/utm/models/item/blucky_block.json
+d099e057aa6e59eb925837496b41c0418ce33efd assets/utm/models/item/brass_scythe.json
 ae9c726f761bdd33301f27f5ccb2406cb8586cf0 assets/utm/models/item/bundle_of_his.json
 f2e9775563c86f68d71b06bb62045008a975a3de assets/utm/models/item/chunk_loader.json
 2aefb0bca853a9d76d1f93307f19c5379f182cef assets/utm/models/item/clockwork_apple.json
@@ -42,6 +43,7 @@ bc9e209da310ceed24cf8511ef375493917308c7 assets/utm/models/item/copper_shovel.js
 45adf5bfefbbf2ac9a65312108e3a162b3d2cc41 assets/utm/models/item/corrective_apple.json
 4428dd779cf1c9ca27647bfcc5b94d90421be4ad assets/utm/models/item/cyclesword.json
 aa5fa2ab1c1678079dbcf43533a18f744445a67e assets/utm/models/item/cyclesword_dull.json
+ceff047c63b281f785c9abcff9581c2c8d77baf3 assets/utm/models/item/dec_sling.json
 2457e350db52c51f9e00b8c012b9dfa785d5d246 assets/utm/models/item/diamond_piker.json
 a49b44fb09b01d0016ad92420e4bbbc8d750c2bb assets/utm/models/item/electrase.json
 ed016039ee06c74188b9bb6033d5c24f91bf8d3e assets/utm/models/item/electro_canister.json
@@ -67,7 +69,7 @@ db65c6b4682f2bc9e386e94687208a0448fdcaf5 assets/utm/models/item/flint_knife.json
 e867380390100baee10f7084ddb96dd4affbaf1e assets/utm/models/item/gimbal_plate.json
 17c810dab8cfad3e3bdffbe6bcbb14b5d9400a87 assets/utm/models/item/glint_table.json
 8fc71452896a2999afd9050c86a47793108cfa4f assets/utm/models/item/gloomsword8.json
-3c570b0311223a6966e273e7c5bc0d5c780df76a assets/utm/models/item/glove.json
+779c892c23d5dfdf7f0617f9b18f8df49fdaa20f assets/utm/models/item/glove.json
 fc48134fda3d120191f6a58897d1bb3fd5632f78 assets/utm/models/item/grate.json
 1c9ff8320cb2b652aa83cf0d84b5352673b609f3 assets/utm/models/item/greenline_diamond_pickaxe.json
 487ba2c00f30efd980d0a646b53d75f69fc4fafe assets/utm/models/item/heavy_metal_anvil.json
@@ -187,6 +189,7 @@ b2fdd82ab23219d9b3977dd1a74e5f5894815204 assets/utm/models/item/pebble_bullet.js
 bb4d55e477d599887980d379d34beb68aaba8fbf assets/utm/models/item/positrase.json
 3b9ca12869c43cbf6b76fe688cb012f3b28f332e assets/utm/models/item/progression_apple.json
 c307d997253326872bc5dc6199d5c3b8012ed05d assets/utm/models/item/pure_crystal.json
+ad2eb037fe4d759154e6707b12180bc94276e133 assets/utm/models/item/quint_sling.json
 e1ff107dcc5ce5152dee20b1c2a4eedb64eb79dc assets/utm/models/item/raw_aluminum.json
 c94908a0de5dcb69056c5d24ba34e844e921b2d1 assets/utm/models/item/raw_magnesium.json
 dfa92cda8882516d5dcd729379b1da768d248a36 assets/utm/models/item/regen_disc.json
@@ -249,4 +252,5 @@ ae466a2836308505882b38efb8ac760565f20889 assets/utm/models/item/ultra_leggings_q
 f286a70aaa613920082a80ecabbdb47b3da4be50 assets/utm/models/item/unassabeled.json
 4bb429556d32c018342d162fceee88326f55c9a6 assets/utm/models/item/unfinished_arid_ingot.json
 723955985396594051586dbe811a3de8de5bf99b assets/utm/models/item/unfinished_glint_table.json
+8e87bad10fec5cfbab86fb639098b6b218513b0b assets/utm/models/item/vigint_sling.json
 33c70cf0272d52af4bd4da6a7db64f0c13249933 assets/utm/models/item/wooden_cane.json

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "his",
+  "key": {
+    "X": {
+      "item": "minecraft:stick"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "#": {
+      "item": "minecraft:cobblestone"
+    }
+  },
+  "pattern": [
+    "###",
+    "#S#",
+    " X "
+  ],
+  "result": {
+    "count": 1,
+    "id": "utm:quint_sling"
+  }
+}

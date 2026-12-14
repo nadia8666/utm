@@ -18,6 +18,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -152,7 +153,7 @@ public class utmTools {
 
     public static final utmItemContainer<ShartSword> SHART = register("shart", () -> {
                 Tier tier = utmToolBuilder.buildTier(
-                        BlockTags.INCORRECT_FOR_WOODEN_TOOL, 100, 1f, 0f, 15, () -> Ingredient.of(Tags.Items.INGOTS_IRON)
+                        BlockTags.INCORRECT_FOR_WOODEN_TOOL, 350, 1f, 0f, 15, () -> Ingredient.of(Tags.Items.INGOTS_IRON)
                 );
                 return new ShartSword(tier, new Item.Properties().attributes(
                         SwordItem.createAttributes(tier, 5, -2.4f)).rarity(Rarity.UNCOMMON)); //todo: give you a blocking animation
@@ -230,10 +231,15 @@ public class utmTools {
                 return new AridSlingshotItem(new Item.Properties().rarity(Rarity.RARE).stacksTo(1).durability(5000));
             } //figure out why Shooting upwards is baad
     ).tags(Tags.Items.ENCHANTABLES, utmTags.ITEM.ADD_MULTISHOT, utmTags.ITEM.ADD_POWER, utmTags.ITEM.ADD_FLAME).handheld();
-    public static final utmItemContainer<Item> ARID_BAT = register("arid_bat", new Item.Properties().attributes(BatItem.createAttributes(utmToolBuilder.buildTier(
-            BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 2048, 2f, 0f, 15, () -> Ingredient.EMPTY
-    ), 5.85f, -2.9f, 10f)).stacksTo(1).rarity(Rarity.RARE)).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING).handheld(); // don't make it a swordd !!!
 
+    public static final utmItemContainer<BatItem> ARID_BAT = register("arid_bat", () -> {
+                Tier tier = utmToolBuilder.buildTier(
+                        BlockTags.INCORRECT_FOR_WOODEN_TOOL, 2048, 2f, 0f, 15, () -> Ingredient.EMPTY
+                );
+                return new BatItem(tier, new Item.Properties().attributes(
+                        BatItem.createAttributes(tier, 5.85f, -2.9f,10f)).rarity(Rarity.RARE).stacksTo(1));
+            } //todoNE: fix these
+    ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING).handheld();
     public static final utmItemContainer<EggItem> ARID_EGG = register("arid_egg", () -> new EggItem(new Item.Properties().rarity(Rarity.RARE))).generated();
 
     /// Sr
@@ -257,9 +263,14 @@ public class utmTools {
     });//todoNE: fix your sutpid Delay on your second attakc adn also your model
     //todo: make it not whiff the first attack every time
 
-    public static final utmItemContainer<Item> GLOVE = register("glove", new Item.Properties().attributes(SwordItem.createAttributes(utmToolBuilder.buildTier(
-            BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 0, 2f, 0f, 15, () -> Ingredient.of(Items.LEATHER)
-    ), 0, 4f)).durability(512).stacksTo(1)).tags(ItemTags.DURABILITY_ENCHANTABLE).generated(); // don't make it a swordd !!!
+    public static final utmItemContainer<CaneItem> GLOVE = register("glove", () -> {
+                Tier tier = utmToolBuilder.buildTier(
+                        BlockTags.INCORRECT_FOR_WOODEN_TOOL, 1024, 2f, 0f, 15, () -> Ingredient.of(Items.LEATHER)
+                );
+                return new CaneItem(tier, new Item.Properties().attributes(
+                        CaneItem.createAttributes(tier, 0f, 4f,0f)).rarity(Rarity.COMMON).stacksTo(1));
+            } //todoNE: fix these
+    ).tags(ItemTags.DURABILITY_ENCHANTABLE).handheld();
     //todo: make it have less knockback
     /// spears
 
@@ -296,6 +307,23 @@ public class utmTools {
                 return new BundleofHisItem(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1));
             } //figure out why Shooting upwards is baad
     ).generated();
+
+
+
+    public static final utmItemContainer<StoneSlingshotItem> quint_sling = register("quint_sling", () -> {
+                return new StoneSlingshotItem(new Item.Properties().stacksTo(1).durability(5));
+            } //figure out why Shooting upwards is baad
+    ).handheld();
+    public static final utmItemContainer<StoneSlingshotItem> dec_sling = register("dec_sling", () -> {
+                return new StoneSlingshotItem(new Item.Properties().stacksTo(1).durability(10));
+            } //figure out why Shooting upwards is baad
+    ).handheld();
+    public static final utmItemContainer<StoneSlingshotItem> vigint_sling = register("vigint_sling", () -> {
+                return new StoneSlingshotItem(new Item.Properties().stacksTo(1).durability(20));
+            } //figure out why Shooting upwards is baad
+    ).handheld();
+
+
     public static final utmItemContainer<StoneSlingshotItem> SLINGSHOT = register("slingshot", () -> {
                 return new StoneSlingshotItem(new Item.Properties().stacksTo(1).durability(256));
             } //figure out why Shooting upwards is baad
@@ -305,6 +333,8 @@ public class utmTools {
                 return new AntiSlingshotItem(new Item.Properties().rarity(utmRarities.MYSTIC.getValue()).stacksTo(1).durability(512));
             } //figure out why Shooting upwards is baad
     ).tags(Tags.Items.ENCHANTABLES, utmTags.ITEM.ADD_MULTISHOT, utmTags.ITEM.ADD_POWER, ItemTags.DURABILITY_ENCHANTABLE, utmTags.ITEM.ADD_FLAME).handheld();
+
+
 
     public static final utmItemContainer<SwordItem> BLACK_KNIFE = register("black_knife", () -> {
                 Tier tier = utmToolBuilder.buildTier(
@@ -334,19 +364,49 @@ public class utmTools {
     ).tags(Tags.Items.ENCHANTABLES, ItemTags.SWORD_ENCHANTABLE, ItemTags.WEAPON_ENCHANTABLE, ItemTags.FIRE_ASPECT_ENCHANTABLE, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORDS).handheld();
 
 
-    public static final utmItemContainer<Item> WOODEN_CANE = register("wooden_cane", new Item.Properties().attributes(CaneItem.createAttributes(utmToolBuilder.buildTier(
-            BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 75, 2f, 0f, 15, () -> Ingredient.of(Items.STICK)
-    ), 4f, -3.4f, 2.5f)).stacksTo(1).rarity(Rarity.COMMON)).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld(); // don't make it a swordd !!!
-    public static final utmItemContainer<Item> STURDY_WOODEN_CANE = register("sturdy_wooden_cane", new Item.Properties().attributes(CaneItem.createAttributes(utmToolBuilder.buildTier(
-            BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1400, 2f, 0f, 90, () -> Ingredient.of(Items.STICK)
-    ), 4f, -3f, 2.5f)).stacksTo(1).rarity(Rarity.UNCOMMON)).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld(); // don't make it a swordd !!!
-    public static final utmItemContainer<Item> COPPER_CANE = register("copper_cane", new Item.Properties().attributes(CaneItem.createAttributes(utmToolBuilder.buildTier(
-            BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 275, 2f, 0f, 5, () -> Ingredient.of(Items.COPPER_INGOT)
-    ), 5f, -3.2f, 3f)).stacksTo(1).rarity(Rarity.COMMON)).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld(); // don't make it a swordd !!!
-    public static final utmItemContainer<Item> FLINT_KNIFE = register("flint_knife", new Item.Properties().attributes(CaneItem.createAttributes(utmToolBuilder.buildTier(
-            BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 3, 2f, 0f, 5, () -> Ingredient.of(Items.COPPER_INGOT)
-    ), 9f, -1f, -2.5f)).stacksTo(1).rarity(Rarity.COMMON)).handheld(); // don't make it a swordd !!!
 
+    public static final utmItemContainer<CaneItem> WOODEN_CANE = register("wooden_cane", () -> {
+                Tier tier = utmToolBuilder.buildTier(
+                        BlockTags.INCORRECT_FOR_WOODEN_TOOL, 25, 2f, 0f, 15, () -> Ingredient.of(Items.STICK)
+                );
+                return new CaneItem(tier, new Item.Properties().attributes(
+                        CaneItem.createAttributes(tier, 4.5f, -3f,1.5f)).rarity(Rarity.COMMON).stacksTo(1));
+            } //todoNE: fix these
+    ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld();
+    public static final utmItemContainer<CaneItem> STURDY_WOODEN_CANE = register("sturdy_wooden_cane", () -> {
+                Tier tier = utmToolBuilder.buildTier(
+                        BlockTags.INCORRECT_FOR_WOODEN_TOOL, 200, 2f, 0f, 90, () -> Ingredient.of(Items.STICK)
+                );
+                return new CaneItem(tier, new Item.Properties().attributes(
+                        CaneItem.createAttributes(tier, 5f, -2.7f,2.0f)).rarity(Rarity.UNCOMMON).stacksTo(1));
+            } //todoNE: fix these
+    ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld();
+    public static final utmItemContainer<CaneItem> COPPER_CANE = register("copper_cane", () -> {
+                Tier tier = utmToolBuilder.buildTier(
+                        BlockTags.INCORRECT_FOR_WOODEN_TOOL, 75, 2f, 0f, 5, () -> Ingredient.of(Items.COPPER_BLOCK)
+                );
+                return new CaneItem(tier, new Item.Properties().attributes(
+                        CaneItem.createAttributes(tier, 5.5f, -2.85f,1.75f)).rarity(Rarity.COMMON).stacksTo(1));
+            } //todoNE: fix these
+    ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld();
+    public static final utmItemContainer<ScytheItem> BRASS_SCYTHE = register("brass_scythe", () -> {
+                Tier tier = utmToolBuilder.buildTier(
+                        BlockTags.INCORRECT_FOR_WOODEN_TOOL, 250, 4f, 0f, 25, () -> Ingredient.of(Items.GRINDSTONE)
+                );
+                return new ScytheItem(tier, new Item.Properties().attributes(
+                        ScytheItem.createAttributes(tier, 9f, -3.6f,1.5f)).rarity(Rarity.COMMON).stacksTo(1));
+            } //todoNE: fix these
+    ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld();
+
+
+    public static final utmItemContainer<CaneItem> FLINT_KNIFE = register("flint_knife", () -> {
+                Tier tier = utmToolBuilder.buildTier(
+                        BlockTags.INCORRECT_FOR_WOODEN_TOOL, 3, 2f, 0f, 5, () -> Ingredient.of(Items.COPPER_BLOCK)
+                );
+                return new CaneItem(tier, new Item.Properties().attributes(
+                        CaneItem.createAttributes(tier, 9f, -1f,-2f)).rarity(Rarity.COMMON).stacksTo(1));
+            } //todoNE: fix these
+    ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld();
 
     //armor
 

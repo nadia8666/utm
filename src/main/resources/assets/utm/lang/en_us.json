@@ -179,6 +179,10 @@
   "item.utm.copper_cane": "Copper Cane",
   "item.utm.sturdy_wooden_cane": "Sturdy Wooden Cane",
   "item.utm.flint_knife": "Brittle Flint Knife",
+  "item.utm.quint_sling": "5-sling",
+  "item.utm.dec_sling": "10-sling",
+  "item.utm.vigint_sling": "20-sling",
+  "item.utm.brass_scythe": "Brass Scythe",
 
   "item.utm.electro_canister": "Electromagnetically Sealed Canister",
   "item.utm.antiwater_canister": "Antiwater Canister",
