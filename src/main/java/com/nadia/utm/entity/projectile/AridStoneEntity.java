@@ -62,7 +62,7 @@ public class AridStoneEntity extends ThrowableItemProjectile {
     protected void onHitEntity(EntityHitResult result) {
         super.onHitEntity(result);
         Entity entity = result.getEntity();
-        float i = 3;
+        float i = 4;
         entity.level().playSound(entity,
                 entity.getBlockPosBelowThatAffectsMyMovement(),
                 utmSounds.SR_HIT.get(),
