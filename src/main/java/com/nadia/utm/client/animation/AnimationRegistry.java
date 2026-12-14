@@ -60,10 +60,14 @@ public final class AnimationRegistry implements ResourceManagerReloadListener {
 
         int missing = 0;
         for (AnimationDef def : animations.values()) {
-            if (!loaded.containsKey(def.keyframes())) missing++;
-            else if (def.firstPersonKeyframes() != null && !loaded.containsKey(def.firstPersonKeyframes())) {
-                LOGGER.warn("[UTM] animation {} has no first person keyframes {}", def.id(), def.firstPersonKeyframes());
+            boolean absent = false;
+            for (int variant = 0; variant < (def.series() ? def.seriesCount() : 1); variant++) {
+                if (!loaded.containsKey(def.keyframes(variant))) absent = true;
+                else if (def.firstPersonKeyframes(variant) != null && !loaded.containsKey(def.firstPersonKeyframes(variant))) {
+                    LOGGER.warn("[UTM] animation {} has no first person keyframes {}", def.id(), def.firstPersonKeyframes(variant));
+                }
             }
+            if (absent) missing++;
         }
 
         LOGGER.info("[UTM] loaded {} sets, {}/{} animations have no keyframes", loaded.size(), missing, animations.size());

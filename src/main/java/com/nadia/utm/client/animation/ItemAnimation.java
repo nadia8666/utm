@@ -158,7 +158,7 @@ public final class ItemAnimation {
     }
 
     private static boolean hasKeyframes(AnimHandle animation) {
-        return AnimationRegistry.keyframes(animation.def.keyframes()) != null;
+        return AnimationRegistry.keyframes(animation.def.keyframes(0)) != null;
     }
 
     private static void playIfAvailable(AnimHandle animation, float fade) {

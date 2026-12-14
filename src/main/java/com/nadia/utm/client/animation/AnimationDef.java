@@ -38,6 +38,18 @@ public record AnimationDef(
         AIR_MISC
     }
 
+    public ResourceLocation keyframes(int variant) {
+        return inSeries(keyframes, variant);
+    }
+
+    public ResourceLocation firstPersonKeyframes(int variant) {
+        return firstPersonKeyframes == null ? null : inSeries(firstPersonKeyframes, variant);
+    }
+
+    private ResourceLocation inSeries(ResourceLocation base, int variant) {
+        return series ? base.withSuffix(String.valueOf(variant + 1)) : base;
+    }
+
     public static Builder builder(String name) {
         return new Builder(name);
     }
