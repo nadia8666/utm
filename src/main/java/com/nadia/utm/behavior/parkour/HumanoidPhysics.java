@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.BubbleColumnBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
@@ -182,7 +181,7 @@ public final class HumanoidPhysics {
 
         List<VoxelShape> entityShapes = player.level().getEntityCollisions(player, box.expandTowards(move));
         Vec3 allowed = Entity.collideBoundingBox(player, move, box, player.level(), entityShapes);
-        return Cast.withPlotCollisions(player, box, move, allowed, true);
+        return Cast.withPlotCollisions(player, box, move, allowed);
     }
 
     private static double horizontalDistanceSqr(Vec3 v) {
@@ -195,7 +194,7 @@ public final class HumanoidPhysics {
     }
 
     private static boolean standing(LocalPlayer player, AABB box) {
-        return collide(player, box, new Vec3(0, -GROUND_PROBE, 0)).y > -GROUND_PROBE + 1.0E-9;
+        return Cast.walkableBelow(player, box, GROUND_PROBE);
     }
 
     private static Vec3 stepUp(LocalPlayer player, AABB box, Vec3 intended, Vec3 collided, double stepHeight) {
@@ -207,6 +206,7 @@ public final class HumanoidPhysics {
         if (horizontalDistanceSqr(horizontal) <= horizontalDistanceSqr(collided) + COLLISION_EPSILON) return null;
 
         Vec3 drop = collide(player, raised.move(horizontal), new Vec3(0, -lift.y, 0));
+        if (!standing(player, raised.move(horizontal).move(drop))) return null;
         return new Vec3(horizontal.x, lift.y + drop.y, horizontal.z);
     }
 
@@ -235,7 +235,7 @@ public final class HumanoidPhysics {
         if (!onGround && canSnap && verticalSpeed <= 0) {
             double snapMargin = wasGrounded ? STAIR_SNAP_MARGIN : GROUNDED_MARGIN;
             Vec3 snap = collide(player, box.move(displacement), new Vec3(0, -snapMargin, 0));
-            if (snap.y > -snapMargin + 1.0E-9) {
+            if (snap.y > -snapMargin + 1.0E-9 && standing(player, box.move(displacement).move(snap))) {
                 displacement = displacement.add(0, snap.y, 0);
                 rise += snap.y;
                 onGround = true;
@@ -295,11 +295,8 @@ public final class HumanoidPhysics {
             placementPushOut = null;
             AABB playerBox = player.getBoundingBox();
             BlockState state = player.level().getBlockState(pos);
-            VoxelShape shape = state.getCollisionShape(player.level(), pos, CollisionContext.of(player));
-
             double top = Double.NEGATIVE_INFINITY;
-            for (AABB local : shape.toAabbs()) {
-                AABB blockBox = local.move(pos);
+            for (AABB blockBox : PlacedBoxes.of(player.level(), pos, state, player)) {
                 if (blockBox.intersects(playerBox)) top = Math.max(top, blockBox.maxY);
             }
 
@@ -389,14 +386,18 @@ public final class HumanoidPhysics {
 
         var trackedSubLevel = Sable.HELPER.getTrackingSubLevel(player);
         Vec3 positionBeforeMove = player.position();
+        AABB boxBeforeMove = player.getBoundingBox();
         player.setDeltaMovement(working);
         ownCollision = true;
         ownMove = moved.displacement();
+        boolean wasNoPhysics = player.noPhysics;
         moveGrounded = moved.onGround();
         Vec3 request = moved.onGround() && moved.displacement().y <= 0 ? moved.displacement().add(0, -STICK_PROBE, 0) : moved.displacement();
         try {
+            player.noPhysics = wasNoPhysics || Climb.vaultActive && Cast.passableAhead(player.position(), intended);
             player.move(MoverType.SELF, request);
         } finally {
+            player.noPhysics = wasNoPhysics;
             ownCollision = false;
         }
         Vec3 actualMovement = player.position().subtract(positionBeforeMove);
@@ -415,10 +416,12 @@ public final class HumanoidPhysics {
                 && (player.horizontalCollision || player.verticalCollision)
                 && actualMovement.distanceToSqr(moved.displacement()) > COLLISION_EPSILON * COLLISION_EPSILON)
             actual = actualMovement;
-        headBlocked = !plotKicked && intended.y > 0 && intended.y - actual.y > COLLISION_EPSILON;
+        Vec3 shipNormal = plotKicked ? null : Cast.shipNormal(player, boxBeforeMove, intended);
+        boolean shipSlide = shipNormal != null && Math.abs(shipNormal.y) < 1 - BIAS;
+        headBlocked = !plotKicked && !shipSlide && intended.y > 0 && intended.y - actual.y > COLLISION_EPSILON;
 
         // collision response
-        Vec3 normal = plotKicked ? null : collisionNormal(intended, actual);
+        Vec3 normal = plotKicked || shipSlide ? null : collisionNormal(intended, actual);
         boolean wallContact = false;
 
         if (normal != null) {
@@ -471,6 +474,11 @@ public final class HumanoidPhysics {
         }
 
         if (!wallContact) wallContactTime = 0;
+
+        if (shipSlide && working.dot(shipNormal) < 0) {
+            working = working.subtract(shipNormal.scale(working.dot(shipNormal)));
+            target = target.subtract(shipNormal.scale(Math.min(0, target.dot(shipNormal))));
+        }
 
         // late override
         if (velocityOverride != null) {
