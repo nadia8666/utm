@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "spear",
+  "key": {
+    "C": {
+      "item": "utm:spear_core"
+    },
+    "s": {
+      "item": "minecraft:stick"
+    },
+    "l": {
+      "tag": "#minecraft:logs"
+    }
+  },
+  "pattern": [
+    " ls",
+    "lCl",
+    "sl "
+  ],
+  "result": {
+    "count": 1,
+    "id": "utm:wooden_throwing_spear"
+  }
+}

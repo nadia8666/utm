@@ -33,9 +33,7 @@
     "compat.sable.RopeStrandHolderBlockEntityMixin",
     "compat.sable.SpringBlockEntityMixin",
     "compat.sable.SwivelBearingBlockEntityMixin",
-    "compat.sable.SwivelBearingPlateBlockEntityMixin",
-    "compat.spears.SpearsMixin",
-    "compat.spears.SpearsNeoForgeMixin"
+    "compat.sable.SwivelBearingPlateBlockEntityMixin"
   ],
   "client": [
     "AnvilScreenMixin",
@@ -64,6 +62,7 @@
     "compat.gravestone.ObituaryScreenMixin",
     "compat.offroad.WheelMountRendererMixin",
     "compat.sable.SubLevelCarryMixin",
+    "compat.sable.SubLevelStepMixin",
     "compat.showcaseitem$jei.ShowcaseItemMixin",
     "compat.sophisticatedcore.CraftingUpgradeTabMixin",
     "renderer.BacktankArmorLayerMixin",

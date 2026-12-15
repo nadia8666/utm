@@ -18,7 +18,6 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -273,6 +272,12 @@ public class utmTools {
     ).tags(ItemTags.DURABILITY_ENCHANTABLE).handheld();
     //todo: make it have less knockback
     /// spears
+
+    public static final utmItemContainer<ThrowingSpearItem> WOODEN_THROWING_SPEAR = register("wooden_throwing_spear", () -> new ThrowingSpearItem(new Item.Properties()
+            .durability(150)
+            .component(utmDataComponents.THROWING_SPEAR_MODEL, "wooden_throwing_spear")
+            .stacksTo(1), 3.5F, -3.2F)
+    ).tags(ItemTags.VANISHING_ENCHANTABLE, utmTags.ITEM.ADD_SPEAR_RECOVERY, utmTags.ITEM.ADD_SPEAR_THROW, utmTags.ITEM.ADD_SHARPNESS);
 
     public static final utmItemContainer<ThrowingSpearItem> COPPER_THROWING_SPEAR = register("copper_throwing_spear", () -> new ThrowingSpearItem(new Item.Properties()
             .durability(350)

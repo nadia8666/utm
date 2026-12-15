@@ -120,12 +120,13 @@ public class utmItems {
             PARTICASE = register("particase", new Item.Properties().stacksTo(1)).generated(),
             ELECTRASE = register("electrase", new Item.Properties().stacksTo(1)).generated(),
             POSITRASE = register("positrase", new Item.Properties().stacksTo(1)).generated(),
-            BLAPIS_BLAZULI = register("blapis_blazuli", new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().nutrition(-5).saturationModifier(-2).build()).rarity(utmRarities.BLUE.getValue())).generated();
+            BLAPIS_BLAZULI = register("blapis_blazuli", new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().nutrition(-5).saturationModifier(-2).build()).rarity(utmRarities.BLUE.getValue())).generated(),
+            SPEAR_CORE = register("spear_core", new Item.Properties().stacksTo(8)).generated();
 
 
     // apples
     public static final utmItemContainer<Item> ANCIENT_APPLE = register("ancient_apple",
-                    new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().nutrition(2).saturationModifier(2).build())).generated(),
+            new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().nutrition(2).saturationModifier(2).build())).generated(),
             BIOME_APPLE = register("biome_apple",
                     new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().nutrition(2).saturationModifier(2).build())).generated(),
             PROGRESSION_APPLE = register("progression_apple",
@@ -139,7 +140,7 @@ public class utmItems {
             CORRECTIVE_APPLE = register("corrective_apple", //needs mystic
                     new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().nutrition(2).saturationModifier(2).build()).rarity(utmRarities.MYSTIC.getValue())).generated(),
             TOOL_APPLE = register("tool_apple",
-                   new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().nutrition(2).saturationModifier(2).build())).generated(),
+                    new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().nutrition(2).saturationModifier(2).build())).generated(),
             ARMOR_APPLE = register("armor_apple",
                     new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().nutrition(2).saturationModifier(2).build())).generated(),
             AUGMENTATION_APPLE = register("augmentation_apple", // needs mystic

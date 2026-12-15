@@ -23,9 +23,9 @@ public class utmServerConfig {
         BUILDER.pop();
 
         BUILDER.push("server_physics");
-        ION_THRUSTER_FORCE = BUILDER.defineInRange("ionThrusterForce", 125, 0, 1500);
-        LIQUID_THRUSTER_FORCE = BUILDER.defineInRange("liquidThrusterForce", 850, 0, 4000);
-        SOLID_THRUSTER_FORCE = BUILDER.defineInRange("solidThrusterForce", 1670, 0, 14000);
+        ION_THRUSTER_FORCE = BUILDER.defineInRange("ionThrusterForce", 500, 0, 4000);
+        LIQUID_THRUSTER_FORCE = BUILDER.defineInRange("liquidThrusterForce", 2850, 0, 8000);
+        SOLID_THRUSTER_FORCE = BUILDER.defineInRange("solidThrusterForce", 4800, 0, 14000);
         PARKOUR_ENABLED = BUILDER.define("parkourEnabled", true);
         BUILDER.pop();
 

@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-13T18:36:37.802725489	Tags for minecraft:item mod id utm
+// 1.21.1	2026-12-14T17:28:07.7359264	Tags for minecraft:item mod id utm
 96838609d2e28c88dcd55c76096fa0c6cab38f56 data/c/tags/item/buckets.json
 7dfbf642abdcbdec79c098af2fa34d641640952a data/c/tags/item/enchantables.json
 869fc27cba192921704fb867148e1b1ddbc10b6c data/c/tags/item/music_discs.json
@@ -17,7 +17,7 @@ ef7c1774389e3ee78f9dfda51ac1816ff3411bf4 data/minecraft/tags/item/enchantable/fi
 2e6070e8a11cb15e3a939b93ed32d846d597427d data/minecraft/tags/item/enchantable/mining.json
 f227975eaf1956e2c82fa940a8a696e830fac972 data/minecraft/tags/item/enchantable/mining_loot.json
 b178b2e6604e5dba80ea213de9f0b0cd9798bbed data/minecraft/tags/item/enchantable/sword.json
-07f17e27f28bb5c9ef7a6981d495b2e956ca98e1 data/minecraft/tags/item/enchantable/vanishing.json
+a2e60e0716629c1927c16a716a87b606e1ba19a5 data/minecraft/tags/item/enchantable/vanishing.json
 077eb469625f5c2456e189d6154639f725ae3837 data/minecraft/tags/item/enchantable/weapon.json
 629d671c50d237f7b2cde7ba81253d6738de831c data/minecraft/tags/item/foot_armor.json
 15f4c17651ac1e1b6f1d573769989f0000684f65 data/minecraft/tags/item/head_armor.json
@@ -26,16 +26,16 @@ b178b2e6604e5dba80ea213de9f0b0cd9798bbed data/minecraft/tags/item/enchantable/sw
 b64e1f68795c6ed04e99d1b4b76c5f54201b74f7 data/minecraft/tags/item/pickaxes.json
 98da6b0748decfc17f02fa4fe8cc27a1aae0de38 data/minecraft/tags/item/shovels.json
 633d49b0dc114160af29fbab1a1333cd29c270f7 data/minecraft/tags/item/swords.json
-1ce4e06e062979db32ba844b3c947f681546b641 data/minecraft/tags/item/trim_templates.json
 88faf69da4999059c00ab05b58941720889fcb44 data/minecraft/tags/item/trimmable_armor.json
+1ce4e06e062979db32ba844b3c947f681546b641 data/minecraft/tags/item/trim_templates.json
 ccd01a8f156609193ca6d7085de162e500688c8d data/utm/tags/item/add_flame.json
 b398b89903577f6b35a14764ea3551f5f950d3a6 data/utm/tags/item/add_looting.json
 0aa63e91d5b719a4dad4b7f2802ef031d5f0c527 data/utm/tags/item/add_mending.json
 ccd01a8f156609193ca6d7085de162e500688c8d data/utm/tags/item/add_multishot.json
 67959fef42e5d4ef05ea7312495f5b76ea6a3080 data/utm/tags/item/add_piercing.json
 ccd01a8f156609193ca6d7085de162e500688c8d data/utm/tags/item/add_power.json
-129891454b9eed21952fd2c0f6e4b95fdec20743 data/utm/tags/item/add_sharpness.json
-129891454b9eed21952fd2c0f6e4b95fdec20743 data/utm/tags/item/add_spear_recovery.json
-07f17e27f28bb5c9ef7a6981d495b2e956ca98e1 data/utm/tags/item/add_spear_throw.json
+a6576dddd05bdcbe9dbb5d22d8af16fb98e4c0cc data/utm/tags/item/add_sharpness.json
+a6576dddd05bdcbe9dbb5d22d8af16fb98e4c0cc data/utm/tags/item/add_spear_recovery.json
+a2e60e0716629c1927c16a716a87b606e1ba19a5 data/utm/tags/item/add_spear_throw.json
 02c9e00a1aa3ebe3219852355d43efb3241022ab data/utm/tags/item/add_unbreaking.json
 1ce4e06e062979db32ba844b3c947f681546b641 data/utm/tags/item/elytra_trim_templates.json
