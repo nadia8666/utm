@@ -29,6 +29,7 @@ public class utmModels {
     public static final PartialModel ARID_TRIDENT_E = PartialModel.of(utm.key("item/arid_trident_glow"));
 
     public static final Map<String, PartialModel> THROWING_SPEAR_MODELS = new HashMap<>();
+    public static final PartialModel WOODEN_THROWING_SPEAR = throwingSpear("wooden_throwing_spear");
     public static final PartialModel COPPER_THROWING_SPEAR = throwingSpear("copper_throwing_spear");
     public static final PartialModel NETHERITE_THROWING_SPEAR = throwingSpear("netherite_throwing_spear");
     public static final PartialModel TNT_THROWING_SPEAR = throwingSpear("tnt_throwing_spear");

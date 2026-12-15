@@ -146,7 +146,7 @@ public class SolidThrusterBlockEntity extends SmartBlockEntity implements BlockE
                     if (!level.isClientSide()) {
                         boolean isInvalid = !level.getBlockState(block).is(utmTags.BLOCK.SOLID_ROCKET_FUEL);
 
-                        TICKS_ELAPSED = (TICKS_ELAPSED + 1) % 100;
+                        TICKS_ELAPSED = (TICKS_ELAPSED + 1) % 225;
                         if (TICKS_ELAPSED == 0 || isInvalid)
                             if (level.setBlock(block, Blocks.AIR.defaultBlockState(), 3) || isInvalid)
                                 FUEL.remove(block);
