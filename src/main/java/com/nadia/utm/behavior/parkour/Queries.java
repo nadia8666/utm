@@ -111,7 +111,7 @@ public final class Queries {
     }
 
     private static boolean climbRayCheck(Cast.Hit hit) {
-        return hit.hit() && hit.normal().y > -0.4 && hit.normal().y < 0.2;
+        return hit.hit();
     }
 
     // conditions
@@ -196,8 +196,7 @@ public final class Queries {
             }
 
             double dot2 = sideWall.normal().dot(d.dir);
-            if (sideWall.normal().y < 0.3
-                    && sideWall.normal().y > -0.15
+            if (Math.abs(sideWall.normal().y) < Wallrun.MAX_RUN_TILT
                     && Math.abs(dot2) < 0.75
                     && (sideWall.normal().dot(Wallrun.lastRunNormal) < Wallrun.MIN_ANGLE_CHANGE || Wallrun.lastRunNormal.length() == 0)) {
                 return new Response(Kind.WALLRUN, sideWall, isLeft, null, d.dir, 0);

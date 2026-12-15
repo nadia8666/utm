@@ -20,6 +20,9 @@ public final class Wallrun {
     public static final double MAX_PUSH_TIME = 0.4;
     public static final double MIN_PUSH_TIME = 0.3125;
     public static final double MIN_ANGLE_CHANGE = Math.cos(Math.toRadians(5));
+    public static final double MAX_CLIMB_TILT = Math.sin(Math.toRadians(10));
+    public static final double MAX_RUN_TILT = Math.sin(Math.toRadians(20));
+    private static final int BODY_SAMPLES = 4;
     public static final double ANGLE_CUTOFF = Math.cos(Math.toRadians(60));
     public static final double BOUNCE_WINDOW = 0.2;
     public static final double COYOTE_TIME = 1.0 / 20.0;
@@ -123,7 +126,7 @@ public final class Wallrun {
         boolean aboveFall = Actor.velocity.y > Actor.PARKOUR_FALLING_THRESHOLD;
         boolean withinGrace = Actor.timeFalling <= Actor.MAX_TIME_FALLING_TO_WALLCLIMB;
         boolean enoughAmmo = Actor.ammoWallclimb > 0;
-        boolean withinAngle = hit.normal().y < 0.25 && hit.normal().y > -0.05;
+        boolean withinAngle = Math.abs(hit.normal().y) < MAX_CLIMB_TILT;
         boolean differentWall = hit.normal().dot(lastClimbNormal) < MIN_ANGLE_CHANGE || lastClimbNormal.length() == 0;
 
         return enoughAmmo && aboveFall && (Dash.airActive || withinGrace) && withinAngle && differentWall;
@@ -314,6 +317,21 @@ public final class Wallrun {
         Dash.airActive = false;
     }
 
+    private static double bodyClearance(LocalPlayer p, Vec3 rayPos, double marginBack, double fullMargin, double rise) {
+        double feet = -Actor.rootHeight(p);
+        double head = feet + p.getBbHeight();
+        double halfDepth = HALF_WIDTH * (Math.abs(normal.x) + Math.abs(normal.z));
+        double clearance = 0;
+
+        for (int i = 0; i <= BODY_SAMPLES; i++) {
+            double height = feet + (head - feet) * i / BODY_SAMPLES + Math.max(0, rise);
+            Cast.Hit hit = Cast.ray(rayPos.add(0, height, 0), normal.scale(-fullMargin));
+            if (hit.hit() && Math.abs(hit.normal().y) < MAX_RUN_TILT)
+                clearance = Math.max(clearance, marginBack - hit.length() + halfDepth + WALL_SKIN);
+        }
+        return clearance;
+    }
+
     public static void step(LocalPlayer p) {
         double now = FixedSim.time;
 
@@ -347,6 +365,7 @@ public final class Wallrun {
         double distanceOffWall = lateral ? 1.85 * S : (speed > 26 * S ? 1.5 * S : 1 * S);
         if (!lateral) distanceOffWall += adjustDistance;
         distanceOffWall = Math.max(distanceOffWall, HALF_WIDTH + WALL_SKIN);
+        distanceOffWall = Math.max(distanceOffWall, bodyClearance(p, rayPos, marginBack, fullMargin, velY * delta));
 
         Vec3 physicalPos = root.add(normal.scale(marginBack - distanceOffWall));
         Cast.Hit physicalCast = Cast.ray(physicalPos, normal.scale(-fullMargin));
@@ -358,7 +377,7 @@ public final class Wallrun {
         timeColliding = sideColliding ? timeColliding + delta : 0;
 
         boolean isClear = lateral ? timeColliding < 0.2 : (upEx.hit() || upCast.hit());
-        boolean notTooTilted = casted.normal().y < 0.3 && casted.normal().y > -0.15;
+        boolean notTooTilted = Math.abs(casted.normal().y) < (lateral ? MAX_RUN_TILT : MAX_CLIMB_TILT);
         boolean tooSlow = (!lateral || Math.abs(velX) < 1 * S) && Math.hypot(velX, velY) < 5 * S && currentTick > 0.2;
         boolean withinDuration = currentTick < duration;
         boolean clutching = !lateral && timeHanging < MAX_HANG_TIME;

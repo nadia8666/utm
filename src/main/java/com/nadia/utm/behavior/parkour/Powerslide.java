@@ -87,7 +87,7 @@ public final class Powerslide {
                 current.minX, current.minY, current.minZ,
                 current.maxX, current.minY + standingHeight, current.maxZ
         );
-        return !Cast.boxFree(player, standing);
+        return !Cast.leaningBoxFree(player, standing);
     }
 
     private static void refreshHitbox() {

@@ -19,6 +19,8 @@ public final class Climb {
     public static final double MAX_VAULT_GRACE = 1.5;
     public static final double VAULT_SNAP = 0.05 * S;
     private static final double VAULT_MAX_THICKNESS = 0.3;
+    private static final int LANDING_LIFTS = 4;
+    private static final double LANDING_LIFT = 0.1;
     public static final double VAULT_MIN_SPEED = 16 * S;
     public static final boolean ENABLED = true;
     public static final double PATH_SPEED = 30 * S;
@@ -181,7 +183,13 @@ public final class Climb {
         boolean ledge = "Wide".equals(resolved) || "Narrow".equals(resolved);
         if (ledge && landing.y - Actor.rootHeight(p) - p.getY() <= Actor.scaledHeight(p, SINGLE_BLOCK_RISE))
             return null;
-        if (sweep && !Cast.pathFree(p, Actor.rootPos(p), landing)) return null;
+        if (sweep) {
+            int lift = 0;
+            while (!Cast.pathFree(p, Actor.rootPos(p), landing)) {
+                if (++lift > LANDING_LIFTS) return null;
+                landing = landing.add(0, LANDING_LIFT, 0);
+            }
+        }
 
         return new Plan(resolved, hole, landing, sweep);
     }
@@ -225,14 +233,15 @@ public final class Climb {
             down = Cast.ray(pos.add(up.scale(height)).subtract(normal.scale(marginBack + minThickness + offset)),
                     up.scale(-(height + 0.5 * S * heightScale)));
 
-            if (down.hit()) {
+            if (down.hit() && down.normal().y >= Cast.MIN_FLOOR_NORMAL) {
                 floorSpace = Cast.ray(down.pos().add(0, 0.5 * S * heightScale, 0).add(normal.scale(offset)),
                         normal.scale(-marginFront));
-                if (!floorSpace.hit()) break;
+                if (!floorSpace.hit() || floorSpace.normal().y >= Cast.MIN_FLOOR_NORMAL) break;
             }
         }
 
-        if (down != null && down.hit() && floorSpace != null && !floorSpace.hit()) {
+        if (down != null && down.hit() && down.normal().y >= Cast.MIN_FLOOR_NORMAL && floorSpace != null
+                && (!floorSpace.hit() || floorSpace.normal().y >= Cast.MIN_FLOOR_NORMAL)) {
             String resolved = type != null ? type : (Actor.velocity.y > 0 ? "Narrow" : "Wide");
             Args args = new Args(down.pos().add(normal.scale(minThickness)), normal.scale(-1), resolved, originDir);
             return viable(args) ? args : null;
