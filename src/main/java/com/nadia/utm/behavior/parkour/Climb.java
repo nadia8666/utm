@@ -351,6 +351,10 @@ public final class Climb {
         anim.safeStop();
         anim.play(anim == AnimationList.FASTMANTLE ? 0.05f : 0.1f, 1, (float) animSpeed, (float) skipTime);
 
+        Sounds.play("grab1", 0.5f, Sounds.vary(1, 0.05));
+        Sounds.play("grab2", 0.75f, Sounds.vary(1.1, 0.05));
+        Sounds.cloth(0.075, 0.5f);
+
         pendingAnim = anim;
         pendingFadeOut = fadeOut;
         animFinished = false;
@@ -453,6 +457,7 @@ public final class Climb {
         p.setOnGround(false);
         Actor.jumpingTime = FixedSim.time;
         Actor.lastVaultJump = FixedSim.time;
+        Sounds.jump(Actor.velocity.y);
         AnimationList.MONKEYVAULT.stop(0.35f);
         AnimationList.SPRINGBOARD.play(0.2f);
         Actor.speedBoost();
@@ -487,6 +492,8 @@ public final class Climb {
         Actor.ammoJump = false;
         Actor.speedBoost();
         Actor.resetAmmo();
+        Sounds.play("grab2");
+        Sounds.play("cloth", 0.5f, Sounds.vary(1, 0.1));
     }
 
     private static void stepVault(LocalPlayer p) {
@@ -502,6 +509,7 @@ public final class Climb {
 
             vaultActive = false;
             Actor.jumpingTime = -1;
+            Sounds.play("cloth", 0.5f, Sounds.vary(1, 0.1));
 
             if (Binds.isDown(Binds.Bind.UPMOVE) && vaultHips != null && vaultHips.hit())
                 vaultJump(p, vaultDir, vaultSpeed);

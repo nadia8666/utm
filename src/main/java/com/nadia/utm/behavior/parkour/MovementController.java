@@ -33,6 +33,7 @@ public class MovementController {
         Landing.reset();
         Queries.reset();
         Coil.reset();
+        Sounds.reset();
         ActorAnimation.reset();
     }
 
@@ -54,6 +55,7 @@ public class MovementController {
         Climb.step(bound);
         Wallrun.step(bound);
         Coil.step(bound);
+        Sounds.step(bound);
 
         ParkourMovement.prePhysics(mc, bound);
         HumanoidPhysics.step(bound);

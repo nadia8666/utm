@@ -50,6 +50,366 @@
     ],
     "subtitle": "jukebox_song.utm.woods"
   },
+  "parkour.cloth": {
+    "sounds": [
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/cloth_1"
+      },
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/cloth_2"
+      },
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/cloth_3"
+      },
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/cloth_4"
+      },
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/cloth_5"
+      },
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/cloth_6"
+      },
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/cloth_7"
+      },
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/cloth_8"
+      },
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/cloth_9"
+      },
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/cloth_10"
+      },
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/cloth_11"
+      },
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/cloth_12"
+      },
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/cloth_13"
+      },
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/cloth_14"
+      },
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/cloth_15"
+      }
+    ]
+  },
+  "parkour.fast_wind": {
+    "sounds": [
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/fast_wind"
+      }
+    ]
+  },
+  "parkour.grab1": {
+    "sounds": [
+      {
+        "attenuation_distance": 14,
+        "name": "utm:parkour/grab1"
+      }
+    ]
+  },
+  "parkour.grab2": {
+    "sounds": [
+      {
+        "attenuation_distance": 14,
+        "name": "utm:parkour/grab2"
+      }
+    ]
+  },
+  "parkour.hard": {
+    "sounds": [
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/hard_1"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/hard_2"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/hard_3"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/hard_4"
+      }
+    ]
+  },
+  "parkour.jump": {
+    "sounds": [
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_1"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_2"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_3"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_4"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_5"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_6"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_7"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_8"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_9"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_10"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_11"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_12"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_13"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_14"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_15"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_16"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_17"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_18"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_19"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_20"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_21"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_22"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_23"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/jump_24"
+      }
+    ]
+  },
+  "parkour.land": {
+    "sounds": [
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/land_1"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/land_2"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/land_3"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/land_4"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/land_5"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/land_6"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/land_7"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/land_8"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/land_9"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/land_10"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/land_11"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/land_12"
+      }
+    ]
+  },
+  "parkour.land_hard": {
+    "sounds": [
+      {
+        "attenuation_distance": 42,
+        "name": "utm:parkour/land_hard"
+      }
+    ]
+  },
+  "parkour.perfect_landing": {
+    "sounds": [
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/perfect_landing"
+      }
+    ]
+  },
+  "parkour.precise_landing": {
+    "sounds": [
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/precise_landing"
+      }
+    ]
+  },
+  "parkour.roll": {
+    "sounds": [
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/roll"
+      }
+    ]
+  },
+  "parkour.slide": {
+    "sounds": [
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/slide_1"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/slide_2"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/slide_3"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/slide_4"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/slide_5"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/slide_6"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/slide_7"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/slide_8"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/slide_9"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/slide_10"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/slide_11"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/slide_12"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/slide_13"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/slide_14"
+      }
+    ]
+  },
+  "parkour.slow_wind": {
+    "sounds": [
+      {
+        "attenuation_distance": 28,
+        "name": "utm:parkour/slow_wind"
+      }
+    ]
+  },
   "pkfrs": {
     "sounds": [
       "utm:sfx/pkfirebegin"

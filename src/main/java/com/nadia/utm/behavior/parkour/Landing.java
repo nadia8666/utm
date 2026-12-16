@@ -127,6 +127,16 @@ public final class Landing {
             if (rawDamage >= 100) damage = rawDamage;
             if (p.isInWater()) damage = Math.min(damage, 100) * 0.25;
 
+            if (studsFallen > 2) {
+                Sounds.play("land");
+                if (studsFallen > 40) Sounds.play("hard");
+            }
+            if ("roll".equals(type)) Sounds.play("roll");
+            if ("fours".equals(type)) Sounds.play("cloth", 2, Sounds.vary(1, 0.1));
+            if ("hard".equals(type) || damage >= health) Sounds.play("land_hard");
+            else if (prepMs < MS_PRECISE && studsFallen > MIN_LANDING_HEIGHT)
+                Sounds.play(prepMs < MS_PERFECT ? "perfect_landing" : "precise_landing");
+
             if (damage > 0) Actor.incSpeed(-3 * S);
 
             if ("hard".equals(type)) Actor.setSpeed(Actor.BASE_SPEED);

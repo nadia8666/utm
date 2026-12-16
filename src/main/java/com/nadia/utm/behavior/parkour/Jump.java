@@ -147,6 +147,7 @@ public final class Jump {
         double targetY = Actor.clamp(jumpStrength, 0, Math.max(maxAdditively, entryVelocity.y));
 
         Actor.setVelocity(new Vec3(target.x, targetY, target.z));
+        Sounds.jump(targetY);
         Binds.clearSticky(Binds.Bind.UPMOVE);
 
         boolean leftFoot = Actor.jumpPhase.equals("left");

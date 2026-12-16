@@ -1,5 +1,6 @@
 package com.nadia.utm.server;
 
+import com.nadia.utm.client.animation.AnimationController;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.utmEventHost;
 import com.nadia.utm.networking.payloads.AnimationPayload;
@@ -66,11 +67,10 @@ public final class AnimationServer {
         utmNetworking.addCallback(() -> utmNetworking.REGISTRAR.playBidirectional(
                 AnimationPayload.TYPE, AnimationPayload.STREAM_CODEC,
                 (payload, context) -> {
-                    if (context.flow().isServerbound()) {
+                    if (context.flow().isServerbound())
                         context.enqueueWork(() -> relay(payload, context.player()));
-                    } else {
-                        context.enqueueWork(() -> com.nadia.utm.client.animation.AnimationController.applyRemote(payload.player(), payload.operators()));
-                    }
+                    else
+                        context.enqueueWork(() -> AnimationController.applyRemote(payload.player(), payload.operators()));
                 }
         ));
 

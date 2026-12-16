@@ -1,5 +1,6 @@
 package com.nadia.utm.datagen.providers;
 
+import com.nadia.utm.registry.sound.ParkourSound;
 import com.nadia.utm.registry.sound.utmSounds;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -64,5 +65,14 @@ public class utmSoundDefsProvider extends SoundDefinitionsProvider {
         add(utmSounds.BAPPLE, SoundDefinition.definition().with(
                 sound("utm:sfx/bapple")
         ).subtitle("subtitles.utm.bapple"));
+
+        for (ParkourSound parkour : ParkourSound.ALL.values()) {
+            SoundDefinition definition = SoundDefinition.definition();
+            for (int i = 1; i <= parkour.variants(); i++) {
+                String file = parkour.variants() == 1 ? parkour.name() : parkour.name() + "_" + i;
+                definition.with(sound("utm:parkour/" + file).attenuationDistance(parkour.range()));
+            }
+            add(parkour.event(), definition);
+        }
     }
 }

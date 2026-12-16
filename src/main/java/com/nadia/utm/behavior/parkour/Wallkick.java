@@ -37,6 +37,7 @@ public final class Wallkick {
 
         Actor.setVelocity(new Vec3(velocity.x, UP_MOMENTUM, velocity.z));
         Actor.speedBoost();
+        Sounds.cloth(0.05, 0.75f);
 
         AnimationList.safeStopType(AnimationDef.AnimType.AIR);
         AnimationList.WALLKICK_BACK.play(0.1f);

@@ -5,6 +5,7 @@ import com.nadia.utm.registry.item.tool.utmTools;
 import com.nadia.utm.utm;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ElytraModel;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -25,7 +26,7 @@ import java.util.WeakHashMap;
 
 import static com.nadia.utm.client.renderer.glint.utmGlintContainer.*;
 
-public class NetherytraLayer<T extends AbstractClientPlayer, M extends net.minecraft.client.model.PlayerModel<T>>
+public class NetherytraLayer<T extends AbstractClientPlayer, M extends PlayerModel<T>>
         extends ElytraLayer<T, M> {
 
     private final ElytraModel<T> elytraModel;

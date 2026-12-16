@@ -9,6 +9,7 @@ import com.nadia.utm.registry.item.tool.utmTools;
 import dev.ryanhcode.sable.companion.SableCompanion;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -226,7 +227,7 @@ public class ThrownSpearEntity extends AbstractArrow {
         float[] damage = {0.0F};
 
         ItemAttributeModifiers modifiers = COPY_STACK.getOrDefault(
-                net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,
+                DataComponents.ATTRIBUTE_MODIFIERS,
                 ItemAttributeModifiers.EMPTY
         );
 
