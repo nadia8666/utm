@@ -1,8 +1,8 @@
 package com.nadia.utm.client.animation;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.nadia.utm.behavior.parkour.MovementController;
 import com.nadia.utm.config.utmClientConfig;
+import com.nadia.utm.config.utmServerConfig;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -18,7 +18,7 @@ public final class FirstPersonBody {
     public static boolean hideLegs = false;
 
     public static boolean enabled(Minecraft mc) {
-        if (mc.player == null || !MovementController.enabled()) return false;
+        if (mc.player == null || !utmServerConfig.parkourEnabled()) return false;
         if (!utmClientConfig.ANIMATION_SYSTEM.getAsBoolean() || !utmClientConfig.FIRST_PERSON_BODY.getAsBoolean())
             return false;
         if (!mc.options.getCameraType().isFirstPerson()) return false;

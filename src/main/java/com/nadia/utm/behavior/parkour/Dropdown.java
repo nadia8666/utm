@@ -30,13 +30,13 @@ public final class Dropdown {
         active = false;
         did = false;
         powerslideEntry = false;
-        HumanoidPhysics.disableGrounding = false;
+        Physics.disableGrounding = false;
     }
 
     public static void stop(boolean stopAnim) {
         if (stopAnim) AnimationList.DROPDOWN.safeStop();
 
-        HumanoidPhysics.disableGrounding = false;
+        Physics.disableGrounding = false;
         active = false;
         did = false;
         powerslideEntry = false;
@@ -53,9 +53,9 @@ public final class Dropdown {
         startPos = Actor.rootPos(p);
         phase = Phase.SLIDE;
 
-        HumanoidPhysics.disableGrounding = true;
+        Physics.disableGrounding = true;
         AnimationList.DROPDOWN.play(0.1f);
-        Humanoid.state = Humanoid.State.FALLING;
+        Actor.state = Actor.State.FALLING;
         Actor.ground = false;
         did = true;
     }
@@ -71,7 +71,7 @@ public final class Dropdown {
         }
 
         if (phase == Phase.SLIDE) {
-            if (!did || !HumanoidPhysics.disableGrounding) {
+            if (!did || !Physics.disableGrounding) {
                 stop(false);
                 return;
             }
@@ -79,8 +79,8 @@ public final class Dropdown {
             Vec3 root = Actor.rootPos(p);
             double dot = dir.dot(root.subtract(dropPos));
 
-            HumanoidPhysics.setVelocity2(entryHSpeed);
-            Humanoid.velocity = entryHSpeed;
+            Physics.setVelocity2(entryHSpeed);
+            Actor.bodyVelocity = entryHSpeed;
             Actor.velocity = entryHSpeed;
 
             double alpha = root.distanceTo(dropPos) / Math.max(startPos.distanceTo(dropPos), 1.0E-6);
@@ -90,7 +90,7 @@ public final class Dropdown {
             if (now - start > DURATION || dot > 0) {
                 lastDropdown = now;
                 Actor.setVelocity(entryHSpeed.subtract(0, 8 * S, 0));
-                Humanoid.state = Humanoid.State.FALLING;
+                Actor.state = Actor.State.FALLING;
                 fallStart = now;
                 phase = Phase.FALL;
             }

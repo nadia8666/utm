@@ -1,6 +1,6 @@
 package com.nadia.utm.mixin.compat.sable;
 
-import com.nadia.utm.behavior.parkour.HumanoidPhysics;
+import com.nadia.utm.behavior.parkour.Physics;
 import dev.ryanhcode.sable.sublevel.entity_collision.SubLevelEntityCollision;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -11,6 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class SubLevelStepMixin {
     @Inject(method = "tryStepUp", at = @At("HEAD"), cancellable = true)
     private static void utm$ownStepUp(CallbackInfoReturnable<Boolean> cir) {
-        if (HumanoidPhysics.ownCollision) cir.setReturnValue(false);
+        if (Physics.ownCollision) cir.setReturnValue(false);
     }
 }

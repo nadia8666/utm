@@ -3,8 +3,8 @@ package com.nadia.utm.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.nadia.utm.behavior.parkour.MovementController;
 import com.nadia.utm.client.animation.ItemAnimation;
+import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.registry.attribute.utmAttributes;
 import com.nadia.utm.registry.item.tool.utmTools;
 import net.minecraft.client.player.LocalPlayer;
@@ -46,7 +46,7 @@ public abstract class LivingEntityMixin extends Entity {
 
     @Inject(method = "releaseUsingItem", at = @At("HEAD"))
     private void utm$releaseItemUse(CallbackInfo ci) {
-        if ((Object) this instanceof LocalPlayer player && MovementController.enabled()) {
+        if ((Object) this instanceof LocalPlayer player && utmServerConfig.parkourEnabled()) {
             ItemAnimation.releasingUse = true;
         }
     }

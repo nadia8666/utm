@@ -1,6 +1,6 @@
 package com.nadia.utm.mixin;
 
-import com.nadia.utm.behavior.parkour.HumanoidVisual;
+import com.nadia.utm.behavior.parkour.Visual;
 import com.nadia.utm.client.animation.AnimationController;
 import com.nadia.utm.registry.attribute.utmAttributes;
 import net.minecraft.client.Camera;
@@ -48,7 +48,7 @@ public abstract class CameraHeadMixin {
         Vec3 offset = AnimationController.cameraOffset(player, partialTick);
         if (offset == null) offset = Vec3.ZERO;
 
-        double duck = HumanoidVisual.cameraDuck();
+        double duck = Visual.cameraDuck();
         if (offset.lengthSqr() < 1.0E-8 && duck <= 0) return;
 
         Vec3 base = getPosition();

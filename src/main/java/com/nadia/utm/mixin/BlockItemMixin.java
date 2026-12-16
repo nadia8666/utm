@@ -1,7 +1,7 @@
 package com.nadia.utm.mixin;
 
-import com.nadia.utm.behavior.parkour.MovementController;
 import com.nadia.utm.behavior.parkour.PlacedBoxes;
+import com.nadia.utm.config.utmServerConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class BlockItemMixin {
     @Inject(method = "canPlace", at = @At("RETURN"), cancellable = true)
     private void utm$place(BlockPlaceContext context, BlockState state, CallbackInfoReturnable<Boolean> cir) {
-        if (!MovementController.enabled()) return;
+        if (!utmServerConfig.parkourEnabled()) return;
 
         Player player = context.getPlayer();
         if (player == null) return;

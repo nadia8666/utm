@@ -1,8 +1,9 @@
 package com.nadia.utm.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import com.nadia.utm.behavior.parkour.MovementController;
+import com.nadia.utm.behavior.parkour.Actor;
 import com.nadia.utm.client.animation.ItemAnimation;
+import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.networking.payloads.LesserAtkCooldownPayload;
 import com.nadia.utm.networking.payloads.MyAwesomeKarkParticlePayload;
 import com.nadia.utm.networking.payloads.Sword2AttackPayload;
@@ -44,13 +45,13 @@ public class MinecraftMixin {
 
     @Inject(method = "startAttack", at = @At("HEAD"))
     private void utm$beginAttack(CallbackInfoReturnable<Boolean> cir) {
-        if (MovementController.enabled() && player != null) ItemAnimation.beginAttack(player);
+        if (utmServerConfig.parkourEnabled() && player != null) ItemAnimation.beginAttack(player);
     }
 
     @Inject(method = "startAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;attack(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;)V"))
     public void utm$parkourAttack(CallbackInfoReturnable<Boolean> cir) {
-        LocalPlayer localPlayer = MovementController.bound;
-        if (MovementController.enabled() && localPlayer != null)
+        LocalPlayer localPlayer = Actor.bound;
+        if (utmServerConfig.parkourEnabled() && localPlayer != null)
             ItemAnimation.onAttack(localPlayer.getMainHandItem(), localPlayer.getAttackStrengthScale(0f) >= 1f);
     }
 
@@ -61,7 +62,7 @@ public class MinecraftMixin {
 
     @Inject(method = "startUseItem", at = @At("HEAD"))
     private void utm$beginItemUse(CallbackInfo ci) {
-        if (MovementController.enabled() && player != null) ItemAnimation.beginUse(player);
+        if (utmServerConfig.parkourEnabled() && player != null) ItemAnimation.beginUse(player);
     }
 
     @Inject(method = "startUseItem", at = @At("RETURN"))

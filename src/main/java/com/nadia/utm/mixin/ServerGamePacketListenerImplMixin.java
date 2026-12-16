@@ -1,6 +1,6 @@
 package com.nadia.utm.mixin;
 
-import com.nadia.utm.behavior.parkour.MovementController;
+import com.nadia.utm.config.utmServerConfig;
 import dev.ryanhcode.sable.mixinterface.entity.entities_stick_sublevels.player.ServerboundMovePlayerPacketExtension;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
@@ -29,7 +29,7 @@ public class ServerGamePacketListenerImplMixin {
 
     @Inject(method = "handleMovePlayer", at = @At("HEAD"), cancellable = true)
     public void utm$movePlayer(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
-        if (!MovementController.enabled()) return;
+        if (!utmServerConfig.parkourEnabled()) return;
 
         ServerGamePacketListenerImpl sgpl = (ServerGamePacketListenerImpl) (Object) this;
         ServerPlayer player = sgpl.player;

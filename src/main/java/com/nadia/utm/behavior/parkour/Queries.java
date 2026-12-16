@@ -1,5 +1,6 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.nadia.utm.config.utmClientConfig;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
@@ -339,7 +340,7 @@ public final class Queries {
     public static void onUpPressed(LocalPlayer p) {
         if (Actor.parkourIs()) return;
 
-        if (!Settings.autoParkour) {
+        if (!utmClientConfig.AUTO_PARKOUR.get()) {
             Response r = queryUp(p, null, true);
             if (r != null && Binds.isDown(Binds.Bind.UPMOVE)) execute(p, r);
             return;

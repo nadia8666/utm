@@ -3,6 +3,7 @@ package com.nadia.utm.behavior.parkour;
 import com.nadia.utm.client.animation.AnimHandle;
 import com.nadia.utm.client.animation.AnimationDef;
 import com.nadia.utm.client.animation.AnimationList;
+import com.nadia.utm.config.utmClientConfig;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
@@ -25,7 +26,7 @@ public final class Wallrun {
     private static final int BODY_SAMPLES = 4;
     public static final double ANGLE_CUTOFF = Math.cos(Math.toRadians(60));
     public static final double BOUNCE_WINDOW = 0.2;
-    public static final double COYOTE_TIME = 1.0 / 20.0;
+    public static final double COYOTE_TIME = 0.1f; // originally 0.05f
     public static final double TIME_TO_WALLBOOST_MAX = 0.25;
     public static final double GROUND_MAX = 0.1;
     public static final boolean ENABLED = true;
@@ -228,11 +229,11 @@ public final class Wallrun {
 
     private static void restoreGroundedState(LocalPlayer p) {
         p.setOnGround(true);
-        HumanoidPhysics.grounded = true;
-        if (Powerslide.active) Humanoid.state = Humanoid.State.SLIDING;
-        else Humanoid.state = Actor.flat(Actor.velocity).lengthSqr() > 1.0E-6
-                ? Humanoid.State.RUNNING
-                : Humanoid.State.IDLE;
+        Physics.grounded = true;
+        if (Powerslide.active) Actor.state = Actor.State.SLIDING;
+        else Actor.state = Actor.flat(Actor.velocity).lengthSqr() > 1.0E-6
+                ? Actor.State.RUNNING
+                : Actor.State.IDLE;
     }
 
     private static void playJumpAnimation(String jumpType, Vec3 dir) {
@@ -270,7 +271,7 @@ public final class Wallrun {
             double velocityStuds = Math.sqrt(2 * Landing.GRAVITY_STUDS * heightStuds);
 
             Actor.setVelocity(new Vec3(0, velocityStuds * S, 0));
-            Humanoid.state = Humanoid.State.FALLING;
+            Actor.state = Actor.State.FALLING;
             Dash.lastWallBoost = FixedSim.time;
             AnimationList.WALLBOOST.play(0.05f);
             return;
@@ -402,18 +403,18 @@ public final class Wallrun {
                 desiresToContinue = false;
                 toWallboost = true;
             } else if (!wantsToWallBoost
-                    && ((Settings.holdToWallClimb && !upPressed) || (!Settings.holdToWallClimb && upSticky))) {
+                    && ((utmClientConfig.HOLD_TO_WALL_CLIMB.get() && !upPressed) || (!utmClientConfig.HOLD_TO_WALL_CLIMB.get() && upSticky))) {
                 desiresToContinue = false;
             }
-        } else if ((Settings.holdToWallRun && !upPressed) || (!Settings.holdToWallRun && upSticky)) {
+        } else if ((utmClientConfig.HOLD_TO_WALL_RUN.get() && !upPressed) || (!utmClientConfig.HOLD_TO_WALL_RUN.get() && upSticky)) {
             desiresToContinue = false;
         }
 
         boolean desiresToJumpOut = lateral
-                ? ((Settings.holdToWallRun && !upPressed) || (!Settings.holdToWallRun && upSticky))
-                : ((Settings.holdToWallClimb && !upPressed) || (!Settings.holdToWallClimb && upSticky));
+                ? ((utmClientConfig.HOLD_TO_WALL_RUN.get() && !upPressed) || (!utmClientConfig.HOLD_TO_WALL_RUN.get() && upSticky))
+                : ((utmClientConfig.HOLD_TO_WALL_CLIMB.get() && !upPressed) || (!utmClientConfig.HOLD_TO_WALL_CLIMB.get() && upSticky));
 
-        if (Settings.autoParkour && currentTick > duration - 0.75) desiresToJumpOut = true;
+        if (utmClientConfig.AUTO_PARKOUR.get() && currentTick > duration - 0.75) desiresToJumpOut = true;
 
         double minVx = Double.NEGATIVE_INFINITY;
         double maxVx = Double.POSITIVE_INFINITY;
@@ -430,7 +431,7 @@ public final class Wallrun {
 
         Cast.Hit downHit = Cast.ray(root, new Vec3(0, -3 * S * heightScale, 0));
         boolean downHitHit = downHit.hit();
-        boolean groundContact = HumanoidPhysics.hasGroundSupport(p);
+        boolean groundContact = Physics.hasGroundSupport(p);
         boolean ground = Actor.ground || downHitHit || groundContact;
         boolean fake = ground;
         boolean autoPogo = false;
@@ -440,7 +441,8 @@ public final class Wallrun {
                 if (now - lastUngroundStart <= GROUND_MAX) {
                     ground = false;
                     downHitHit = false;
-                    if (!Settings.holdToWallRun && Settings.autoPogoEnabled && upSticky) autoPogo = true;
+                    if (!utmClientConfig.HOLD_TO_WALL_RUN.get() && Settings.autoPogoEnabled && upSticky)
+                        autoPogo = true;
                 }
             } else {
                 lastUngroundStart = now;
@@ -472,7 +474,7 @@ public final class Wallrun {
             double desired = inputWall.dot(wallRight(normal));
 
             if (lateral) {
-                double localZ = -Humanoid.localInputVector.z;
+                double localZ = -Actor.localInputVector.z;
                 desired = left ? localZ : -localZ;
                 if (inputWall.length() == 0) desired = left ? -1 : 1;
             }
@@ -649,12 +651,12 @@ public final class Wallrun {
                 AnimationList.BOOSTFAIL.play(0.05f);
                 if (groundContact) restoreGroundedState(p);
             }
-        } else if (desiresToJumpOut || (Settings.autoParkour && currentTick >= duration) || autoPogo) {
+        } else if (desiresToJumpOut || (utmClientConfig.AUTO_PARKOUR.get() && currentTick >= duration) || autoPogo) {
             jumpOut(p);
 
             if (ground || fake) resetNormal();
 
-            if (autoPogo || (!Settings.holdToWallRun && Settings.autoPogoEnabled && fake))
+            if (autoPogo || (!utmClientConfig.HOLD_TO_WALL_RUN.get() && Settings.autoPogoEnabled && fake))
                 scheduledJumpAt = now + 0.025;
         } else {
             end(p);

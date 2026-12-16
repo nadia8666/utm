@@ -3,12 +3,12 @@
 
   "utm.configuration.client_ui": "User Interface",
   "utm.configuration.client_ui.tooltip": "UI options for things that override Minecraft's defaults",
-
+  "utm.configuration.client_parkour": "Parkour Options",
+  "utm.configuration.client_parkour.tooltip": "Personal movement preferences",
   "utm.configuration.client_visual": "Visual Options",
   "utm.configuration.client_visual.tooltip": "Visual rendering changes",
   "utm.configuration.client_animation": "Animation options",
   "utm.configuration.client_animation.tooltip": "Options related to the animations/custom viewmodel",
-
   "utm.configuration.client_compat": "Compatability",
   "utm.configuration.client_compat.tooltip": "Optional compatability features between mods",
 
@@ -17,16 +17,15 @@
 
   "utm.configuration.server_balance": "Balancing Options",
   "utm.configuration.server_balance.tooltip": "you wouldn't...",
-
   "utm.configuration.server_physics": "Physics Options",
   "utm.configuration.server_physics.tooltip": "Change the settings of physics objects",
   "utm.configuration.server_login": "Login Options",
   "utm.configuration.server_login.tooltip": "Change how utm manages login information",
+
   "utm.configuration.section.utm.client.toml": "CLIENT",
   "utm.configuration.section.utm.client.toml.title": "CLIENT",
   "utm.configuration.section.utm.common.toml": "COMMON",
   "utm.configuration.section.utm.common.toml.title": "COMMON",
-
   "utm.configuration.section.utm.server.toml": "SERVER",
   "utm.configuration.section.utm.server.toml.title": "SERVER",
 
@@ -56,6 +55,14 @@
   "utm.configuration.animationSystem.tooltip": "Should player animations be overwritten with parkour animations (only applies with Parkour Enabled)",
   "utm.configuration.firstPersonBody": "First Person Body",
   "utm.configuration.firstPersonBody.tooltip": "Should your legs be visible in first person (only applies with Parkour Enabled)",
+  "utm.configuration.autoParkour": "Auto Parkour",
+  "utm.configuration.autoParkour.tooltip": "Should parkour moves trigger automatically?",
+  "utm.configuration.holdToWallClimb": "Hold To Wallclimb",
+  "utm.configuration.holdToWallClimb.tooltip": "Should jump be held to keep wallclimbing?",
+  "utm.configuration.holdToWallRun": "Hold To Wallrun",
+  "utm.configuration.holdToWallRun.tooltip": "Should jump be held to keep wallrunning?",
+  "utm.configuration.coilLandPowerslide": "Coil Landing Powerslide",
+  "utm.configuration.coilLandPowerslide.tooltip": "Should landing while coiled start a powerslide?",
 
   "block.utm.heavy_metal_anvil": "Heavy-Metal Anvil",
   "block.utm.grate": "Grating",

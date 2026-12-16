@@ -99,7 +99,6 @@ public final class Dash {
                 lastUse = now;
 
                 if (Actor.sliding) {
-                    Humanoid.sliding = false;
                     Sounds.play("roll");
                 }
             }

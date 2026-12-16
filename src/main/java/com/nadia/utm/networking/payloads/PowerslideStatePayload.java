@@ -1,6 +1,6 @@
 package com.nadia.utm.networking.payloads;
 
-import com.nadia.utm.behavior.parkour.Humanoid;
+import com.nadia.utm.behavior.parkour.Actor;
 import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.networking.PacketDef;
 import com.nadia.utm.registry.attribute.utmAttributes;
@@ -36,7 +36,7 @@ public record PowerslideStatePayload(boolean active) implements CustomPacketPayl
         height.removeModifier(HEIGHT_MODIFIER);
         if (active && utmServerConfig.PARKOUR_ENABLED.get()) {
             double currentHeight = player.getDimensions(player.getPose()).height();
-            double multiplier = Humanoid.SCALE / currentHeight - 1;
+            double multiplier = Actor.SCALE / currentHeight - 1;
             height.addTransientModifier(new AttributeModifier(
                     HEIGHT_MODIFIER, multiplier, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
             ));

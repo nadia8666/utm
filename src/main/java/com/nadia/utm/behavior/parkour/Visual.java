@@ -6,7 +6,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public final class HumanoidVisual {
+public final class Visual {
     private static final float BOB_LERP = 0.5f;
 
     private static Vec3 previousPos = null;
@@ -41,8 +41,8 @@ public final class HumanoidVisual {
 
         if (!player.position().equals(appliedPos)) {
             reset(player);
-            HumanoidPhysics.stepOffset = 0;
-            HumanoidPhysics.adoptExternalVelocity(player);
+            Physics.stepOffset = 0;
+            Physics.adoptExternalVelocity(player);
             return;
         }
         if (!player.position().equals(simPos)) player.setPos(simPos);
@@ -50,14 +50,14 @@ public final class HumanoidVisual {
 
     public static void beginStep(LocalPlayer player) {
         previousPos = player.position();
-        previousOffset = HumanoidPhysics.stepOffset;
+        previousOffset = Physics.stepOffset;
         previousBodyYaw = simBodyYaw;
         previousDuck = simDuck;
     }
 
     public static void endStep(LocalPlayer player) {
         simPos = player.position();
-        simOffset = HumanoidPhysics.stepOffset;
+        simOffset = Physics.stepOffset;
         double blend = FixedSim.TICK_DELTA / DUCK_BLEND_TIME;
         boolean duck = lowGapAhead(player) || Powerslide.blockedAbove(player);
         simDuck = Math.clamp(simDuck + (duck ? blend : -blend), 0, 1);

@@ -1,6 +1,7 @@
 package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.client.animation.AnimationList;
+import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.networking.payloads.ParkourSoundPayload;
 import com.nadia.utm.registry.sound.ParkourSound;
 import net.minecraft.client.Minecraft;
@@ -105,7 +106,7 @@ public final class Sounds {
 
         @Override
         public void tick() {
-            if (owner != MovementController.bound || owner.isRemoved() || !MovementController.enabled()) {
+            if (owner != Actor.bound || owner.isRemoved() || !utmServerConfig.parkourEnabled()) {
                 stop();
                 return;
             }

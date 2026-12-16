@@ -37,7 +37,7 @@ public final class Climb {
     public static boolean vaultActive = false;
 
     private static Phase phase = Phase.NONE;
-    private static Humanoid.State endState = Humanoid.State.RUNNING;
+    private static Actor.State endState = Actor.State.RUNNING;
     private static Vec3 exitVelocity = Vec3.ZERO;
     private static Vec3 tweenFrom = Vec3.ZERO;
     private static Vec3 tweenTo = Vec3.ZERO;
@@ -287,26 +287,26 @@ public final class Climb {
                 exitVelocity = normal.scale(Actor.speed());
                 length = 19.0 / 30.0;
                 animSpeed = 1.25 + climbSpeed * 0.75;
-                endState = Humanoid.State.RUNNING;
+                endState = Actor.State.RUNNING;
             }
             case "Vault" -> {
                 exitVelocity = Actor.unit(normal.subtract(up.scale(0.25))).scale(Actor.speed());
                 length = 16.0 / 30.0;
                 animSpeed = 1.1 + climbSpeed * 0.35;
-                endState = Humanoid.State.FALLING;
+                endState = Actor.State.FALLING;
                 barrierVault = true;
             }
             case "Mantle" -> {
                 exitVelocity = normal.scale(Actor.speed());
                 length = 8.0 / 30.0;
                 animSpeed = 1 + climbSpeed * 0.3;
-                endState = Humanoid.State.RUNNING;
+                endState = Actor.State.RUNNING;
             }
             default -> {
                 exitVelocity = normal.scale(Actor.speed());
                 length = 12.0 / 30.0;
                 animSpeed = 1 + climbSpeed * 0.6;
-                endState = Humanoid.State.RUNNING;
+                endState = Actor.State.RUNNING;
                 if (result != null) skipTime = (1 - result.alpha()) * 0.2;
             }
         }
@@ -433,8 +433,8 @@ public final class Climb {
         active = false;
 
         Actor.unfreeze("climb", true);
-        Humanoid.state = endState;
-        if (endState == Humanoid.State.RUNNING) p.setOnGround(true);
+        Actor.state = endState;
+        if (endState == Actor.State.RUNNING) p.setOnGround(true);
 
         if (Actor.localInputVector.length() > Actor.INPUT_ZERO_THRESHOLD) Actor.setVelocity(exitVelocity);
 
@@ -452,8 +452,8 @@ public final class Climb {
 
         Actor.setVelocity(Actor.inputVector.length() > Actor.INPUT_ZERO_THRESHOLD ? longVel : upVel);
 
-        Humanoid.state = Humanoid.State.JUMPING;
-        HumanoidPhysics.grounded = false;
+        Actor.state = Actor.State.JUMPING;
+        Physics.grounded = false;
         p.setOnGround(false);
         Actor.jumpingTime = FixedSim.time;
         Actor.lastVaultJump = FixedSim.time;
@@ -488,7 +488,7 @@ public final class Climb {
         vaultLastProgress = vaultStart;
         vaultPassed = false;
 
-        Humanoid.state = Humanoid.State.JUMPING;
+        Actor.state = Actor.State.JUMPING;
         Actor.ammoJump = false;
         Actor.speedBoost();
         Actor.resetAmmo();
@@ -517,7 +517,7 @@ public final class Climb {
             return;
         }
 
-        Humanoid.state = Humanoid.State.JUMPING;
+        Actor.state = Actor.State.JUMPING;
         Actor.setVelocity(new Vec3(0, 7 * S, 0).add(vaultDir.scale(vaultSpeed)));
 
         double offset = Actor.rootPos(p).subtract(vaultHips.pos()).dot(vaultDir);
