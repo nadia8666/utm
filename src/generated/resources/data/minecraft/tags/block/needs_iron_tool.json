@@ -1,11 +1,11 @@
 {
   "values": [
-    "utm:ion_jet",
     "utm:gimbal_plate",
-    "utm:liquid_thruster",
+    "utm:ion_jet",
     "utm:magnesium_ore",
-    "utm:aluminum_ore",
+    "utm:liquid_thruster",
     "utm:solid_thruster",
+    "utm:aluminum_ore",
     "utm:gimbal"
   ]
 }

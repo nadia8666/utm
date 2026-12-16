@@ -10,6 +10,7 @@ import com.nadia.utm.gui.GlintMenu;
 import com.nadia.utm.networking.payloads.*;
 import com.nadia.utm.registry.attachment.utmAttachments;
 import com.nadia.utm.registry.item.tool.utmTools;
+import com.nadia.utm.registry.sound.ParkourSound;
 import com.nadia.utm.registry.sound.utmSounds;
 import com.nadia.utm.util.TickUtil;
 import net.minecraft.core.particles.ParticleTypes;
@@ -18,6 +19,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -166,6 +168,12 @@ public class utmNetworking {
         }));
         server(PowerslideStatePayload.DEF, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) payload.apply(player);
+        }));
+        server(ParkourSoundPayload.DEF, (payload, context) -> context.enqueueWork(() -> {
+            var sound = ParkourSound.ALL.get(payload.name());
+            if (sound != null && context.player() instanceof ServerPlayer player)
+                player.level().playSound(player, player.getX(), player.getY(), player.getZ(), sound.event().get(),
+                        SoundSource.PLAYERS, Math.clamp(payload.volume(), 0f, 1f), Math.clamp(payload.pitch(), 0.5f, 2f));
         }));
         REGISTRAR.playBidirectional(GetOxygenPayload.TYPE, GetOxygenPayload.CODEC, (payload, context) -> {
             if (context.flow() == PacketFlow.SERVERBOUND) {

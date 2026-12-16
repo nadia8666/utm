@@ -192,6 +192,7 @@ public final class Wallrun {
 
         Actor.setVelocity(new Vec3(Actor.velocity.x, 0, Actor.velocity.z));
 
+        Sounds.play("cloth", 0.5f, Sounds.vary(1, 0.1));
         AnimationList.safeStopType(AnimationDef.AnimType.AIR);
         if (lateral) {
             (isLeft ? AnimationList.WALLRUN_L : AnimationList.WALLRUN_R).play(0.2f);
@@ -257,6 +258,7 @@ public final class Wallrun {
 
     public static void wallJump(LocalPlayer p, Vec3 jumpNormal, String jumpType, Double overrideSpeedAlpha, Vec3 toAdd) {
         end(p);
+        Sounds.jump(Actor.velocity.y);
         Actor.lastLandedTick = 0;
         Queries.lastMoveTick = FixedSim.time;
 

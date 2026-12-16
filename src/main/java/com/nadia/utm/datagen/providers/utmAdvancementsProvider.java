@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
-public class utmAdvancementsProvider extends net.neoforged.neoforge.common.data.AdvancementProvider {
+public class utmAdvancementsProvider extends AdvancementProvider {
     public utmAdvancementsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, ExistingFileHelper existingFileHelper) {
         super(output, registries, existingFileHelper, List.of(
                 new DiscAdvancementGenerator()

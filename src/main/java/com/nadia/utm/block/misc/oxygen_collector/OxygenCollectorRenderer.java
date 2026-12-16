@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
@@ -39,7 +40,7 @@ public class OxygenCollectorRenderer extends KineticBlockEntityRenderer<OxygenCo
     }
 
     @Override
-    protected SuperByteBuffer getRotatedModel(OxygenCollectorBlockEntity be, net.minecraft.world.level.block.state.BlockState state) {
+    protected SuperByteBuffer getRotatedModel(OxygenCollectorBlockEntity be, BlockState state) {
         return CachedBuffers.partial(utmModels.OXYGEN_FAN, state);
     }
 

@@ -98,7 +98,10 @@ public final class Dash {
                 active = true;
                 lastUse = now;
 
-                if (Actor.sliding) Humanoid.sliding = false;
+                if (Actor.sliding) {
+                    Humanoid.sliding = false;
+                    Sounds.play("roll");
+                }
             }
         } else {
             if (now - lastAirUse < currentAirCooldown && held) return;

@@ -72,6 +72,7 @@ public final class Powerslide {
         entrySpeed = vel.length();
         velocity = vel.scale(mult);
         AnimationList.POWERSLIDE_IN.play(0.1f);
+        Sounds.play("slide");
         last = now;
 
         return true;

@@ -46,7 +46,9 @@ public class utmSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> BAPPLE = SOUNDS.register("bapple",
             () -> SoundEvent.createVariableRangeEvent(utm.key("bapple"))); //little nightmares 2
 
+    static {
+        ParkourSound.register();
+    }
 }
-
 
 

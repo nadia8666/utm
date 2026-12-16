@@ -2,6 +2,7 @@ package com.nadia.utm.server;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.utmEventHost;
 import com.nadia.utm.networking.payloads.TabLayerPayload;
@@ -51,7 +52,7 @@ public class TabMenuServer {
 
         if (!Files.exists(SAVE_PATH)) return;
         try (Reader reader = Files.newBufferedReader(SAVE_PATH)) {
-            Type type = new com.google.gson.reflect.TypeToken<Map<UUID, String>>() {
+            Type type = new TypeToken<Map<UUID, String>>() {
             }.getType();
             Map<UUID, String> loaded = GSON.fromJson(reader, type);
             if (loaded != null) PLAYER_CACHE.putAll(loaded);
