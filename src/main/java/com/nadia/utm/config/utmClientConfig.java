@@ -9,9 +9,20 @@ public class utmClientConfig {
     public static final ModConfigSpec.BooleanValue RENDER_PLANETS;
     public static final ModConfigSpec.BooleanValue ANIMATION_SYSTEM;
     public static final ModConfigSpec.BooleanValue FIRST_PERSON_BODY;
+    public static final ModConfigSpec.BooleanValue AUTO_PARKOUR;
+    public static final ModConfigSpec.BooleanValue HOLD_TO_WALL_CLIMB;
+    public static final ModConfigSpec.BooleanValue HOLD_TO_WALL_RUN;
+    public static final ModConfigSpec.BooleanValue COIL_LAND_POWERSLIDE;
     public static final ModConfigSpec SPEC;
 
     static {
+        BUILDER.push("client_parkour");
+        AUTO_PARKOUR = BUILDER.define("autoParkour", false);
+        HOLD_TO_WALL_CLIMB = BUILDER.define("holdToWallClimb", true);
+        HOLD_TO_WALL_RUN = BUILDER.define("holdToWallRun", true);
+        COIL_LAND_POWERSLIDE = BUILDER.define("coilLandPowerslide", true);
+        BUILDER.pop();
+
         BUILDER.push("client_ui");
         ALTERNATE_TAB_MENU = BUILDER.define("altTabMenu", true);
         BUILDER.pop();
@@ -26,8 +37,6 @@ public class utmClientConfig {
         FIRST_PERSON_BODY = BUILDER.define("firstPersonBody", true);
         BUILDER.pop();
 
-        BUILDER.push("client_compat");
-        BUILDER.pop();
         SPEC = BUILDER.build();
     }
 }

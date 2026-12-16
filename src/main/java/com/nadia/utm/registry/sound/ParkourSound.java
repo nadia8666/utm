@@ -1,6 +1,6 @@
 package com.nadia.utm.registry.sound;
 
-import com.nadia.utm.behavior.parkour.Humanoid;
+import com.nadia.utm.behavior.parkour.Actor;
 import com.nadia.utm.utm;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -30,7 +30,7 @@ public record ParkourSound(String name, DeferredHolder<SoundEvent, SoundEvent> e
     }
 
     private static void add(String name, int variants, float volume, float speed, int studs) {
-        int range = (int) Math.min(MAX_RANGE, Math.round(studs * Humanoid.SCALE));
+        int range = (int) Math.min(MAX_RANGE, Math.round(studs * Actor.SCALE));
         String id = "parkour." + name;
         ALL.put(name, new ParkourSound(name, utmSounds.SOUNDS.register(id,
                 () -> SoundEvent.createFixedRangeEvent(utm.key(id), range)), variants, volume, speed, range));

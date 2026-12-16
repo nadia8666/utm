@@ -37,7 +37,7 @@ public final class Powerslide {
 
     private static void stop(boolean allowBlocked) {
         if (!active) return;
-        if (!allowBlocked && MovementController.bound != null && blockedAbove(MovementController.bound)) return;
+        if (!allowBlocked && Actor.bound != null && blockedAbove(Actor.bound)) return;
 
         last = FixedSim.time;
         active = false;
@@ -57,7 +57,7 @@ public final class Powerslide {
 
         if (Actor.flat(Actor.velocity).length() <= 0) {
             Actor.setVelocity(Actor.velocity.add(Actor.rootLook(p)));
-            Actor.velocity = Humanoid.velocity;
+            Actor.velocity = Actor.bodyVelocity;
         }
 
         double mult = Actor.clamp((now - lastPowerslide - 1.0 / 30.0) * 2, 0, 1) * 0.5 + 1;
@@ -92,11 +92,11 @@ public final class Powerslide {
     }
 
     private static void refreshHitbox() {
-        if (MovementController.bound != null) MovementController.bound.refreshDimensions();
+        if (Actor.bound != null) Actor.bound.refreshDimensions();
     }
 
     private static void syncServerHitbox(boolean sliding) {
-        if (MovementController.bound != null)
+        if (Actor.bound != null)
             PacketDistributor.sendToServer(new PowerslideStatePayload(sliding));
     }
 

@@ -4,7 +4,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.nadia.utm.config.utmCommonConfig;
 import com.nadia.utm.utm;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
@@ -25,7 +24,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
-import static net.neoforged.fml.loading.FMLLoader.getDist;
 
 
 public class AutoUpdater {
@@ -173,7 +171,7 @@ public class AutoUpdater {
                 } catch (Exception ignored) {
                 }
 
-                if (getDist() == Dist.CLIENT) {
+                if (utm.isClient()) {
                     VersionTarget = "FAILED";
                     ToastTarget = true;
 
@@ -187,7 +185,7 @@ public class AutoUpdater {
             CURRENT_VERSION = latestVersion;
             VersionTarget = latestTag;
 
-            if (getDist() == Dist.CLIENT) {
+            if (utm.isClient()) {
                 ToastTarget = true;
 
                 NeoForge.EVENT_BUS.post(new ToastDisplaySignal());

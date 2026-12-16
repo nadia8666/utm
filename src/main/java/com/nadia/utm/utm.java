@@ -119,6 +119,14 @@ public class utm {
     public void onServerStarting(ServerStartingEvent event) {
     }
 
+    public static boolean isClient() {
+        return FMLEnvironment.dist.isClient();
+    }
+
+    public static boolean isServer() {
+        return FMLEnvironment.dist.isDedicatedServer();
+    }
+
     public static ResourceLocation key(String path) {
         return ResourceLocation.tryBuild("utm", path);
     }

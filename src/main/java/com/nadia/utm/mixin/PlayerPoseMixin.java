@@ -1,6 +1,6 @@
 package com.nadia.utm.mixin;
 
-import com.nadia.utm.behavior.parkour.MovementController;
+import com.nadia.utm.config.utmServerConfig;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,7 +12,7 @@ public class PlayerPoseMixin {
     @ModifyArg(method = "updatePlayerPose", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;setPose(Lnet/minecraft/world/entity/Pose;)V"))
     private Pose utm$STOPCRAWLINGME(Pose pose) {
         Player player = (Player) (Object) this;
-        if (MovementController.enabled() && pose == Pose.SWIMMING)
+        if (utmServerConfig.parkourEnabled() && pose == Pose.SWIMMING)
             return Pose.STANDING;
         return pose;
     }

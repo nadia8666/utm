@@ -1,7 +1,7 @@
 package com.nadia.utm.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.nadia.utm.behavior.parkour.Humanoid;
+import com.nadia.utm.behavior.parkour.Actor;
 import com.nadia.utm.behavior.parkour.Powerslide;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.EntityDimensions;
@@ -19,7 +19,7 @@ public abstract class PowerslideHitboxMixin {
             Player player = (Player) (Object) this;
             float standing = player.getDefaultDimensions(Pose.STANDING).eyeHeight();
             float current = player.getDefaultDimensions(pose).eyeHeight();
-            EntityDimensions lowered = dimensions.scale(1, (float) (Humanoid.SCALE / dimensions.height()));
+            EntityDimensions lowered = dimensions.scale(1, (float) (Actor.SCALE / dimensions.height()));
             return lowered.withEyeHeight(dimensions.eyeHeight() * standing / current);
         }
         return dimensions;

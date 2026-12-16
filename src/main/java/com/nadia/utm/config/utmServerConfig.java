@@ -35,4 +35,8 @@ public class utmServerConfig {
 
         SPEC = BUILDER.build();
     }
+
+    public static boolean parkourEnabled() {
+        return SPEC.isLoaded() && PARKOUR_ENABLED.get();
+    }
 }

@@ -1,9 +1,8 @@
 package com.nadia.utm.item;
 
 import com.nadia.utm.behavior.parkour.Actor;
-import com.nadia.utm.behavior.parkour.Humanoid;
-import com.nadia.utm.behavior.parkour.HumanoidPhysics;
-import com.nadia.utm.registry.dimension.utmDimensions;
+import com.nadia.utm.behavior.parkour.Physics;
+import com.nadia.utm.utm;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -34,10 +33,12 @@ public class FiddleheadItem extends Item {
          //   double mult = level.dimension().equals(utmDimensions.SPACE_KEY) ? 0.5 : player.isFallFlying() & (player.position().y > 512) ? 20 : 0.5;
             double mult = 2.5f;
 
-            Vec3 speed = Actor.velocity;
-            Vec3 add = new Vec3(angle.x * mult, angle.y * Math.min(mult,mult), angle.z * mult);
-            Vec3 newSpeed = speed.add(add);
-            HumanoidPhysics.setVelocity(newSpeed);
+            if (utm.isClient()) {
+                Vec3 speed = Actor.velocity;
+                Vec3 add = new Vec3(angle.x * mult, angle.y * Math.min(mult, mult), angle.z * mult);
+                Vec3 newSpeed = speed.add(add);
+                Physics.setVelocity(newSpeed);
+            }
        //     player.setDeltaMovement(newSpeed.x, newSpeed.y, newSpeed.z);
 
             itemstack.setDamageValue(itemstack.getDamageValue() + 1); // there is probably a better way to do this with HurtAndBreak...

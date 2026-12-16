@@ -46,8 +46,8 @@ public final class Jump {
 
         boolean wasSliding = Actor.sliding;
 
-        Humanoid.state = Humanoid.State.JUMPING;
-        HumanoidPhysics.grounded = false;
+        Actor.state = Actor.State.JUMPING;
+        Physics.grounded = false;
         p.setOnGround(false);
         Actor.ground = false;
         Actor.landed = false;
@@ -105,7 +105,7 @@ public final class Jump {
             }
         }
 
-        double activeJumpPower = Actor.jumpPower() * ParkourMovement.jumpFloatPower;
+        double activeJumpPower = Actor.jumpPower() * Actor.jumpFloatPower;
 
         boolean edgeJump = dashing && !(!chaining && down.hit()) && (!down.hit() || entryVelocity.y > noGroundMin);
         boolean isLongJump = edgeJump && Dash.afterboosted;
@@ -129,7 +129,7 @@ public final class Jump {
             Vec3 targetDir = inputting ? clampWithinCone(Actor.unit(Actor.inputVector), slideDir) : slideDir;
             if (targetDir.lengthSqr() == 0) targetDir = slideDir;
 
-            target = targetDir.scale(isLongJump ? Math.max(target.length(), Powerslide.entrySpeed) : Powerslide.entrySpeed); // TODO: previously targetDir.scale(Math.max(Powerslide.entrySpeed, target.length()));. this change also being made in pa. verify that we want to keep this slower alt?
+            target = targetDir.scale(isLongJump ? Math.max(target.length(), Powerslide.entrySpeed) : Powerslide.entrySpeed);
             Powerslide.stop();
         }
 
@@ -155,8 +155,8 @@ public final class Jump {
         else if (flailAnim) AnimationList.FLAILJUMP.play(0.2f);
         else (leftFoot ? AnimationList.JUMP_L : AnimationList.JUMP_R).play();
 
-        ParkourMovement.jumpDecayActive = true;
-        ParkourMovement.jumpDecayStart = Math.max(now, Actor.jumpingTime + 0.000001);
-        ParkourMovement.activeFloatPower = (float) activeJumpPower;
+        Actor.jumpDecayActive = true;
+        Actor.jumpDecayStart = Math.max(now, Actor.jumpingTime + 0.000001);
+        Actor.activeFloatPower = (float) activeJumpPower;
     }
 }

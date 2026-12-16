@@ -27,6 +27,7 @@ import com.nadia.utm.registry.item.utmItems;
 import com.nadia.utm.registry.item.utmRarities;
 import com.nadia.utm.registry.tags.utmTags;
 import com.nadia.utm.registry.utmRegistry;
+import com.nadia.utm.utm;
 import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.processing.basin.BasinMovementBehaviour;
 import com.simibubi.create.foundation.item.ItemDescription;
@@ -41,8 +42,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -69,7 +68,7 @@ public class utmBlocks {
         List<BiConsumer<? super B, BlockItem>> pairCallbacks = new ArrayList<>();
 
         pairCallbacks.add((b, item) -> {
-            if (FMLEnvironment.dist == Dist.CLIENT) {
+            if (utm.isClient()) {
                 TooltipModifier modifier = new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE).andThen(TooltipModifier.mapNull(KineticStats.create(item)));
                 TooltipModifier.REGISTRY.register(item, modifier);
             }

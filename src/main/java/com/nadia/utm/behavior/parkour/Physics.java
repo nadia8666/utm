@@ -18,7 +18,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class HumanoidPhysics {
+public final class Physics {
     public interface BounceListener {
         void bounced(Vec3 previous, Vec3 normal, Vec3 current);
     }
@@ -33,15 +33,15 @@ public final class HumanoidPhysics {
     private static final double WALL_CONTACT_MAX_DAMPING = 4;
     private static final double BOUNCE_SCALE = 0.25;
     private static final double BOUNCE_INPUT_LIMIT = 0.5;
-    private static final double TERMINAL_HORIZONTAL = 5000 * Humanoid.SCALE;
-    private static final double TERMINAL_FALL = -210 * Humanoid.SCALE;
-    private static final double TERMINAL_RISE = 500 * Humanoid.SCALE;
+    private static final double TERMINAL_HORIZONTAL = 5000 * Actor.SCALE;
+    private static final double TERMINAL_FALL = -210 * Actor.SCALE;
+    private static final double TERMINAL_RISE = 500 * Actor.SCALE;
     private static final double COLLISION_EPSILON = 1.0E-6;
     private static final double GROUNDED_STEP_HEIGHT = 0.85;
     private static final double POWERSLIDE_STEP_HEIGHT = 1.5;
     private static final double AIRBORNE_STEP_HEIGHT = 0.85;
-    private static final double GROUND_SNAP_SPEED = 1 * Humanoid.SCALE;
-    private static final double GROUNDED_MARGIN = 1 * Humanoid.SCALE;
+    private static final double GROUND_SNAP_SPEED = 1 * Actor.SCALE;
+    private static final double GROUNDED_MARGIN = 1 * Actor.SCALE;
     private static final double STAIR_SNAP_MARGIN = 0.6;
     private static final double GROUND_PROBE = 1.0E-3;
     private static final double STAIR_INFLUENCE = 20;
@@ -92,7 +92,7 @@ public final class HumanoidPhysics {
     }
 
     public static boolean isGrounded(LocalPlayer player) {
-        return player.onGround() && Humanoid.state != Humanoid.State.JUMPING && !disableGrounding;
+        return player.onGround() && Actor.state != Actor.State.JUMPING && !disableGrounding;
     }
 
     public static boolean hasGroundSupport(LocalPlayer player) {
@@ -100,9 +100,9 @@ public final class HumanoidPhysics {
     }
 
     public static void reset(LocalPlayer player) {
-        Humanoid.reset();
+        Actor.resetBody();
         published = player.getDeltaMovement();
-        Humanoid.velocity = published;
+        Actor.bodyVelocity = published;
         nudges.clear();
         velocityOverride = null;
         velocityOverride2 = null;
@@ -119,15 +119,15 @@ public final class HumanoidPhysics {
         Vec3 current = player.getDeltaMovement();
         if (current.equals(published)) return;
 
-        Humanoid.velocity = current.lengthSqr() == 0
+        Actor.bodyVelocity = current.lengthSqr() == 0
                 ? Vec3.ZERO
-                : Humanoid.velocity.add(current.subtract(published).scale(TPS));
-        publish(player, Humanoid.velocity);
+                : Actor.bodyVelocity.add(current.subtract(published).scale(TPS));
+        publish(player, Actor.bodyVelocity);
     }
 
     public static void adoptPacketVelocity(LocalPlayer player, Vec3 perTick) {
-        Humanoid.velocity = perTick.scale(TPS);
-        publish(player, Humanoid.velocity);
+        Actor.bodyVelocity = perTick.scale(TPS);
+        publish(player, Actor.bodyVelocity);
     }
 
     // helpers
@@ -210,7 +210,7 @@ public final class HumanoidPhysics {
         return new Vec3(horizontal.x, lift.y + drop.y, horizontal.z);
     }
 
-    private static MoveResult moveBody(LocalPlayer player, Vec3 intended, double verticalSpeed, boolean wasGrounded, boolean jumping, boolean sliding, boolean fast) {
+    private static MoveResult moveBody(LocalPlayer player, Vec3 intended, double verticalSpeed, boolean wasGrounded, boolean jumping, boolean fast) {
         if (player.noPhysics) return new MoveResult(intended, intended, wasGrounded, 0);
 
         AABB box = player.getBoundingBox();
@@ -219,7 +219,7 @@ public final class HumanoidPhysics {
             collided = new Vec3(intended.x, collided.y, intended.z);
         }
         double rise = 0;
-        boolean canSnap = !disableGrounding && !jumping && (sliding || verticalSpeed <= GROUND_SNAP_SPEED);
+        boolean canSnap = !disableGrounding && !jumping && verticalSpeed <= GROUND_SNAP_SPEED;
 
         if (canSnap && blockedHorizontally(intended, collided)) {
             Vec3 stepped = stepUp(player, box, intended, collided, Powerslide.active ? POWERSLIDE_STEP_HEIGHT : wasGrounded ? GROUNDED_STEP_HEIGHT : AIRBORNE_STEP_HEIGHT);
@@ -253,32 +253,26 @@ public final class HumanoidPhysics {
         var chunk = player.chunkPosition();
         if (!player.level().getChunkSource().hasChunk(chunk.x, chunk.z)
                 || Minecraft.getInstance().screen instanceof ReceivingLevelScreen) {
-            Humanoid.velocity = Vec3.ZERO;
+            Actor.bodyVelocity = Vec3.ZERO;
             publish(player, Vec3.ZERO);
             return;
         }
 
-        if (Humanoid.disabled || Humanoid.state == Humanoid.State.NO_PHYSICS) {
-            if (Humanoid.disabled) {
+        if (Actor.physicsPaused || Actor.state == Actor.State.NO_PHYSICS) {
+            if (Actor.physicsPaused) {
                 if (velocityOverride2 != null) {
-                    Humanoid.velocity = velocityOverride2;
+                    Actor.bodyVelocity = velocityOverride2;
                     velocityOverride2 = null;
                 } else if (velocityOverride != null) {
-                    Humanoid.velocity = velocityOverride;
+                    Actor.bodyVelocity = velocityOverride;
                     velocityOverride = null;
                 }
-                publish(player, Humanoid.velocity);
+                publish(player, Actor.bodyVelocity);
             }
             return;
         }
 
-        if (Humanoid.frozen) {
-            Humanoid.velocity = Vec3.ZERO;
-            publish(player, Vec3.ZERO);
-            return;
-        }
-
-        Vec3 last = Humanoid.velocity;
+        Vec3 last = Actor.bodyVelocity;
         Vec3 working = last;
 
         if (velocityOverride2 != null) {
@@ -287,8 +281,7 @@ public final class HumanoidPhysics {
         }
 
         // gravity
-        boolean jumping = Humanoid.state == Humanoid.State.JUMPING;
-        boolean sliding = Humanoid.sliding;
+        boolean jumping = Actor.state == Actor.State.JUMPING;
 
         if (placementPushOut != null) {
             BlockPos pos = placementPushOut;
@@ -315,13 +308,13 @@ public final class HumanoidPhysics {
         BlockState column = player.level().getBlockState(player.blockPosition());
         boolean bubbled = column.is(Blocks.BUBBLE_COLUMN);
 
-        if (!Humanoid.gravityCancelled && !bubbled) working = working.subtract(0, Humanoid.gravity * delta, 0);
+        if (!bubbled) working = working.subtract(0, Actor.gravity * delta, 0);
 
         // ground
         grounded = isGrounded(player);
         if (grounded) {
             lastGroundedTime = FixedSim.time;
-            if (working.y <= 0 && !sliding && !bubbled) working = working.with(Axis.Y, -Humanoid.gravity * delta);
+            if (working.y <= 0 && !bubbled) working = working.with(Axis.Y, -Actor.gravity * delta);
         } else {
             lastUngroundedTime = FixedSim.time;
         }
@@ -339,35 +332,27 @@ public final class HumanoidPhysics {
 
         // drag
         if (working.length() > 0 && (!grounded || FixedSim.time - lastUngroundedTime > BUNNY_HOP_WINDOW)) {
-            double drag = grounded && !Humanoid.falseAirborne ? Humanoid.groundedDrag : Humanoid.airDrag;
+            double drag = grounded ? Actor.groundedDrag : Actor.airDrag;
 
-            if (!sliding) working = applyDrag(working, drag, delta);
+            working = applyDrag(working, drag, delta);
         }
 
         // movement influence
-        Vec3 goal = Humanoid.inputVector;
-        double influence = sliding ? Humanoid.slideMoveInfluence
-                : grounded ? Humanoid.groundedMoveInfluence
-                  : Humanoid.moveInfluence;
+        Vec3 goal = Actor.moveInput;
+        double influence = grounded ? Actor.groundedMoveInfluence : Actor.moveInfluence;
         double angledInfluence = 1;
         Vec3 horizontal = flat(working);
 
-        if (horizontal.length() > Humanoid.walkSpeed)
+        if (horizontal.length() > Actor.walkSpeed)
             angledInfluence = Math.min(1 - horizontal.normalize().dot(goal), 1);
 
         if (goal.lengthSqr() > 0) {
-            Vec3 dir = goal.normalize().scale(Humanoid.walkSpeed * Humanoid.inputScale);
+            Vec3 dir = goal.normalize().scale(Actor.walkSpeed * Actor.inputScale);
             double speed = Math.min(delta * RAW_INFLUENCE_FACTOR * influence * angledInfluence, 1);
 
-            if (!sliding) {
-                Vec3 blended = working.lerp(last, angledInfluence).lerp(dir, speed);
-                working = new Vec3(blended.x, working.y, blended.z);
-            } else {
-                working = working.add(dir.scale(speed));
-            }
+            Vec3 blended = working.lerp(last, angledInfluence).lerp(dir, speed);
+            working = new Vec3(blended.x, working.y, blended.z);
         }
-
-        Humanoid.goalDirection = goal;
 
         // terminal velocity
         if (working.lengthSqr() > 0) {
@@ -382,7 +367,7 @@ public final class HumanoidPhysics {
         Vec3 target = working;
         Vec3 intended = working.scale(delta);
 
-        MoveResult moved = moveBody(player, intended, working.y, grounded, jumping || bubbled, sliding, working.length() > Humanoid.walkSpeed * 2);
+        MoveResult moved = moveBody(player, intended, working.y, grounded, jumping || bubbled, working.length() > Actor.walkSpeed * 2);
 
         var trackedSubLevel = Sable.HELPER.getTrackingSubLevel(player);
         Vec3 positionBeforeMove = player.position();
@@ -425,10 +410,10 @@ public final class HumanoidPhysics {
         boolean wallContact = false;
 
         if (normal != null) {
-            boolean bounce = !sliding;
-            boolean bouncePossible = !sliding && goal.length() <= BOUNCE_INPUT_LIMIT;
+            boolean bounce = true;
+            boolean bouncePossible = goal.length() <= BOUNCE_INPUT_LIMIT;
 
-            if (normal.y > 1 - BIAS && !Humanoid.bounceOnFlatGround) {
+            if (normal.y > 1 - BIAS) {
                 bounce = false;
                 bouncePossible = false;
             }
@@ -441,7 +426,7 @@ public final class HumanoidPhysics {
                     && working.dot(normal) < 0;
 
             Vec3 previous = working;
-            Vec3 reflected = reflect(working, normal, bouncePossible ? Humanoid.elasticity : 0);
+            Vec3 reflected = reflect(working, normal, bouncePossible ? Actor.elasticity : 0);
             double scale = bouncePossible ? BOUNCE_SCALE : 1;
             Vec3 bounced = reflected.length() > BIAS
                     ? reflected.normalize().scale(Math.min(working.length(), reflected.length()) * scale)
@@ -450,7 +435,7 @@ public final class HumanoidPhysics {
             Vec3 bouncedFlat = flat(bounced);
             double wallNormalSpeed = wallContact ? bouncedFlat.dot(wallNormal.normalize()) : 0;
 
-            if (wallContact && wallNormalSpeed <= -Humanoid.maxSpeed) {
+            if (wallContact && wallNormalSpeed <= -Actor.maxSpeed) {
                 double damping = Math.clamp(wallContactTime * WALL_CONTACT_DAMPING_RATE, 0, WALL_CONTACT_MAX_DAMPING);
                 Vec3 normalPart = wallNormal.normalize().scale(wallNormalSpeed);
                 Vec3 tangentPart = bouncedFlat.subtract(normalPart);
@@ -496,21 +481,19 @@ public final class HumanoidPhysics {
         if (Double.isNaN(target.x + target.y + target.z)) target = last;
         if (onGround && target.y < 0) target = target.with(Axis.Y, 0);
 
-        Humanoid.velocity = target;
+        Actor.bodyVelocity = target;
         publish(player, target);
         grounded = onGround;
 
         // state
-        if (sliding) {
-            Humanoid.state = Humanoid.State.SLIDING;
-        } else if (working.y <= 0 && FixedSim.time - lastGroundedTime >= MIN_FALL_TIME && !onGround) {
-            Humanoid.state = Humanoid.State.FALLING;
+        if (working.y <= 0 && FixedSim.time - lastGroundedTime >= MIN_FALL_TIME && !onGround) {
+            Actor.state = Actor.State.FALLING;
         } else if (onGround) {
-            double horizontalSpeed = goal.scale(Humanoid.walkThreshold * 2).length();
+            double horizontalSpeed = goal.scale(Actor.walkThreshold * 2).length();
 
-            if (horizontalSpeed >= Humanoid.walkThreshold) Humanoid.state = Humanoid.State.RUNNING;
-            else if (horizontalSpeed >= 1) Humanoid.state = Humanoid.State.WALKING;
-            else Humanoid.state = Humanoid.State.IDLE;
+            if (horizontalSpeed >= Actor.walkThreshold) Actor.state = Actor.State.RUNNING;
+            else if (horizontalSpeed >= 1) Actor.state = Actor.State.WALKING;
+            else Actor.state = Actor.State.IDLE;
         }
     }
 }

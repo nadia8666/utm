@@ -1,17 +1,26 @@
 package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.client.animation.AnimationList;
+import com.nadia.utm.client.animation.AnimationSystem;
+import com.nadia.utm.config.utmServerConfig;
+import com.nadia.utm.event.ForceLoad;
+import com.nadia.utm.event.utmEventHost;
 import com.nadia.utm.registry.attribute.utmAttributes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 
 import java.util.HashSet;
 import java.util.Set;
 
+@ForceLoad(dist = Dist.CLIENT)
 public final class Actor {
-    public static final double SCALE = Humanoid.SCALE;
-    public static final double ROOT_HEIGHT = Humanoid.ROOT_HEIGHT;
+    public enum State {NO_PHYSICS, IDLE, RUNNING, WALKING, JUMPING, FALLING, SLIDING}
+
+    public static final double SCALE = 0.28;
+    public static final double ROOT_HEIGHT = 3 * SCALE;
     public static final double BASE_SPEED = 12 * SCALE;
     public static final double MAX_SPEED = 32 * SCALE;
     public static final double SPRINT_THRESHOLD = 24 * SCALE;
@@ -22,7 +31,51 @@ public final class Actor {
     public static final double SPOOF_COYOTE_TIME = 0.1;
     public static final double GRAVITY = 75 * SCALE;
 
-    // state
+    private static final float DELTA = (float) FixedSim.TICK_DELTA;
+    public static final float BASE_MOMENTUM = 3.36f;
+    public static final float MOMENTUM_CAP = 7.28f;
+    public static final float MAX_MOMENTUM = 8.96f;
+    public static final float SLOW_MOMENTUM_FLOOR = 2.24f;
+    public static final float MOMENTUM_ACCEL_FLOOR = 0.07f;
+    public static final float MOMENTUM_ACCEL_COEFF = 11.76f;
+
+    public static final float JUMP_FLOAT_DECAY = 64 * 0.28f;
+    public static final float JUMP_SPEED_INFLUENCE = 0.4f;
+    public static final float JUMP_POWER_BASE = 6 * 0.28f;
+    public static final double MINIMUM_JUMP_POWER = 4.09;
+    public static final double JUMP_HOLD_WINDOW = 0.05;
+
+    public static float momentum = BASE_MOMENTUM;
+    private static float timeUnderSlowFloor = 0;
+
+    public static boolean inCoyote = false;
+    public static boolean jumpDecayActive = false;
+    public static double jumpDecayStart = 0;
+    public static float jumpFloatPower = 3;
+    public static float activeFloatPower = 0;
+    public static double jumpGravity = GRAVITY;
+
+    public static State state = State.IDLE;
+    public static Vec3 bodyVelocity = Vec3.ZERO;
+    public static Vec3 moveInput = Vec3.ZERO;
+    public static double inputScale = 1;
+
+    public static double walkSpeed = 16 * SCALE;
+    public static double maxSpeed = 32 * SCALE;
+    public static double gravity = 196.5 * SCALE;
+    public static double groundedDrag = 25;
+    public static double airDrag = 1.5;
+    public static double moveInfluence = 0.1;
+    public static double groundedMoveInfluence = 0.6;
+    public static double walkThreshold = -1;
+    public static double elasticity = 1;
+
+    public static boolean physicsPaused = false;
+
+    public static LocalPlayer bound;
+    public static boolean lastEnabled = false;
+    private static boolean lastRiding = false;
+
     public static Vec3 velocity = Vec3.ZERO;
     public static Vec3 lastVelocity = Vec3.ZERO;
     public static Vec3 airVelocity = Vec3.ZERO;
@@ -67,7 +120,6 @@ public final class Actor {
     private static double boostUntil = 0;
     private static final Set<String> freezeInstances = new HashSet<>();
 
-    // help me!
     public static double clamp(double v, double a, double b) {
         return Math.clamp(v, a, b);
     }
@@ -113,7 +165,7 @@ public final class Actor {
 
     public static Vec3 moveRootTo(LocalPlayer p, Vec3 target) {
         Vec3 wanted = target.subtract(rootPos(p));
-        Vec3 got = HumanoidPhysics.sweep(p, wanted);
+        Vec3 got = Physics.sweep(p, wanted);
 
         p.setPos(p.position().add(got));
         return wanted.subtract(got);
@@ -150,32 +202,32 @@ public final class Actor {
     }
 
     public static void setVelocity(Vec3 v) {
-        HumanoidPhysics.setVelocity(v);
-        Humanoid.velocity = v;
+        Physics.setVelocity(v);
+        bodyVelocity = v;
         velocity = v;
     }
 
     public static double speed() {
-        return clamp(ParkourMovement.momentum + bonusMomentum, 0, ParkourMovement.MOMENTUM_CAP);
+        return clamp(momentum + bonusMomentum, 0, MOMENTUM_CAP);
     }
 
     public static void setSpeed(double speed) {
-        ParkourMovement.momentum = (float) clamp(speed, 0, MAX_SPEED);
+        momentum = (float) clamp(speed, 0, MAX_SPEED);
     }
 
     public static void incSpeed(double inc) {
-        setSpeed(ParkourMovement.momentum + inc);
+        setSpeed(momentum + inc);
     }
 
     public static void speedBoost() {
-        double add = Math.min(1.25 * SCALE, (ParkourMovement.MOMENTUM_CAP - ParkourMovement.momentum) / 25);
+        double add = Math.min(1.25 * SCALE, (MOMENTUM_CAP - momentum) / 25);
         boostRemaining = add;
         boostUntil = FixedSim.time + 0.2;
         incSpeed(add);
     }
 
     public static double jumpPower() {
-        return Math.max(ParkourMovement.MINIMUM_JUMP_POWER, ParkourMovement.JUMP_POWER_BASE + speed() * ParkourMovement.JUMP_SPEED_INFLUENCE);
+        return Math.max(MINIMUM_JUMP_POWER, JUMP_POWER_BASE + speed() * JUMP_SPEED_INFLUENCE);
     }
 
     public static void swapJumpPhase() {
@@ -224,11 +276,25 @@ public final class Actor {
         wallkickDid = false;
         freezeInstances.clear();
         resetAmmo();
+        momentum = BASE_MOMENTUM;
+        timeUnderSlowFloor = 0;
+        inCoyote = false;
+        jumpDecayActive = false;
+        activeFloatPower = 0;
+        jumpGravity = GRAVITY;
     }
 
-    private static boolean groundState(Humanoid.State state) {
-        return state == Humanoid.State.IDLE || state == Humanoid.State.RUNNING
-                || state == Humanoid.State.WALKING || state == Humanoid.State.SLIDING;
+    public static void resetBody() {
+        state = State.IDLE;
+        bodyVelocity = Vec3.ZERO;
+        moveInput = Vec3.ZERO;
+        localInputVector = Vec3.ZERO;
+        inputScale = 1;
+    }
+
+    private static boolean groundState(State state) {
+        return state == State.IDLE || state == State.RUNNING
+                || state == State.WALKING || state == State.SLIDING;
     }
 
     public static boolean physicsDisabled() {
@@ -265,13 +331,12 @@ public final class Actor {
         return false;
     }
 
-    // per step
     public static void update(Minecraft mc, LocalPlayer p) {
         double delta = FixedSim.TICK_DELTA;
         double now = FixedSim.time;
 
         lastVelocity = velocity;
-        velocity = Humanoid.velocity;
+        velocity = bodyVelocity;
 
         if (air) {
             airTime += delta;
@@ -282,11 +347,10 @@ public final class Actor {
         }
 
         lastAir = air;
-        ground = groundState(Humanoid.state);
+        ground = groundState(state);
         air = !(ground || Climb.active);
-        sliding = Humanoid.state == Humanoid.State.SLIDING;
-        inputVector = Humanoid.inputVector;
-        localInputVector = Humanoid.localInputVector;
+        sliding = state == State.SLIDING;
+        inputVector = moveInput;
         if (air) airVelocity = velocity;
         timeFalling = air && velocity.y < 0 ? timeFalling + delta : 0;
 
@@ -301,22 +365,20 @@ public final class Actor {
             boostRemaining -= change;
         }
 
-        // humanoid
         double flatSpeedStuds = flat(velocity).length() / SCALE;
         double base = 1 - alphaFromRange(flatSpeedStuds, 24, 200, 0, 0.65);
         double speedAlpha = base <= 0 ? 0 : Math.pow(2, 10 * base - 10);
         if (Dash.afterboosted && Dash.active && !air && !Dash.holdForLanding) speedAlpha *= 0.15;
         speedAlpha *= alphaFromRange(now - Dash.lastLongJump, 0, 0.25, 0, 1);
 
-        Humanoid.moveInfluence = 0.25 * speedAlpha;
-        Humanoid.groundedDrag = 10 * speedAlpha;
-        Humanoid.groundedMoveInfluence = 0.6 * speedAlpha;
-        Humanoid.airDrag = 0.1;
-        Humanoid.slideMoveInfluence = 0;
-        Humanoid.walkThreshold = 0.2;
-        Humanoid.maxSpeed = MAX_SPEED;
-        Humanoid.gravity = parkourIs() ? 0 : ParkourMovement.gravity;
-        Humanoid.disabled = physicsDisabled();
+        moveInfluence = 0.25 * speedAlpha;
+        groundedDrag = 10 * speedAlpha;
+        groundedMoveInfluence = 0.6 * speedAlpha;
+        airDrag = 0.1;
+        walkThreshold = 0.2;
+        maxSpeed = MAX_SPEED;
+        gravity = parkourIs() ? 0 : jumpGravity;
+        physicsPaused = physicsDisabled();
 
         Vec3 rootNow = rootPos(p);
         if (air && lastRoot != null && !lastRoot.equals(rootNow) && velocity.y > 30 * SCALE && !parkourIs()) {
@@ -325,8 +387,8 @@ public final class Actor {
                 ground = true;
 
                 if (Settings.newGrounding) {
-                    Humanoid.state = Humanoid.State.RUNNING;
-                    HumanoidPhysics.grounded = true;
+                    state = State.RUNNING;
+                    Physics.grounded = true;
                 }
             }
         }
@@ -354,7 +416,6 @@ public final class Actor {
             lastJumpBuffer = 0;
         }
 
-        // dash and bonus speed
         if (Dash.afterboostTrying && now - Dash.lastRelease > Dash.afterboostTargetWindow)
             Dash.afterboostTrying = false;
 
@@ -396,16 +457,177 @@ public final class Actor {
             Dash.release(true);
         }
 
-        // lock movemnt
         Vec3 rootLook = rootLook(p);
         if (frozen() || Climb.active || Wallrun.active || AnimationList.LANDSTRAIGHT.isPlaying()) {
-            Humanoid.inputVector = Vec3.ZERO;
+            moveInput = Vec3.ZERO;
         } else if (rolling && inputVector.length() < INPUT_ZERO_THRESHOLD) {
-            Humanoid.inputVector = rootLook;
+            moveInput = rootLook;
         } else if (Dropdown.active) {
-            Humanoid.inputVector = Dropdown.dir;
+            moveInput = Dropdown.dir;
         } else if (Powerslide.active && Powerslide.velocity.lengthSqr() > 0) {
-            Humanoid.inputVector = unit(Powerslide.velocity);
+            moveInput = unit(Powerslide.velocity);
         }
+    }
+
+    private static float easeOutCirc(float alpha) {
+        alpha = Math.clamp(alpha, 0, 1) - 1f;
+        return (float) Math.sqrt(1f - (alpha * alpha));
+    }
+
+    private static float momentumAlpha(float value) {
+        return (value - BASE_MOMENTUM) / (MAX_MOMENTUM - BASE_MOMENTUM);
+    }
+
+    private static float towardBase(float a, float value) {
+        return a + (BASE_MOMENTUM - a) * value;
+    }
+
+    private static void updateMomentum() {
+        if (frozen()) return;
+
+        float spd = (float) bodyVelocity.length();
+        float alpha = Math.clamp(momentumAlpha(momentum), 0, 1);
+        timeUnderSlowFloor = spd <= SLOW_MOMENTUM_FLOOR ? timeUnderSlowFloor + DELTA : 0;
+
+        if (inCoyote) {
+            float keepUp = momentum - 0.56f;
+            if (spd > SLOW_MOMENTUM_FLOOR && spd > keepUp && momentum < MOMENTUM_CAP)
+                momentum += Math.max(MOMENTUM_ACCEL_FLOOR, (1 - easeOutCirc(alpha)) * MOMENTUM_ACCEL_COEFF) * DELTA;
+            else if (spd < keepUp) momentum -= (0.25f + alpha * 0.75f) * 0.28f * DELTA;
+
+            if (timeUnderSlowFloor > 0.2f) momentum = towardBase(momentum, (float) (1 - Math.exp(-8 * DELTA)));
+        }
+
+        momentum = Math.clamp(momentum, BASE_MOMENTUM, MOMENTUM_CAP);
+    }
+
+    public static void prePhysics(Minecraft mc, LocalPlayer player) {
+        inCoyote = Physics.isGrounded(player) || (bodyVelocity.y > 0 && inCoyote);
+
+        updateMomentum();
+
+        walkSpeed = frozen() ? 0 : Powerslide.active ? Powerslide.velocity.length() : speed();
+        maxSpeed = MAX_MOMENTUM;
+    }
+
+    public static void postPhysics(Minecraft mc) {
+        if (!jumpDecayActive) return;
+
+        boolean released = FixedSim.time - jumpDecayStart >= JUMP_HOLD_WINDOW && !Binds.isDown(Binds.Bind.UPMOVE);
+
+        if (ground || !isJumping() || released || activeFloatPower <= 0) {
+            jumpDecayActive = false;
+            jumpGravity = GRAVITY;
+            return;
+        }
+
+        jumpGravity = GRAVITY - activeFloatPower;
+        activeFloatPower = Math.max(0, activeFloatPower - DELTA * JUMP_FLOAT_DECAY);
+    }
+
+    private static void bind(LocalPlayer player) {
+        bound = player;
+        FixedSim.reset();
+        Physics.reset(player);
+        Visual.reset(player);
+        Binds.reset();
+        reset();
+        Dash.reset();
+        Powerslide.reset();
+        Dropdown.reset();
+        Climb.reset();
+        Wallrun.reset();
+        Landing.reset();
+        Queries.reset();
+        Coil.reset();
+        Sounds.reset();
+        ActorAnimation.reset();
+    }
+
+    private static void step() {
+        Minecraft mc = Minecraft.getInstance();
+
+        Visual.beginStep(bound);
+        Physics.adoptExternalVelocity(bound);
+        Binds.drain(mc, bound);
+        Binds.sample(mc, bound);
+        update(mc, bound);
+        AnimationList.step();
+        ActorAnimation.step(mc, bound);
+
+        Queries.step(bound);
+        Dash.step();
+        Powerslide.step(bound);
+        Dropdown.step(bound);
+        Climb.step(bound);
+        Wallrun.step(bound);
+        Coil.step(bound);
+        Sounds.step(bound);
+
+        prePhysics(mc, bound);
+        Physics.step(bound);
+        postPhysics(mc);
+        Visual.endStep(bound);
+    }
+
+    public static void onRender(RenderFrameEvent.Pre event) {
+        if (!utmServerConfig.parkourEnabled()) {
+            if (lastEnabled && Powerslide.active) Powerslide.reset();
+            if (lastRiding) {
+                AnimationList.SIT.stop(0);
+                AnimationSystem.onFrame(event);
+                lastRiding = false;
+            }
+            if (lastEnabled) lastEnabled = false;
+            return;
+        }
+
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+
+        if (player == null || mc.level == null || !lastEnabled) {
+            lastEnabled = true;
+            bound = null;
+            FixedSim.reset();
+            return;
+        }
+
+        if (player != bound) bind(player);
+
+        if (player.isPassenger()) {
+            if (Powerslide.active) Powerslide.reset();
+            if (!lastRiding) {
+                Visual.restoreSim(player);
+                Visual.reset(player);
+                Physics.reset(player);
+                FixedSim.reset();
+                AnimationList.safeStopAll();
+                lastRiding = true;
+            }
+
+            AnimationList.SIT.safePlay();
+            AnimationSystem.onFrame(event);
+            return;
+        }
+
+        if (lastRiding) {
+            AnimationList.SIT.stop();
+            bind(player);
+            lastRiding = false;
+        }
+
+        FixedSim.update(mc.isPaused(), Actor::step);
+        AnimationSystem.onFrame(event);
+    }
+
+    static {
+        FixedSim.addHook(FixedSim.Hook.BEFORE_STEP, () -> {
+            if (utmServerConfig.parkourEnabled()) Visual.restoreSim(bound);
+        });
+        FixedSim.addHook(FixedSim.Hook.AFTER_STEP, () -> {
+            if (utmServerConfig.parkourEnabled()) Visual.applyVisual(bound);
+        });
+
+        utmEventHost.register(RenderFrameEvent.Pre.class, Actor::onRender);
     }
 }

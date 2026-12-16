@@ -2,8 +2,8 @@ package com.nadia.utm.mixin;
 
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
-import com.nadia.utm.behavior.parkour.MovementController;
 import com.nadia.utm.client.animation.ItemAnimation;
+import com.nadia.utm.config.utmServerConfig;
 import net.minecraft.Util;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
@@ -37,7 +37,7 @@ public abstract class LocalPlayerMixin extends Player {
 
     @Inject(method = "aiStep", at = @At("HEAD"), cancellable = true)
     public void utm$parkourStep(CallbackInfo ci) {
-        if (!MovementController.enabled() || this.isPassenger()) return;
+        if (!utmServerConfig.parkourEnabled() || this.isPassenger()) return;
 
         ci.cancel();
 
@@ -127,7 +127,7 @@ public abstract class LocalPlayerMixin extends Player {
 
     @Inject(method = "swing", at = @At("HEAD"), cancellable = true)
     public void utm$swing(InteractionHand hand, CallbackInfo ci) {
-        if (MovementController.enabled()) {
+        if (utmServerConfig.parkourEnabled()) {
             ItemAnimation.onSwing((LocalPlayer) (Object) this, hand);
             ci.cancel();
         }
@@ -135,13 +135,13 @@ public abstract class LocalPlayerMixin extends Player {
 
     @Inject(method = "startUsingItem", at = @At("RETURN"))
     private void utm$startUseAnimation(InteractionHand hand, CallbackInfo ci) {
-        if (MovementController.enabled()) ItemAnimation.updateUse((LocalPlayer) (Object) this);
+        if (utmServerConfig.parkourEnabled()) ItemAnimation.updateUse((LocalPlayer) (Object) this);
     }
 
     @Inject(method = "stopUsingItem", at = @At("RETURN"))
     private void utm$stopUseAnimation(CallbackInfo ci) {
         LocalPlayer player = (LocalPlayer) (Object) this;
-        if (MovementController.enabled())
+        if (utmServerConfig.parkourEnabled())
             ItemAnimation.finishUse(player);
     }
 }

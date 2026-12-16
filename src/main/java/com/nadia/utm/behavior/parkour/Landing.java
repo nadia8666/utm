@@ -2,6 +2,7 @@ package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.client.animation.AnimationDef;
 import com.nadia.utm.client.animation.AnimationList;
+import com.nadia.utm.config.utmClientConfig;
 import com.nadia.utm.networking.payloads.ParkourDamagePayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -70,7 +71,7 @@ public final class Landing {
         String type = null;
         double damage = 0;
 
-        if (p.onGround() && HumanoidPhysics.hasGroundSupport(p)
+        if (p.onGround() && Physics.hasGroundSupport(p)
                 && Actor.velocity.y < 10 * S && !Actor.parkourIs()
                 && now - last >= DEBOUNCE && Actor.airTime > 0.1) {
             accepted = true;
@@ -142,7 +143,7 @@ public final class Landing {
             if ("hard".equals(type)) Actor.setSpeed(Actor.BASE_SPEED);
 
             if ("slide".equals(type)
-                    || (Actor.coiling && Binds.isDown(Binds.Bind.DOWNMOVE) && Settings.coilLandPowerslide
+                    || (Actor.coiling && Binds.isDown(Binds.Bind.DOWNMOVE) && utmClientConfig.COIL_LAND_POWERSLIDE.get()
                     && Actor.flat(Actor.velocity).length() > 0.25 * S)) {
                 Powerslide.start(p);
             }

@@ -77,11 +77,11 @@ public class HUD {
         int centerY = guiGraphics.guiHeight() / 2;
 
         // momentum
-        double momentum = ParkourMovement.momentum;
+        double momentum = Actor.momentum;
         double bonus = Actor.bonusMomentum;
 
-        int momentumWidth = (int) ((48f * ((momentum - ParkourMovement.BASE_MOMENTUM) / (ParkourMovement.MAX_MOMENTUM - ParkourMovement.BASE_MOMENTUM)))) - 3;
-        int bonusWidth = (int) ((48f * (((momentum + bonus) - ParkourMovement.BASE_MOMENTUM) / (ParkourMovement.MAX_MOMENTUM - ParkourMovement.BASE_MOMENTUM)))) - 3;
+        int momentumWidth = (int) ((48f * ((momentum - Actor.BASE_MOMENTUM) / (Actor.MAX_MOMENTUM - Actor.BASE_MOMENTUM)))) - 3;
+        int bonusWidth = (int) ((48f * (((momentum + bonus) - Actor.BASE_MOMENTUM) / (Actor.MAX_MOMENTUM - Actor.BASE_MOMENTUM)))) - 3;
 
         int momentumBarHeight = guiGraphics.guiHeight() - 22 - (35 + 9 + 3) + 3;
 
