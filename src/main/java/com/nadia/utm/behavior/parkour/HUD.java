@@ -1,6 +1,10 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.math.Axis;
+import com.nadia.utm.behavior.parkour.gear.Gear;
+import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.utmEventHost;
 import com.nadia.utm.networking.utmNetworking;
@@ -10,9 +14,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import org.joml.Matrix4f;
+import org.joml.Vector4f;
 
 @ForceLoad(dist = Dist.CLIENT, deps = {utmNetworking.class})
 public class HUD {
@@ -68,9 +76,13 @@ public class HUD {
     public static final Graphic AFTERBOOST_DASH_FILL = new Graphic(utm.key("textures/gui/hud/after_dash_fill.png"), 1, 3);
     public static final Graphic AFTERBOOST_DASH_CAP = new Graphic(utm.key("textures/gui/hud/after_dash_cap.png"), 2, 3);
 
+    public static final Graphic CURSOR = new Graphic(utm.key("textures/gui/hud/cursor.png"), 2, 2);
+    public static final Graphic GRAPPLER_CURSOR = new Graphic(utm.key("textures/gui/hud/grappler_cursor.png"), 12, 12);
+    public static final Graphic MAG_BOUNCE_AMMO = new Graphic(utm.key("textures/gui/hud/mag_bounce_ammo.png"), 4, 2);
+
     public static void renderOverlay(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.gameMode == null || mc.options.hideGui || mc.gameMode.getPlayerMode() == GameType.SPECTATOR)
+        if (mc.player == null || mc.level == null || mc.gameMode == null || mc.options.hideGui || mc.gameMode.getPlayerMode() == GameType.SPECTATOR || !utmServerConfig.parkourEnabled())
             return;
 
         int centerX = guiGraphics.guiWidth() / 2;
@@ -103,7 +115,7 @@ public class HUD {
         }
 
         // dash
-        double dashRefillTime = !Dash.active ? FixedSim.time - Dash.lastRelease : 0;
+        double dashRefillTime = !Dash.active ? Sim.time - Dash.lastRelease : 0;
         boolean drawDashFill = Dash.active || Dash.afterboostTrying;
         boolean drawDash = drawDashFill || (dashRefillTime > 0 && dashRefillTime < Dash.COOLDOWN);
 
@@ -133,14 +145,14 @@ public class HUD {
             }
 
             if (!dashRefilling && Dash.alpha() >= 1) {
-                guiGraphics.setColor(1, 1, 1, (float) Math.clamp(1 - (FixedSim.time - Dash.lastUse) / Dash.LENGTH, 0, 1));
+                guiGraphics.setColor(1, 1, 1, (float) Math.clamp(1 - (Sim.time - Dash.lastUse) / Dash.LENGTH, 0, 1));
                 drawHalf(guiGraphics, DASH_GLOW, centerX, dashBarHeight, false);
                 guiGraphics.setColor(1, 1, 1, 1f);
             }
         }
 
         // airdahsh
-        double airdashRefillTime = !Dash.airActive ? FixedSim.time - Dash.lastAirUse : 0;
+        double airdashRefillTime = !Dash.airActive ? Sim.time - Dash.lastAirUse : 0;
         boolean airdashRefilling = airdashRefillTime > 0 && airdashRefillTime <= Dash.currentAirCooldown;
         boolean drawAirdash = airdashRefilling || Dash.airActive;
         int airdashBarHeight = guiGraphics.guiHeight() - 22 - (35 + 9 + 3) + 3 - 8;
@@ -154,15 +166,70 @@ public class HUD {
             draw(guiGraphics, airdashRefilling ? AIRDASH_REFILL_CAP : AIRDASH_CAP, centerX + airdashWidth, airdashBarHeight - 1, false, false, 1, 1);
             draw(guiGraphics, airdashRefilling ? AIRDASH_REFILL_CAP : AIRDASH_CAP, centerX - airdashWidth - DASH_CAP.width, airdashBarHeight - 1, true, false, 1, 1);
 
-            if (Dash.airActive && FixedSim.time - Dash.lastAirUse <= Dash.WALLKICK_WINDOW) {
-                guiGraphics.setColor(1, 1, 1, (float) Math.clamp(1 - (FixedSim.time - Dash.lastAirUse) / Dash.WALLKICK_WINDOW, 0, 1));
+            if (Dash.airActive && Sim.time - Dash.lastAirUse <= Dash.WALLKICK_WINDOW) {
+                guiGraphics.setColor(1, 1, 1, (float) Math.clamp(1 - (Sim.time - Dash.lastAirUse) / Dash.WALLKICK_WINDOW, 0, 1));
                 drawHalf(guiGraphics, AIRDASH_GLOW, centerX, airdashBarHeight, false);
                 guiGraphics.setColor(1, 1, 1, 1f);
             }
         }
+
+        if (Gear.GRAPPLER.isEquipped()) drawGrapplerCursor(guiGraphics);
+    }
+
+    public static void drawCursor(GuiGraphics guiGraphics) {
+        boolean grayOut = (Actor.timeFalling > Actor.MAX_TIME_FALLING_TO_WALLCLIMB || Actor.ammoWallclimb == 0)
+                && !(Wallrun.active && !Wallrun.lateral);
+        if (grayOut) guiGraphics.setColor(0.35f, 0.35f, 0.35f, 1);
+        draw(guiGraphics, CURSOR, guiGraphics.guiWidth() / 2 - 1, guiGraphics.guiHeight() / 2 - 1, false, false, 1, 1);
+        guiGraphics.setColor(1, 1, 1, 1);
+        RenderSystem.enableBlend();
+    }
+
+    private static final Matrix4f viewProjection = new Matrix4f();
+    private static Vec3 cameraPosition = Vec3.ZERO;
+
+    private static void captureView(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
+
+        viewProjection.set(event.getProjectionMatrix()).mul(event.getModelViewMatrix());
+        cameraPosition = event.getCamera().getPosition();
+
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+
+        boolean mirrored = mc.options.getCameraType().isMirrored();
+        Vec3 look = mirrored ? mc.player.getViewVector(event.getPartialTick().getGameTimeDeltaPartialTick(true))
+                : new Vec3(event.getCamera().getLookVector());
+        Gear.GRAPPLER.updateAim(mc.player, cameraPosition, look);
+    }
+
+    private static void drawGrapplerCursor(GuiGraphics guiGraphics) {
+        Vec3 target = Gear.GRAPPLER.crosshair();
+        if (target == null) return;
+
+        Vec3 relative = target.subtract(cameraPosition);
+        Vector4f clip = viewProjection.transform(new Vector4f((float) relative.x, (float) relative.y, (float) relative.z, 1));
+        if (clip.w <= 0) return;
+
+        float x = (clip.x / clip.w + 1) / 2 * guiGraphics.guiWidth();
+        float y = (1 - clip.y / clip.w) / 2 * guiGraphics.guiHeight();
+
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(x, y, 0);
+        guiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(Gear.GRAPPLER.crosshairRotation()));
+        RenderSystem.enableBlend();
+        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+
+        if (Gear.GRAPPLER.crosshairSwingable()) guiGraphics.setColor(1, 0.5f, 0.5f, 1);
+        draw(guiGraphics, GRAPPLER_CURSOR, -6, -6, false, false, 1, 1);
+        guiGraphics.setColor(1, 1, 1, 1);
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        guiGraphics.pose().popPose();
     }
 
     static {
         utmEventHost.register(RegisterGuiLayersEvent.class, event -> event.registerAbove(VanillaGuiLayers.CROSSHAIR, utm.key("parkour_hud"), HUD::renderOverlay));
+        utmEventHost.register(RenderLevelStageEvent.class, HUD::captureView);
     }
 }

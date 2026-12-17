@@ -55,7 +55,7 @@ public final class Dash {
     }
 
     public static void press() {
-        double now = FixedSim.time;
+        double now = Sim.time;
         pendingEpoch = epoch;
 
         boolean groundish = Actor.ground
@@ -84,7 +84,7 @@ public final class Dash {
     public static void step() {
         if (pending == Pending.NONE) return;
 
-        double now = FixedSim.time;
+        double now = Sim.time;
         boolean held = Binds.isDown(Binds.Bind.DASH);
 
         if (pending == Pending.GROUND) {
@@ -120,17 +120,17 @@ public final class Dash {
         if (afterboostTrying || (active && afterboosted))
             return 1f;
         else
-            return active ? (float) Math.clamp((FixedSim.time - lastUse) / CHARGE_TIME, 0, 1) : 0;
+            return active ? (float) Math.clamp((Sim.time - lastUse) / CHARGE_TIME, 0, 1) : 0;
     }
 
     public static float airAlpha() {
         if (!airActive)
-            return (float) Math.clamp((FixedSim.time - lastAirUse) / AIR_COOLDOWN, 0, 1);
+            return (float) Math.clamp((Sim.time - lastAirUse) / AIR_COOLDOWN, 0, 1);
         return 1f;
     }
 
     public static void release(boolean automatic) {
-        double now = FixedSim.time;
+        double now = Sim.time;
 
         if (active && (!afterboosted || automatic)) {
             active = false;
@@ -157,7 +157,7 @@ public final class Dash {
         afterboosted = true;
         afterboostTrying = false;
         active = true;
-        lastUse = FixedSim.time;
+        lastUse = Sim.time;
 
         Actor.setVelocity(Actor.velocity.scale(Settings.afterboostMultiplier));
 

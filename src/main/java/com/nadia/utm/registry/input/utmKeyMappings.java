@@ -57,6 +57,9 @@ public class utmKeyMappings {
     public static final KeyMapping DOWNMOVE = map("key.utm.downmove", GLFW.GLFW_KEY_LEFT_SHIFT,
             "key.categories.utm_parkour");
 
+    public static final KeyMapping GEAR = map("key.utm.gear", GLFW.GLFW_KEY_E,
+            "key.categories.utm_parkour");
+
     static {
         utmEventHost.register(RegisterKeyMappingsEvent.class, event -> KEYMAPS.forEach(event::register));
     }

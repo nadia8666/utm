@@ -1,5 +1,6 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.nadia.utm.behavior.parkour.gear.Gear;
 import com.nadia.utm.registry.input.utmKeyMappings;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -10,7 +11,7 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 
 public final class Binds {
-    public enum Bind {UPMOVE, DOWNMOVE, DASH}
+    public enum Bind {UPMOVE, DOWNMOVE, DASH, GEAR}
 
     private static final EnumMap<Bind, Double> down = new EnumMap<>(Bind.class);
     private static final EnumMap<Bind, Double> sticky = new EnumMap<>(Bind.class);
@@ -52,6 +53,7 @@ public final class Binds {
             case UPMOVE -> mc.options.keyJump;
             case DOWNMOVE -> utmKeyMappings.DOWNMOVE;
             case DASH -> utmKeyMappings.DASH;
+            case GEAR -> utmKeyMappings.GEAR;
         };
     }
 
@@ -69,14 +71,14 @@ public final class Binds {
             if (!nowDown) suppressed.remove(bind);
             if (nowDown && !isDown(bind) && !suppressed.contains(bind)) {
                 press(bind, p);
-                down.put(bind, FixedSim.time);
+                down.put(bind, Sim.time);
             }
             if (!nowDown && isDown(bind)) release(bind, p);
         }
     }
 
     private static void press(Bind bind, LocalPlayer p) {
-        double now = FixedSim.time;
+        double now = Sim.time;
 
         down.put(bind, now);
         sticky.put(bind, now);
@@ -85,17 +87,20 @@ public final class Binds {
         switch (bind) {
             case UPMOVE -> {
                 Actor.lastJumpBuffer = now;
-                if (!Actor.frozenInputsDisabled()) Queries.onUpPressed(p);
+                if (!Actor.frozenInputsDisabled() && !Gear.GRAPPLER.swinging()) Queries.onUpPressed(p);
             }
             case DOWNMOVE -> Queries.onDownPressed(p);
             case DASH -> {
                 if (!Actor.frozenInputsDisabled()) Dash.press();
             }
+            case GEAR -> {
+                if (!Actor.frozenInputsDisabled()) Gear.useEquipped(p);
+            }
         }
     }
 
     private static void release(Bind bind, LocalPlayer p) {
-        double now = FixedSim.time;
+        double now = Sim.time;
 
         down.remove(bind);
 

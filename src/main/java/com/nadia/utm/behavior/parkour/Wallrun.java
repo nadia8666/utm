@@ -117,7 +117,7 @@ public final class Wallrun {
     }
 
     public static boolean isClutching() {
-        double duration = FixedSim.time - start;
+        double duration = Sim.time - start;
         return duration > verticalDuration || velY < 0 || Binds.sticky(Binds.Bind.DOWNMOVE);
     }
 
@@ -134,7 +134,7 @@ public final class Wallrun {
     }
 
     public static void start(LocalPlayer p, boolean isLateral, Vec3 wallPos, Vec3 wallNormal, boolean isLeft) {
-        double now = FixedSim.time;
+        double now = Sim.time;
         lastUngroundStart = now;
 
         Vec3 entry = Actor.lastVelocity.length() > Actor.velocity.length() ? Actor.lastVelocity : Actor.velocity;
@@ -261,10 +261,10 @@ public final class Wallrun {
         end(p);
         Sounds.jump(Actor.velocity.y);
         Actor.lastLandedTick = 0;
-        Queries.lastMoveTick = FixedSim.time;
+        Queries.lastMoveTick = Sim.time;
 
         if ("boost".equals(jumpType)) {
-            Dash.lastAirUse = FixedSim.time - 0.75;
+            Dash.lastAirUse = Sim.time - 0.75;
 
             double speedAlpha = Actor.alphaFromRange(Actor.speed(), Actor.BASE_SPEED, Actor.MAX_SPEED, 0, 1);
             double heightStuds = 11 + 6 * speedAlpha;
@@ -272,7 +272,7 @@ public final class Wallrun {
 
             Actor.setVelocity(new Vec3(0, velocityStuds * S, 0));
             Actor.state = Actor.State.FALLING;
-            Dash.lastWallBoost = FixedSim.time;
+            Dash.lastWallBoost = Sim.time;
             AnimationList.WALLBOOST.play(0.05f);
             return;
         }
@@ -302,7 +302,7 @@ public final class Wallrun {
     }
 
     private static void jumpOut(LocalPlayer p) {
-        double currentTick = FixedSim.time - start;
+        double currentTick = Sim.time - start;
         Double overrideAlpha = null;
         Vec3 add = null;
         String jumpType = null;
@@ -336,7 +336,7 @@ public final class Wallrun {
     }
 
     public static void step(LocalPlayer p) {
-        double now = FixedSim.time;
+        double now = Sim.time;
 
         if (scheduledJumpAt >= 0 && now >= scheduledJumpAt) {
             scheduledJumpAt = -1;
@@ -345,7 +345,7 @@ public final class Wallrun {
 
         if (!active || normal.lengthSqr() == 0) return;
 
-        double delta = FixedSim.TICK_DELTA;
+        double delta = Sim.TICK_DELTA;
         double marginBack = 3 * S;
         double marginFront = lateral ? 1.5 * S : 0.6 * S;
         double fullMargin = marginBack + marginFront;

@@ -168,7 +168,7 @@ public final class Queries {
 
         boolean allowWallClimb = prioritizeClimb == null || prioritizeClimb;
         boolean autoCont = !autoActive
-                || (lastMoveTick > 0 && FixedSim.time - lastMoveTick > 0.5)
+                || (lastMoveTick > 0 && Sim.time - lastMoveTick > 0.5)
                 || Actor.velocity.y < 20 * S;
 
         if (Wallrun.ENABLED && intentDot > 0.35 && allowWallClimb && autoCont && Wallrun.canWallclimb(front)) {
@@ -287,7 +287,7 @@ public final class Queries {
         if (Actor.frozen()) return null;
 
         if (!Actor.ground) {
-            Actor.preparing = FixedSim.time;
+            Actor.preparing = Sim.time;
 
             if (!Actor.isJumping()
                     && (Actor.ground || Actor.withinCoyote())
@@ -312,7 +312,7 @@ public final class Queries {
     public static void execute(LocalPlayer p, Response r) {
         if (r == null) return;
 
-        lastMoveTick = FixedSim.time;
+        lastMoveTick = Sim.time;
 
         switch (r.kind()) {
             case JUMP -> Jump.jump(p);
@@ -362,7 +362,7 @@ public final class Queries {
             return;
         }
 
-        double now = FixedSim.time;
+        double now = Sim.time;
         Response last = autoResponse;
 
         Response response = queryUp(p, null, autoElapsed == 0);
@@ -403,6 +403,6 @@ public final class Queries {
     }
 
     public static void step(LocalPlayer p) {
-        if (autoActive && FixedSim.time >= autoNext) iterate(p);
+        if (autoActive && Sim.time >= autoNext) iterate(p);
     }
 }

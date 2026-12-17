@@ -1,10 +1,13 @@
 package com.nadia.utm.behavior.parkour.gear;
 
-import com.nadia.utm.behavior.parkour.FixedSim;
+import com.nadia.utm.behavior.parkour.Actor;
+import com.nadia.utm.behavior.parkour.Physics;
+import com.nadia.utm.behavior.parkour.Sim;
 import com.nadia.utm.registry.data.utmDataComponents;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import top.theillusivec4.curios.api.CuriosApi;
 
 import java.util.HashSet;
@@ -14,8 +17,8 @@ import java.util.Set;
 public class Gear {
     public enum Slot {GEAR, UTILITY}
 
-    public static Gear GRAPPLER;
-    public static Gear BOUNCE;
+    public static Grappler GRAPPLER;
+    public static BounceRail BOUNCE;
     public static Gear LANTERN;
     public static Gear[] ALL;
     private static final Set<Gear> EQUIPPED = new HashSet<>();
@@ -40,7 +43,7 @@ public class Gear {
     }
 
     public boolean canActivate() {
-        return ammo > maxAmmo[level];
+        return ammo > 0;
     }
 
     public boolean decrementAmmo() {
@@ -61,8 +64,32 @@ public class Gear {
         return false;
     }
 
-    public void step(LocalPlayer bound, double delta) {
+    public boolean use(LocalPlayer player) {
+        return false;
+    }
 
+    public void reset() {
+        refillAmmo();
+    }
+
+    public void step(LocalPlayer bound, double delta) {
+    }
+
+    protected static void launch(Vec3 velocity) {
+        Physics.setVelocity2(velocity);
+        Physics.grounded = false;
+        Actor.bodyVelocity = velocity;
+        Actor.state = velocity.y > 0 ? Actor.State.JUMPING : Actor.State.FALLING;
+    }
+
+    public static void useEquipped(LocalPlayer player) {
+        for (Gear gear : ALL)
+            if (gear.isEquipped() && gear.use(player)) return;
+    }
+
+    public static void resetAll() {
+        for (Gear gear : ALL)
+            gear.reset();
     }
 
     public void updateLevel(ItemStack stack) {
@@ -74,7 +101,7 @@ public class Gear {
     }
 
     public static void step(LocalPlayer bound) {
-        double delta = FixedSim.TICK_DELTA;
+        double delta = Sim.TICK_DELTA;
         EQUIPPED.clear();
 
         CuriosApi.getCuriosInventory(bound).ifPresent(inventory -> {

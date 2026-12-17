@@ -1,7 +1,7 @@
 package com.nadia.utm.client.animation;
 
 import com.nadia.utm.behavior.parkour.Actor;
-import com.nadia.utm.behavior.parkour.FixedSim;
+import com.nadia.utm.behavior.parkour.Sim;
 import com.nadia.utm.client.animation.AnimationDef.AnimType;
 
 import java.util.ArrayList;
@@ -149,6 +149,17 @@ public final class AnimationList {
     public static final List<AnimHandle> FIDGETS = List.of(FIDGET1, FIDGET2, FIDGET3, FIDGET4);
     private static final List<AnimHandle> RUN_ANIMS = List.of(JOG, RUN, SPRINT, DASH);
 
+    // grappler
+    public static final AnimHandle GRAPPLE_THROW = add("grapple_throw", AnimType.NONE, ACTION, false);
+    public static final AnimHandle GRAPPLE_PULL = add("grapple_pull", AnimType.AIR, ACTION, false);
+    public static final AnimHandle GRAPPLE_PULL_SWING = add("grapple_pull_swing", AnimType.AIR, ACTION, false);
+    public static final AnimHandle GRAPPLE_SWING = add("grapple_swing", AnimType.AIR, ACTION, true);
+
+    // bounce rail
+    public static final AnimHandle MAG_BOUNCE_LEFT = add("mag_bounce_left", AnimType.AIR, ACTION3, false);
+    public static final AnimHandle MAG_BOUNCE_RIGHT = add("mag_bounce_right", AnimType.AIR, ACTION3, false);
+
+
     public static List<AnimHandle> runAnims() {
         return RUN_ANIMS;
     }
@@ -193,7 +204,7 @@ public final class AnimationList {
     }
 
     public static void step() {
-        AnimHandle.tickDelayed(FixedSim.time);
+        AnimHandle.tickDelayed(Sim.time);
 
         boolean stopStationary = Actor.velocity.length() > 2 * Actor.SCALE;
         boolean stopGround = !Actor.ground;

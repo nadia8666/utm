@@ -109,13 +109,20 @@ public final class AnimationController {
         cameraValid = true;
     }
 
+    public static Vec3 headPosition(LocalPlayer player, float partialTick) {
+        Vec3 eyes = player.getPosition(partialTick).add(0, player.getEyeHeight(), 0);
+        return cameraValid ? eyes.add(headOffset(player, partialTick)) : eyes;
+    }
+
     public static Vec3 cameraOffset(LocalPlayer player, float partialTick) {
         if (!cameraValid || !FirstPersonBody.enabled(Minecraft.getInstance())) return null;
+        return headOffset(player, partialTick);
+    }
 
+    private static Vec3 headOffset(LocalPlayer player, float partialTick) {
         float yaw = player.getViewYRot(partialTick);
         Vector3f local = new Vector3f(-CAMERA_DELTA.x, -CAMERA_DELTA.y, CAMERA_DELTA.z).div(16f);
         local.rotateY((float) Math.toRadians(180.0 - yaw));
-
         return new Vec3(local.x, local.y, local.z);
     }
 }

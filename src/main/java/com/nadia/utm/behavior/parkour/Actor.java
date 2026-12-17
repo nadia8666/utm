@@ -1,6 +1,7 @@
 package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.behavior.parkour.gear.Gear;
+import com.nadia.utm.behavior.parkour.gear.Lantern;
 import com.nadia.utm.client.animation.AnimationList;
 import com.nadia.utm.client.animation.AnimationSystem;
 import com.nadia.utm.config.utmServerConfig;
@@ -32,7 +33,7 @@ public final class Actor {
     public static final double SPOOF_COYOTE_TIME = 0.1;
     public static final double GRAVITY = 75 * SCALE;
 
-    private static final float DELTA = (float) FixedSim.TICK_DELTA;
+    private static final float DELTA = (float) Sim.TICK_DELTA;
     public static final float BASE_MOMENTUM = 3.36f;
     public static final float MOMENTUM_CAP = 7.28f;
     public static final float MAX_MOMENTUM = 8.96f;
@@ -223,7 +224,7 @@ public final class Actor {
     public static void speedBoost() {
         double add = Math.min(1.25 * SCALE, (MOMENTUM_CAP - momentum) / 25);
         boostRemaining = add;
-        boostUntil = FixedSim.time + 0.2;
+        boostUntil = Sim.time + 0.2;
         incSpeed(add);
     }
 
@@ -236,11 +237,11 @@ public final class Actor {
     }
 
     public static boolean withinCoyote() {
-        return inFalseCoyote || FixedSim.time - lastLandedTick <= COYOTE_TIME || Powerslide.active;
+        return inFalseCoyote || Sim.time - lastLandedTick <= COYOTE_TIME || Powerslide.active;
     }
 
     public static boolean shouldBoostExpire() {
-        return FixedSim.time - lastAirTick > 0.2;
+        return Sim.time - lastAirTick > 0.2;
     }
 
     public static boolean canCoyoteJump() {
@@ -258,6 +259,7 @@ public final class Actor {
         ammoWallkick = 1;
         Dash.wallkickExhausted = false;
         Wallrun.resetNormal();
+        Gear.refillAllAmmo();
     }
 
     public static void reset() {
@@ -276,6 +278,7 @@ public final class Actor {
         lastRoot = null;
         wallkickDid = false;
         freezeInstances.clear();
+        Gear.resetAll();
         resetAmmo();
         momentum = BASE_MOMENTUM;
         timeUnderSlowFloor = 0;
@@ -333,8 +336,8 @@ public final class Actor {
     }
 
     public static void update(Minecraft mc, LocalPlayer p) {
-        double delta = FixedSim.TICK_DELTA;
-        double now = FixedSim.time;
+        double delta = Sim.TICK_DELTA;
+        double now = Sim.time;
 
         lastVelocity = velocity;
         velocity = bodyVelocity;
@@ -514,7 +517,7 @@ public final class Actor {
     public static void postPhysics(Minecraft mc) {
         if (!jumpDecayActive) return;
 
-        boolean released = FixedSim.time - jumpDecayStart >= JUMP_HOLD_WINDOW && !Binds.isDown(Binds.Bind.UPMOVE);
+        boolean released = Sim.time - jumpDecayStart >= JUMP_HOLD_WINDOW && !Binds.isDown(Binds.Bind.UPMOVE);
 
         if (ground || !isJumping() || released || activeFloatPower <= 0) {
             jumpDecayActive = false;
@@ -528,7 +531,7 @@ public final class Actor {
 
     private static void bind(LocalPlayer player) {
         bound = player;
-        FixedSim.reset();
+        Sim.reset();
         Physics.reset(player);
         Visual.reset(player);
         Binds.reset();
@@ -542,7 +545,7 @@ public final class Actor {
         Queries.reset();
         Coil.reset();
         Sounds.reset();
-        ActorAnimation.reset();
+        Animation.reset();
     }
 
     private static void step() {
@@ -554,7 +557,7 @@ public final class Actor {
         Binds.sample(mc, bound);
         update(mc, bound);
         AnimationList.step();
-        ActorAnimation.step(mc, bound);
+        Animation.step(mc, bound);
 
         Queries.step(bound);
         Dash.step();
@@ -590,7 +593,7 @@ public final class Actor {
         if (player == null || mc.level == null || !lastEnabled) {
             lastEnabled = true;
             bound = null;
-            FixedSim.reset();
+            Sim.reset();
             return;
         }
 
@@ -602,7 +605,7 @@ public final class Actor {
                 Visual.restoreSim(player);
                 Visual.reset(player);
                 Physics.reset(player);
-                FixedSim.reset();
+                Sim.reset();
                 AnimationList.safeStopAll();
                 lastRiding = true;
             }
@@ -618,15 +621,18 @@ public final class Actor {
             lastRiding = false;
         }
 
-        FixedSim.update(mc.isPaused(), Actor::step);
+        Sim.update(mc.isPaused(), Actor::step);
         AnimationSystem.onFrame(event);
+
+        ((Lantern) Gear.LANTERN).updateLight(bound, event.getPartialTick().getGameTimeDeltaPartialTick(true));
     }
 
     static {
-        FixedSim.addHook(FixedSim.Hook.BEFORE_STEP, () -> {
+        Sim.addHook(Sim.Hook.BEFORE_STEP, () -> {
             if (utmServerConfig.parkourEnabled()) Visual.restoreSim(bound);
         });
-        FixedSim.addHook(FixedSim.Hook.AFTER_STEP, () -> {
+
+        Sim.addHook(Sim.Hook.AFTER_STEP, () -> {
             if (utmServerConfig.parkourEnabled()) Visual.applyVisual(bound);
         });
 

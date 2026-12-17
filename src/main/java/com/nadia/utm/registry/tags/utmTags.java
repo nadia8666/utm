@@ -73,5 +73,13 @@ public class utmTags {
         public static final TagKey<Block> SOLID_ROCKET_FUEL = TagKey.create(
                 Registries.BLOCK,
                 utm.key("solid_rocket_fuel"));
+
+        public static final TagKey<Block> SWING_POINT = TagKey.create(
+                Registries.BLOCK,
+                utm.key("swing_point"));
+
+        public static final TagKey<Block> SWING_BAR = TagKey.create(
+                Registries.BLOCK,
+                utm.key("swing_bar"));
     }
 }

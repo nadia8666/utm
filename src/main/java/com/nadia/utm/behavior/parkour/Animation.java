@@ -11,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.Random;
 
-public final class ActorAnimation {
+public final class Animation {
     private static final double SCALE = Actor.SCALE;
     private static final double WALK_THRESHOLD = 0.2;
     private static final double SLOW_THRESHOLD = 8;
@@ -46,8 +46,8 @@ public final class ActorAnimation {
     }
 
     public static void step(Minecraft mc, LocalPlayer p) {
-        double delta = FixedSim.TICK_DELTA;
-        double now = FixedSim.time;
+        double delta = Sim.TICK_DELTA;
+        double now = Sim.time;
         boolean grounded = Actor.ground;
         double speedStuds = grounded ? (Actor.velocity.with(Direction.Axis.Y, 0).length() / SCALE) : Actor.velocity.length() / SCALE;
 

@@ -49,7 +49,7 @@ public final class Dropdown {
         active = true;
         dir = look;
         dropPos = pos;
-        start = FixedSim.time;
+        start = Sim.time;
         startPos = Actor.rootPos(p);
         phase = Phase.SLIDE;
 
@@ -63,7 +63,7 @@ public final class Dropdown {
     public static void step(LocalPlayer p) {
         if (!active) return;
 
-        double now = FixedSim.time;
+        double now = Sim.time;
 
         if (Actor.velocity.y > 10 * S) {
             stop(true);
