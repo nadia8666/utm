@@ -1,7 +1,6 @@
 package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.behavior.parkour.gear.Gear;
-import com.nadia.utm.behavior.parkour.gear.Lantern;
 import com.nadia.utm.client.animation.AnimationList;
 import com.nadia.utm.client.animation.AnimationSystem;
 import com.nadia.utm.config.utmServerConfig;
@@ -624,7 +623,6 @@ public final class Actor {
         Sim.update(mc.isPaused(), Actor::step);
         AnimationSystem.onFrame(event);
 
-        ((Lantern) Gear.LANTERN).updateLight(bound, event.getPartialTick().getGameTimeDeltaPartialTick(true));
     }
 
     static {

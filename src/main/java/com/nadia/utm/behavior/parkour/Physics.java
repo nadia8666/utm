@@ -1,7 +1,7 @@
 package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.behavior.parkour.gear.Gear;
-import com.nadia.utm.behavior.parkour.gear.Grappler;
+import com.nadia.utm.behavior.parkour.gear.grappler.Grappler;
 import dev.ryanhcode.sable.Sable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;

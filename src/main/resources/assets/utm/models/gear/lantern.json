@@ -1,0 +1,11 @@
+{
+  "parent": "block/block",
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "model": "utm:models/gear/lantern.obj",
+  "textures": {
+    "1": "utm:item/lantern",
+    "particle": "#1"
+  }
+}

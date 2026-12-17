@@ -1,6 +1,10 @@
 package com.nadia.utm.registry.item;
 
-import com.nadia.utm.behavior.parkour.gear.*;
+import com.nadia.utm.behavior.parkour.gear.Gear;
+import com.nadia.utm.behavior.parkour.gear.GearItem;
+import com.nadia.utm.behavior.parkour.gear.bounce.BounceRail;
+import com.nadia.utm.behavior.parkour.gear.grappler.Grappler;
+import com.nadia.utm.behavior.parkour.gear.lantern.Lantern;
 import com.nadia.utm.item.*;
 import com.nadia.utm.registry.data.utmDataComponents;
 import com.nadia.utm.registry.fluid.utmFluids;

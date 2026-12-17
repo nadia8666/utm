@@ -40,4 +40,12 @@ public class utmModels {
 
         return model;
     }
+
+    public static final PartialModel GRAPPLER = gearModel("grappler");
+    public static final PartialModel BOUNCE_RAIL = gearModel("bounce_rail");
+    public static final PartialModel LANTERN = gearModel("lantern");
+
+    private static PartialModel gearModel(String key) {
+        return PartialModel.of(utm.key("gear/" + key));
+    }
 }
