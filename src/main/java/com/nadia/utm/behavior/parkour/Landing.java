@@ -64,8 +64,8 @@ public final class Landing {
     }
 
     public static void land(LocalPlayer p) {
-        double now = FixedSim.time;
-        double delta = FixedSim.TICK_DELTA;
+        double now = Sim.time;
+        double delta = Sim.TICK_DELTA;
 
         boolean accepted = false;
         String type = null;

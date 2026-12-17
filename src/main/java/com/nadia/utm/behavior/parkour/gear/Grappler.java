@@ -1,7 +1,330 @@
 package com.nadia.utm.behavior.parkour.gear;
 
+import com.nadia.utm.behavior.parkour.Actor;
+import com.nadia.utm.behavior.parkour.Binds;
+import com.nadia.utm.behavior.parkour.Cast;
+import com.nadia.utm.behavior.parkour.Sim;
+import com.nadia.utm.client.animation.AnimationList;
+import com.nadia.utm.registry.tags.utmTags;
+import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.companion.math.BoundingBox3d;
+import dev.ryanhcode.sable.sublevel.SubLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+
 public class Grappler extends Gear {
+    private enum Phase {IDLE, THROWING, SWINGING, RECOVERING}
+
+    private record Anchor(Vec3 local, SubLevel ship, boolean swingable) {
+        Vec3 position() {
+            return ship == null ? local : ship.logicalPose().transformPosition(local);
+        }
+
+        Vec3 velocity() {
+            if (ship == null) return Vec3.ZERO;
+            return position().subtract(ship.lastPose().transformPosition(local)).scale(20);
+        }
+
+        boolean removed() {
+            return ship != null && ship.isRemoved();
+        }
+    }
+
+    public static final double SWING_GRAVITY = 1.6;
+    public static final double SWING_DRAG = 0.25;
+
+    private static final double MAX_DISTANCE = 90 * Actor.SCALE;
+    private static final double MIN_DISTANCE = 4 * Actor.SCALE;
+    private static final double AIM_EXTRA = 10 * Actor.SCALE;
+    private static final double AIM_DOT = 1 - 1.5 / 90;
+    private static final double AIM_RETAIN_DOT = 1 - 3.5 / 90;
+    private static final double CLEAR_RADIUS = 10 * Actor.SCALE;
+    private static final double RESCAN_DISTANCE = 8;
+    private static final double RESCAN_INTERVAL = 1;
+    private static final double THROW_SPEED = 300 * Actor.SCALE;
+    private static final double WINDUP = 0.2;
+    private static final double RECOVERY = 0.3;
+    private static final double PULL_FORCE = 35 * Actor.SCALE;
+    private static final double LEVEL_ONE_PULL = 1.25;
+    private static final double SLACK_REMOVED = 2 * Actor.SCALE;
+    private static final double REEL_SPEED = 50 * Actor.SCALE;
+    private static final double SPEED_LOSS = 0.05;
+    private static final double TANGENT_ASSIST = 0.1;
+    private static final double ROPE_MARGIN = 0.1 * Actor.SCALE;
+    private static final double BIAS = 0.01 * Actor.SCALE;
+
+    private final List<Anchor> points = new ArrayList<>();
+    private Level scanLevel;
+    private Vec3 scanOrigin = Vec3.ZERO;
+    private double scanTime = 0;
+
+    private Phase phase = Phase.IDLE;
+    private Anchor target;
+    private double throwStart = 0;
+    private double phaseEnd = 0;
+    private double swingTime = 0;
+    private double length = 0;
+    private double applied = 0;
+
     public Grappler() {
         super(1, new int[]{1, 2});
+    }
+
+    public boolean swinging() {
+        return phase == Phase.SWINGING;
+    }
+
+    public Vec3 crosshair() {
+        if (target == null) return null;
+        boolean visible = phase == Phase.THROWING || phase == Phase.IDLE && canActivate();
+        return visible ? target.position() : null;
+    }
+
+    public boolean crosshairSwingable() {
+        return target != null && target.swingable();
+    }
+
+    public float crosshairRotation() {
+        if (phase == Phase.THROWING) {
+            double progress = Math.clamp((Sim.now() - throwStart) / WINDUP, 0, 1);
+            return (float) (180 * Math.sin(progress * Math.PI / 2));
+        }
+        return crosshairSwingable() ? -180 : 0;
+    }
+
+    @Override
+    public void refillAmmo() {
+        if (phase == Phase.IDLE) super.refillAmmo();
+    }
+
+    @Override
+    public void reset() {
+        phase = Phase.IDLE;
+        target = null;
+        points.clear();
+        scanLevel = null;
+        super.reset();
+    }
+
+    @Override
+    public boolean use(LocalPlayer player) {
+        if (phase != Phase.IDLE || !canActivate() || Actor.frozen() || target == null) return false;
+
+        decrementAmmo();
+        phase = Phase.THROWING;
+        throwStart = Sim.time;
+        phaseEnd = throwStart + WINDUP + Actor.rootPos(player).distanceTo(target.position()) / THROW_SPEED;
+        AnimationList.GRAPPLE_THROW.safePlay();
+        // Sounds.play("grapple_throw");
+        return true;
+    }
+
+    @Override
+    public void step(LocalPlayer bound, double delta) {
+        switch (phase) {
+            case THROWING -> {
+                if (target.removed()) {
+                    release(bound);
+                    return;
+                }
+                if (Sim.time < phaseEnd) return;
+
+                AnimationList.GRAPPLE_THROW.safeStop();
+                // Sounds.play("grapple_impact");
+                if (target.swingable() && Binds.isDown(Binds.Bind.GEAR) && !Actor.parkourIs()) attach(bound);
+                else release(bound);
+            }
+            case SWINGING -> {
+                swingTime += delta;
+                if (target.removed() || !Binds.isDown(Binds.Bind.GEAR) || Binds.sticky(Binds.Bind.UPMOVE)
+                        || Actor.parkourIs() || !isEquipped())
+                    release(bound);
+            }
+            case RECOVERING -> {
+                if (Sim.time >= phaseEnd) phase = Phase.IDLE;
+            }
+        }
+    }
+
+    private void attach(LocalPlayer player) {
+        Binds.clearSticky(Binds.Bind.UPMOVE);
+        phase = Phase.SWINGING;
+        swingTime = 0;
+        length = Actor.rootPos(player).distanceTo(target.position()) - SLACK_REMOVED;
+        applied = length;
+        AnimationList.GRAPPLE_SWING.safePlay();
+        AnimationList.GRAPPLE_PULL_SWING.safePlay();
+    }
+
+    private void release(LocalPlayer player) {
+        boolean yank = !target.removed() && (Binds.isDown(Binds.Bind.UPMOVE) || swingTime <= 0);
+        phase = Phase.RECOVERING;
+        phaseEnd = Sim.time + (yank ? RECOVERY : 0);
+        swingTime = 0;
+        AnimationList.GRAPPLE_THROW.safeStop();
+        AnimationList.GRAPPLE_SWING.safeStop();
+        if (!yank) return;
+
+        double force = PULL_FORCE * (level >= 1 ? LEVEL_ONE_PULL : 1);
+        Vec3 pull = Actor.unit(target.position().subtract(Actor.rootPos(player))).scale(force);
+        Vec3 velocity = Actor.bodyVelocity;
+        double kept = Math.max(0, velocity.length() - force);
+        Vec3 direction = Actor.unit(Actor.unit(velocity).scale(kept).add(pull));
+
+        launch(direction.scale(Math.max(force, velocity.length())));
+        AnimationList.GRAPPLE_PULL.safePlay();
+        // Sounds.play("grapple_pull");
+    }
+
+    public Vec3 constrain(LocalPlayer player, Vec3 velocity, double delta) {
+        if (phase != Phase.SWINGING) return velocity;
+
+        Vec3 anchor = target.position();
+        Vec3 anchorVelocity = target.velocity();
+        Vec3 relative = velocity.subtract(anchorVelocity);
+        Vec3 root = Actor.rootPos(player);
+        Vec3 radial = root.subtract(anchor);
+        double distance = radial.length();
+        double previous = applied;
+        double wanted = Math.clamp(length, previous - REEL_SPEED * delta, previous + REEL_SPEED * delta);
+
+        Cast.Hit obstruction = Cast.ray(root, radial.reverse());
+        if (obstruction.hit()
+                && obstruction.length() < distance - ROPE_MARGIN
+                && obstruction.pos().distanceTo(anchor) > 1)
+            wanted = Math.max(wanted, distance);
+        applied = wanted;
+
+        Vec3 next = radial.add(relative.scale(delta));
+        if (next.length() <= wanted) return velocity;
+
+        Vec3 rope = next.normalize();
+        double outward = relative.dot(rope);
+        double retained = relative.length() * Math.pow(1 - SPEED_LOSS, delta);
+        double reel = Math.min(REEL_SPEED, Math.max(previous - wanted, 0) / delta);
+        double radialSpeed = Math.min(Math.min(outward, 0), -reel);
+
+        Vec3 tangent = relative.subtract(rope.scale(outward));
+        if (outward > 0 && tangent.length() > BIAS)
+            tangent = tangent.add(tangent.normalize().scale(Math.min(outward * TANGENT_ASSIST, REEL_SPEED)));
+
+        double maxTangent = Math.sqrt(Math.max(retained * retained - radialSpeed * radialSpeed, 0));
+        if (tangent.length() > maxTangent) tangent = Actor.unit(tangent).scale(maxTangent);
+
+        return tangent.add(rope.scale(radialSpeed)).add(anchorVelocity);
+    }
+
+    public void updateAim(LocalPlayer player, Vec3 camera, Vec3 cameraLook) {
+        if (phase != Phase.IDLE) return;
+        if (!isEquipped() || !canActivate() || Actor.frozen()) {
+            target = null;
+            return;
+        }
+
+        Vec3 eye = player.getEyePosition(Sim.alpha());
+        Vec3 origin = camera.add(cameraLook.scale(Math.max(0, eye.subtract(camera).dot(cameraLook))));
+        target = aim(player, origin, cameraLook);
+    }
+
+    private Anchor aim(LocalPlayer player, Vec3 origin, Vec3 look) {
+        if (target != null && target.swingable() && !target.removed() && player.level() == scanLevel
+                && dot(target.position(), origin, look) >= AIM_RETAIN_DOT
+                && visible(player, origin, target.position()))
+            return target;
+
+        Anchor point = swingPoint(player, origin, look);
+        if (point != null) return point;
+
+        Cast.Hit hit = Cast.ray(origin, look.scale(MAX_DISTANCE + AIM_EXTRA));
+        if (!hit.hit() || !reachable(player, hit.pos())) return null;
+        return new Anchor(hit.pos(), null, false);
+    }
+
+    private Anchor swingPoint(LocalPlayer player, Vec3 origin, Vec3 look) {
+        rescan(player, origin);
+
+        Anchor best = null;
+        double bestDot = AIM_DOT;
+        for (Anchor point : points) {
+            if (point.removed()) continue;
+
+            Vec3 position = point.position();
+            double dot = dot(position, origin, look);
+            if (dot <= bestDot || !visible(player, origin, position)) continue;
+
+            best = point;
+            bestDot = dot;
+        }
+        return best;
+    }
+
+    private static double dot(Vec3 point, Vec3 origin, Vec3 look) {
+        return point.subtract(origin).normalize().dot(look);
+    }
+
+    private static boolean visible(LocalPlayer player, Vec3 origin, Vec3 point) {
+        if (!reachable(player, point)) return false;
+        Cast.Hit hit = Cast.ray(origin, point.subtract(origin));
+        return !hit.hit() || hit.pos().distanceTo(point) <= CLEAR_RADIUS;
+    }
+
+    private static boolean reachable(LocalPlayer player, Vec3 point) {
+        Vec3 root = Actor.rootPos(player);
+        double time = root.distanceTo(point) / THROW_SPEED + WINDUP;
+        double distance = root.add(Actor.bodyVelocity.scale(time)).distanceTo(point);
+        return distance < MAX_DISTANCE && distance > MIN_DISTANCE;
+    }
+
+    private void rescan(LocalPlayer player, Vec3 origin) {
+        Level level = player.level();
+        if (level == scanLevel && Sim.time - scanTime < RESCAN_INTERVAL
+                && origin.distanceTo(scanOrigin) < RESCAN_DISTANCE) return;
+
+        scanLevel = level;
+        scanOrigin = origin;
+        scanTime = Sim.time;
+        points.clear();
+
+        double range = MAX_DISTANCE + AIM_EXTRA;
+        AABB area = AABB.ofSize(origin, range * 2, range * 2, range * 2);
+        scan(level, null, area);
+
+        for (SubLevel ship : Sable.HELPER.getAllIntersecting(level, new BoundingBox3d(area)))
+            scan(level, ship, Cast.transformBounds(area, ship.logicalPose()::transformPositionInverse));
+    }
+
+    private void scan(Level world, SubLevel ship, AABB area) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+
+        for (int chunkX = SectionPos.posToSectionCoord(area.minX); chunkX <= SectionPos.posToSectionCoord(area.maxX); chunkX++)
+            for (int chunkZ = SectionPos.posToSectionCoord(area.minZ); chunkZ <= SectionPos.posToSectionCoord(area.maxZ); chunkZ++) {
+                LevelChunk chunk = world.getChunk(chunkX, chunkZ);
+
+                for (int index = 0; index < chunk.getSectionsCount(); index++) {
+                    LevelChunkSection section = chunk.getSection(index);
+                    if (section.hasOnlyAir() || !section.maybeHas(state -> state.is(utmTags.BLOCK.SWING_POINT)))
+                        continue;
+
+                    int baseY = SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(index));
+
+                    for (int i = 0; i < LevelChunkSection.SECTION_SIZE; i++) {
+                        int x = i & 15, z = i >> 4 & 15, y = i >> 8;
+                        if (!section.getBlockState(x, y, z).is(utmTags.BLOCK.SWING_POINT)) continue;
+
+                        pos.set(SectionPos.sectionToBlockCoord(chunkX) + x, baseY + y, SectionPos.sectionToBlockCoord(chunkZ) + z);
+                        if (Sable.HELPER.getContaining(world, pos) == ship)
+                            points.add(new Anchor(Vec3.atCenterOf(pos), ship, true));
+                    }
+                }
+            }
     }
 }

@@ -27,6 +27,8 @@ public class utmBlockTagProvider extends BlockTagsProvider {
     protected void addTags(HolderLookup.@NotNull Provider provider) {
         tag(utmTags.BLOCK.A23_ORE_REPLACEABLE).add(SpaceStateHandler.UNMODIFIED_BLOCKS.toArray(Block[]::new));
 
+        tag(utmTags.BLOCK.SWING_POINT).add(Blocks.LANTERN);
+
         tag(utmTags.BLOCK.UNSEALED).add(AllBlocks.PORTABLE_FLUID_INTERFACE.get()
                 , AllBlocks.PORTABLE_STORAGE_INTERFACE.get()
                 , AllBlocks.WATER_WHEEL.get()

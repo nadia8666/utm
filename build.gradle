@@ -178,6 +178,7 @@ dependencies {
     jarJar(runtimeOnly("maven.modrinth:moonlight:GqMmkb57")) // lib for vista
     jarJar(runtimeOnly("maven.modrinth:create-pipes-n-physics:rzgAI8or")) // pipe physics!
     runtimeOnly("cc.tweaked:cc-tweaked-$minecraft_version-forge:1.120.2")
+    jarJar(runtimeOnly("maven.modrinth:DBGOO7gw:CALLFNZp"))
 
     jarJar(implementation("foundry.imguimc:imguimc-neoforge-${minecraft_version}:$imguimc_version"))
 

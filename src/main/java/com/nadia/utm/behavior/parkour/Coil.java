@@ -42,8 +42,8 @@ public final class Coil {
     public static void step(LocalPlayer p) {
         if (phase == Phase.NONE) return;
 
-        double delta = FixedSim.TICK_DELTA;
-        double now = FixedSim.time;
+        double delta = Sim.TICK_DELTA;
+        double now = Sim.time;
         double perStep = delta / LIFT_LENGTH * SCALE;
 
         switch (phase) {

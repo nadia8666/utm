@@ -215,6 +215,9 @@
   "item.utm.copper_throwing_spear": "Copper Throwing Spear",
   "item.utm.netherite_throwing_spear": "Netherite Throwing Spear",
   "item.utm.tnt_throwing_spear": "'TNT-on-a-stick' Throwing Spear",
+  "item.utm.grappler": "Makeshift Grappler",
+  "item.utm.bounce_rail": "Bounce Rail",
+  "item.utm.lantern": "Arc Lantern",
 
   "entity.utm.thrown_spear": "Thrown Spear",
 
@@ -235,6 +238,7 @@
   "key.categories.utm_parkour": "utm - parkour",
   "key.utm.dash": "Dash",
   "key.utm.downmove": "Down Move",
+  "key.utm.gear": "Use Gear",
 
   "utm.display_source.sealer_display_source": "Seal information",
 
@@ -317,6 +321,6 @@
 
   "death.fell.accident.water": "%s broke their legs in the ocean",
 
-  "curios.identifier.gear": "Gear Slot",
-  "curios.identifier.utility": "Utility Slot"
+  "curios.identifier.gear": "Gear",
+  "curios.identifier.utility": "Utility"
 }

@@ -8,8 +8,8 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 
 @ForceLoad
-public final class ParkourCrits {
-    private static void onCriticalHit(CriticalHitEvent event) {
+public final class Crits {
+    private static void onCrit(CriticalHitEvent event) {
         Player player = event.getEntity();
         if (!(event.getTarget() instanceof LivingEntity)) return;
 
@@ -23,6 +23,6 @@ public final class ParkourCrits {
     }
 
     static {
-        utmEventHost.register(CriticalHitEvent.class, ParkourCrits::onCriticalHit);
+        utmEventHost.register(CriticalHitEvent.class, Crits::onCrit);
     }
 }

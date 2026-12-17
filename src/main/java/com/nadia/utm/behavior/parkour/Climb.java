@@ -260,7 +260,7 @@ public final class Climb {
         Plan plan = plan(p, pos, normal, type);
         if (plan == null) return;
 
-        double now = FixedSim.time;
+        double now = Sim.time;
 
         if (Wallrun.active) Wallrun.end(p);
 
@@ -380,7 +380,7 @@ public final class Climb {
         stepVault(p);
         if (!active) return;
 
-        double now = FixedSim.time;
+        double now = Sim.time;
 
         if (phase == Phase.TWEEN) {
             double alpha = Math.min(1, (now - tweenStart) / tweenDuration);
@@ -455,8 +455,8 @@ public final class Climb {
         Actor.state = Actor.State.JUMPING;
         Physics.grounded = false;
         p.setOnGround(false);
-        Actor.jumpingTime = FixedSim.time;
-        Actor.lastVaultJump = FixedSim.time;
+        Actor.jumpingTime = Sim.time;
+        Actor.lastVaultJump = Sim.time;
         Sounds.jump(Actor.velocity.y);
         AnimationList.MONKEYVAULT.stop(0.35f);
         AnimationList.SPRINGBOARD.play(0.2f);
@@ -483,7 +483,7 @@ public final class Climb {
         vaultDir = dir;
         vaultSpeed = speed;
         vaultHips = hips;
-        vaultStart = FixedSim.time;
+        vaultStart = Sim.time;
         vaultBest = Double.NEGATIVE_INFINITY;
         vaultLastProgress = vaultStart;
         vaultPassed = false;
@@ -499,7 +499,7 @@ public final class Climb {
     private static void stepVault(LocalPlayer p) {
         if (!vaultActive) return;
 
-        double now = FixedSim.time;
+        double now = Sim.time;
         boolean going = (now - vaultStart < 0.175 || !vaultPassed)
                 && now - vaultLastProgress < VAULT_STALLING
                 && now - vaultStart < MAX_VAULT_GRACE;

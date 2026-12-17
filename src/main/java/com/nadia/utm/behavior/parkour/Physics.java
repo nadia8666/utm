@@ -1,5 +1,7 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.nadia.utm.behavior.parkour.gear.Gear;
+import com.nadia.utm.behavior.parkour.gear.Grappler;
 import dev.ryanhcode.sable.Sable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
@@ -109,8 +111,8 @@ public final class Physics {
         placementPushOut = null;
         headBlocked = false;
         grounded = player.onGround();
-        lastGroundedTime = FixedSim.time;
-        lastUngroundedTime = FixedSim.time;
+        lastGroundedTime = Sim.time;
+        lastUngroundedTime = Sim.time;
         wallContactTime = 0;
         stepOffset = 0;
     }
@@ -247,7 +249,7 @@ public final class Physics {
 
     // step
     public static void step(LocalPlayer player) {
-        double delta = FixedSim.TICK_DELTA;
+        double delta = Sim.TICK_DELTA;
         stepOffset -= stepOffset * Math.min(delta * STAIR_INFLUENCE, 1);
 
         var chunk = player.chunkPosition();
@@ -308,15 +310,16 @@ public final class Physics {
         BlockState column = player.level().getBlockState(player.blockPosition());
         boolean bubbled = column.is(Blocks.BUBBLE_COLUMN);
 
-        if (!bubbled) working = working.subtract(0, Actor.gravity * delta, 0);
+        boolean swinging = Gear.GRAPPLER.swinging();
+        if (!bubbled) working = working.subtract(0, Actor.gravity * (swinging ? Grappler.SWING_GRAVITY : 1) * delta, 0);
 
         // ground
         grounded = isGrounded(player);
         if (grounded) {
-            lastGroundedTime = FixedSim.time;
+            lastGroundedTime = Sim.time;
             if (working.y <= 0 && !bubbled) working = working.with(Axis.Y, -Actor.gravity * delta);
         } else {
-            lastUngroundedTime = FixedSim.time;
+            lastUngroundedTime = Sim.time;
         }
 
         if (headBlocked) working = working.with(Axis.Y, Math.min(0, working.y));
@@ -331,8 +334,9 @@ public final class Physics {
         }
 
         // drag
-        if (working.length() > 0 && (!grounded || FixedSim.time - lastUngroundedTime > BUNNY_HOP_WINDOW)) {
+        if (working.length() > 0 && (!grounded || Sim.time - lastUngroundedTime > BUNNY_HOP_WINDOW)) {
             double drag = grounded ? Actor.groundedDrag : Actor.airDrag;
+            if (swinging) drag *= Grappler.SWING_DRAG;
 
             working = applyDrag(working, drag, delta);
         }
@@ -346,13 +350,15 @@ public final class Physics {
         if (horizontal.length() > Actor.walkSpeed)
             angledInfluence = Math.min(1 - horizontal.normalize().dot(goal), 1);
 
-        if (goal.lengthSqr() > 0) {
+        if (goal.lengthSqr() > 0 && !swinging) {
             Vec3 dir = goal.normalize().scale(Actor.walkSpeed * Actor.inputScale);
             double speed = Math.min(delta * RAW_INFLUENCE_FACTOR * influence * angledInfluence, 1);
 
             Vec3 blended = working.lerp(last, angledInfluence).lerp(dir, speed);
             working = new Vec3(blended.x, working.y, blended.z);
         }
+
+        working = Gear.GRAPPLER.constrain(player, working, delta);
 
         // terminal velocity
         if (working.lengthSqr() > 0) {
@@ -402,11 +408,12 @@ public final class Physics {
                 && actualMovement.distanceToSqr(moved.displacement()) > COLLISION_EPSILON * COLLISION_EPSILON)
             actual = actualMovement;
         Vec3 shipNormal = plotKicked ? null : Cast.shipNormal(player, boxBeforeMove, intended);
-        boolean shipSlide = shipNormal != null && Math.abs(shipNormal.y) < 1 - BIAS;
-        headBlocked = !plotKicked && !shipSlide && intended.y > 0 && intended.y - actual.y > COLLISION_EPSILON;
+        boolean shipWall = shipNormal != null && Math.abs(shipNormal.y) < WALL_NORMAL_LIMIT;
+        boolean shipSlide = shipNormal != null && !shipWall && Math.abs(shipNormal.y) < 1 - BIAS;
+        headBlocked = !plotKicked && !shipWall && !shipSlide && intended.y > 0 && intended.y - actual.y > COLLISION_EPSILON;
 
         // collision response
-        Vec3 normal = plotKicked || shipSlide ? null : collisionNormal(intended, actual);
+        Vec3 normal = plotKicked || shipSlide ? null : shipWall ? shipNormal : collisionNormal(intended, actual);
         boolean wallContact = false;
 
         if (normal != null) {
@@ -486,7 +493,7 @@ public final class Physics {
         grounded = onGround;
 
         // state
-        if (working.y <= 0 && FixedSim.time - lastGroundedTime >= MIN_FALL_TIME && !onGround) {
+        if (working.y <= 0 && Sim.time - lastGroundedTime >= MIN_FALL_TIME && !onGround) {
             Actor.state = Actor.State.FALLING;
         } else if (onGround) {
             double horizontalSpeed = goal.scale(Actor.walkThreshold * 2).length();

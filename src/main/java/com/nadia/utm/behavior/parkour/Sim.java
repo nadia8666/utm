@@ -3,7 +3,7 @@ package com.nadia.utm.behavior.parkour;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class FixedSim {
+public final class Sim {
     public enum Hook {BEFORE_STEP, AFTER_STEP}
 
     public static final int TICK_RATE = 120;

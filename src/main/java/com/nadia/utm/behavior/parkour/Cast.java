@@ -320,7 +320,8 @@ public final class Cast {
     private static SubLevel movementFrame(LocalPlayer player) {
         return Sable.HELPER.getContaining(player.level(), player.position());
     }
-    private static AABB transformBounds(AABB box, UnaryOperator<Vec3> transform) {
+
+    public static AABB transformBounds(AABB box, UnaryOperator<Vec3> transform) {
         double minX = Double.POSITIVE_INFINITY;
         double minY = Double.POSITIVE_INFINITY;
         double minZ = Double.POSITIVE_INFINITY;

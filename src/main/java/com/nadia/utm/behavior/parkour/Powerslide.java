@@ -39,7 +39,7 @@ public final class Powerslide {
         if (!active) return;
         if (!allowBlocked && Actor.bound != null && blockedAbove(Actor.bound)) return;
 
-        last = FixedSim.time;
+        last = Sim.time;
         active = false;
         syncServerHitbox(false);
         refreshHitbox();
@@ -50,7 +50,7 @@ public final class Powerslide {
     }
 
     public static boolean start(LocalPlayer p) {
-        double now = FixedSim.time;
+        double now = Sim.time;
 
         if (!((Actor.ground || Actor.withinCoyote()) && !Actor.frozen() && !active && now - last > COOLDOWN))
             return false;
@@ -144,8 +144,8 @@ public final class Powerslide {
         }
         ;
 
-        double delta = FixedSim.TICK_DELTA;
-        double now = FixedSim.time;
+        double delta = Sim.TICK_DELTA;
+        double now = Sim.time;
 
         if (Double.isNaN(velocity.x + velocity.y + velocity.z)) velocity = Vec3.ZERO;
 

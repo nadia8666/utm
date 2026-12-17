@@ -12,7 +12,7 @@ public final class Jump {
     public static final double HELD_BUFFER_TIME = 0.2;
 
     public static boolean canJump() {
-        double now = FixedSim.time;
+        double now = Sim.time;
 
         if (Dropdown.active && !Actor.landed) return true;
 
@@ -37,7 +37,7 @@ public final class Jump {
     public static void jump(LocalPlayer p) {
         if (Actor.frozen()) return;
 
-        double now = FixedSim.time;
+        double now = Sim.time;
         Dropdown.lastDropdown = 0;
         Actor.swapJumpPhase();
         AnimationList.COIL.stop();

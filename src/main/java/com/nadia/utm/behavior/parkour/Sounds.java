@@ -49,7 +49,7 @@ public final class Sounds {
     }
 
     public static void cloth(double delay, float volume) {
-        DELAYED.add(new Delayed(FixedSim.time + delay, () -> play("cloth", volume, vary(1, 0.1))));
+        DELAYED.add(new Delayed(Sim.time + delay, () -> play("cloth", volume, vary(1, 0.1))));
     }
 
     public static void jump(double verticalVelocity) {
@@ -63,7 +63,7 @@ public final class Sounds {
 
     public static void step(LocalPlayer p) {
         for (int i = DELAYED.size() - 1; i >= 0; i--) {
-            if (FixedSim.time < DELAYED.get(i).at()) continue;
+            if (Sim.time < DELAYED.get(i).at()) continue;
             DELAYED.remove(i).run().run();
         }
 

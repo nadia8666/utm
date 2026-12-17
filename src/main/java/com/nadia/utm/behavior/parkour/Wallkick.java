@@ -15,13 +15,13 @@ public final class Wallkick {
 
     public static boolean canKick(LocalPlayer p, Vec3 root, Vec3 dir) {
         if (!Actor.air || Actor.ammoWallkick <= 0 || !Dash.airActive) return false;
-        if (Actor.velocity.y <= -75 * SCALE || FixedSim.time - Dash.lastAirUse >= Dash.WALLKICK_WINDOW) return false;
+        if (Actor.velocity.y <= -75 * SCALE || Sim.time - Dash.lastAirUse >= Dash.WALLKICK_WINDOW) return false;
 
         return Cast.ray(root.add(0, -Actor.scaledHeight(p, 2 * SCALE), 0), dir.scale(-6 * SCALE)).hit();
     }
 
     public static void perform(Vec3 dir) {
-        double now = FixedSim.time;
+        double now = Sim.time;
 
         Actor.ammoWallkick -= 1;
         Actor.wallkickDid = true;

@@ -58,10 +58,10 @@ public final class Visual {
     public static void endStep(LocalPlayer player) {
         simPos = player.position();
         simOffset = Physics.stepOffset;
-        double blend = FixedSim.TICK_DELTA / DUCK_BLEND_TIME;
+        double blend = Sim.TICK_DELTA / DUCK_BLEND_TIME;
         boolean duck = lowGapAhead(player) || Powerslide.blockedAbove(player);
         simDuck = Math.clamp(simDuck + (duck ? blend : -blend), 0, 1);
-        simBodyYaw = Mth.approachDegrees(simBodyYaw, targetBodyYaw(player), 900 * (float) FixedSim.TICK_DELTA);
+        simBodyYaw = Mth.approachDegrees(simBodyYaw, targetBodyYaw(player), 900 * (float) Sim.TICK_DELTA);
         if (bodyLocked()) simBodyYaw = player.getYRot();
     }
 
@@ -69,7 +69,7 @@ public final class Visual {
     public static void applyVisual(LocalPlayer player) {
         if (simPos == null || previousPos == null) return;
 
-        float alpha = FixedSim.alpha();
+        float alpha = Sim.alpha();
         appliedPos = previousPos.lerp(simPos, alpha).subtract(0, stepOffset(), 0);
         player.setPos(appliedPos);
         player.setOldPosAndRot();
@@ -87,11 +87,11 @@ public final class Visual {
     }
 
     public static double cameraDuck() {
-        return previousDuck + (simDuck - previousDuck) * FixedSim.alpha();
+        return previousDuck + (simDuck - previousDuck) * Sim.alpha();
     }
 
     private static double stepOffset() {
-        return previousOffset + (simOffset - previousOffset) * FixedSim.alpha();
+        return previousOffset + (simOffset - previousOffset) * Sim.alpha();
     }
 
     private static boolean bodyLocked() {

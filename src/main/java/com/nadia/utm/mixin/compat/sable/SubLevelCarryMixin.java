@@ -2,8 +2,8 @@ package com.nadia.utm.mixin.compat.sable;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.nadia.utm.behavior.parkour.FixedSim;
 import com.nadia.utm.behavior.parkour.Physics;
+import com.nadia.utm.behavior.parkour.Sim;
 import dev.ryanhcode.sable.companion.math.Pose3d;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -18,6 +18,6 @@ public class SubLevelCarryMixin {
         Pose3dc last = original.call(subLevel);
         if (!Physics.ownCollision) return last;
 
-        return new Pose3d(last).lerp(subLevel.logicalPose(), 1 - 20.0 / FixedSim.TICK_RATE, new Pose3d());
+        return new Pose3d(last).lerp(subLevel.logicalPose(), 1 - 20.0 / Sim.TICK_RATE, new Pose3d());
     }
 }
