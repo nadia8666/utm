@@ -1,5 +1,6 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.nadia.utm.behavior.parkour.gear.Gear;
 import com.nadia.utm.client.animation.AnimationList;
 import com.nadia.utm.client.animation.AnimationSystem;
 import com.nadia.utm.config.utmServerConfig;
@@ -562,6 +563,7 @@ public final class Actor {
         Climb.step(bound);
         Wallrun.step(bound);
         Coil.step(bound);
+        Gear.step(bound);
         Sounds.step(bound);
 
         prePhysics(mc, bound);

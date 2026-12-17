@@ -1,6 +1,8 @@
 package com.nadia.utm.registry.item;
 
+import com.nadia.utm.behavior.parkour.gear.*;
 import com.nadia.utm.item.*;
+import com.nadia.utm.registry.data.utmDataComponents;
 import com.nadia.utm.registry.fluid.utmFluids;
 import com.nadia.utm.registry.song.utmSongs;
 import com.nadia.utm.registry.tags.utmTags;
@@ -158,4 +160,8 @@ public class utmItems {
     //ok
     //no
 
+    // gear
+    public static final utmItemContainer<GearItem<?>> GRAPPLER = register("grappler", () -> new GearItem<>(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), (Grappler) Gear.GRAPPLER)),
+            BOUNCE_RAIL = register("bounce_rail", () -> new GearItem<>(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), (BounceRail) Gear.BOUNCE)),
+            LANTERN = register("lantern", () -> new GearItem<>(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), (Lantern) Gear.LANTERN));
 }

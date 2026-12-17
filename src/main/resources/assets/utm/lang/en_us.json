@@ -308,9 +308,15 @@
 
   "attribute.name.utm.character_height": "Character Height",
   "attribute.name.utm.max_health_scale": "Maximum Health Scale",
+
   "fluid.utm.liquid_oxygen": "Liquid Oxygen",
   "fluid.utm.molten_steel": "Molten Steel",
   "fluid.utm.antiwater": "Antiwater",
+
   "utm.gui.oxygen_furnace_menu": "Oxygen Furnace",
-  "death.fell.accident.water": "%s broke their legs in the ocean"
+
+  "death.fell.accident.water": "%s broke their legs in the ocean",
+
+  "curios.identifier.gear": "Gear Slot",
+  "curios.identifier.utility": "Utility Slot"
 }
