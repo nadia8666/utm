@@ -3,6 +3,9 @@ package com.nadia.utm.behavior.parkour.gear;
 import com.nadia.utm.behavior.parkour.Actor;
 import com.nadia.utm.behavior.parkour.Physics;
 import com.nadia.utm.behavior.parkour.Sim;
+import com.nadia.utm.behavior.parkour.gear.bounce.BounceRail;
+import com.nadia.utm.behavior.parkour.gear.grappler.Grappler;
+import com.nadia.utm.behavior.parkour.gear.lantern.Lantern;
 import com.nadia.utm.registry.data.utmDataComponents;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.Item;
@@ -23,6 +26,7 @@ public class Gear {
     public static Gear[] ALL;
     private static final Set<Gear> EQUIPPED = new HashSet<>();
 
+    public GearModel model;
     public int maxLevel;
     public int[] maxAmmo;
     public int level = 0;
@@ -31,14 +35,15 @@ public class Gear {
     public Item item;
     public Slot slot = Slot.GEAR;
 
-    public Gear(int maxLevel, int[] maxAmmo) {
+    public Gear(int maxLevel, int[] maxAmmo, GearModel model) {
         this.maxLevel = maxLevel;
         this.maxAmmo = maxAmmo;
+        this.model = model;
         ammo = maxAmmo[level];
     }
 
-    public Gear(int maxLevel, int[] maxAmmo, Slot slot) {
-        this(maxLevel, maxAmmo);
+    public Gear(int maxLevel, int[] maxAmmo, Slot slot, GearModel model) {
+        this(maxLevel, maxAmmo, model);
         this.slot = slot;
     }
 

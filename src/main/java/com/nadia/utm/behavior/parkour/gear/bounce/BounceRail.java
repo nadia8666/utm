@@ -1,9 +1,12 @@
-package com.nadia.utm.behavior.parkour.gear;
+package com.nadia.utm.behavior.parkour.gear.bounce;
 
 import com.nadia.utm.behavior.parkour.Actor;
 import com.nadia.utm.behavior.parkour.Wallrun;
+import com.nadia.utm.behavior.parkour.gear.Gear;
+import com.nadia.utm.behavior.parkour.gear.GearModel;
 import com.nadia.utm.client.animation.AnimHandle;
 import com.nadia.utm.client.animation.AnimationList;
+import com.nadia.utm.registry.model.utmModels;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -31,7 +34,7 @@ public class BounceRail extends Gear {
     private boolean lastWallkick = false;
 
     public BounceRail() {
-        super(1, new int[]{1, 2});
+        super(1, new int[]{1, 2}, new GearModel(new GearModel.Part(utmModels.BOUNCE_RAIL, GearModel.Limb.RIGHT_LEG, -2, 6, 0)));
     }
 
     @Override
@@ -96,10 +99,7 @@ public class BounceRail extends Gear {
 
         for (VoxelShape shape : player.level().getBlockCollisions(player, area))
             for (AABB box : shape.toAabbs()) {
-                Vec3 point = new Vec3(
-                        Math.clamp(center.x, box.minX, box.maxX),
-                        Math.clamp(center.y, box.minY, box.maxY),
-                        Math.clamp(center.z, box.minZ, box.maxZ));
+                Vec3 point = new Vec3(Math.clamp(center.x, box.minX, box.maxX), Math.clamp(center.y, box.minY, box.maxY), Math.clamp(center.z, box.minZ, box.maxZ));
                 double distance = point.distanceToSqr(center);
                 if (distance <= RANGE * RANGE && (best == null || distance < best.distanceToSqr(center))) best = point;
             }
@@ -118,8 +118,6 @@ public class BounceRail extends Gear {
         double addUp = up ? 0 : ADD_UP * (1 - Math.min(ADD_UP_MAX_FALLOFF, rise / ADD_UP_FALLOFF_SPEED));
         double speed = flat.length() + ADD_FLAT;
 
-        return look.scale(speed * redirect)
-                .add(Actor.unit(flat).scale(speed * (1 - redirect)))
-                .add(0, rise + addUp, 0);
+        return look.scale(speed * redirect).add(Actor.unit(flat).scale(speed * (1 - redirect))).add(0, rise + addUp, 0);
     }
 }

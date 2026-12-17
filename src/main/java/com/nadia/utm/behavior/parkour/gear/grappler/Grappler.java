@@ -1,14 +1,20 @@
-package com.nadia.utm.behavior.parkour.gear;
+package com.nadia.utm.behavior.parkour.gear.grappler;
 
 import com.nadia.utm.behavior.parkour.Actor;
 import com.nadia.utm.behavior.parkour.Binds;
 import com.nadia.utm.behavior.parkour.Cast;
 import com.nadia.utm.behavior.parkour.Sim;
+import com.nadia.utm.behavior.parkour.gear.Gear;
+import com.nadia.utm.behavior.parkour.gear.GearModel;
 import com.nadia.utm.client.animation.AnimationList;
+import com.nadia.utm.client.renderer.gear.GrappleRopes;
+import com.nadia.utm.networking.payloads.RopePayload;
+import com.nadia.utm.registry.model.utmModels;
 import com.nadia.utm.registry.tags.utmTags;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.sublevel.SubLevel;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -17,6 +23,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -76,7 +83,7 @@ public class Grappler extends Gear {
     private double applied = 0;
 
     public Grappler() {
-        super(1, new int[]{1, 2});
+        super(1, new int[]{1, 2}, new GearModel(new GearModel.Part(utmModels.GRAPPLER, GearModel.Limb.LEFT_ARM, -1, 8, 0)));
     }
 
     public boolean swinging() {
@@ -108,6 +115,7 @@ public class Grappler extends Gear {
 
     @Override
     public void reset() {
+        if (phase != Phase.IDLE) sync(RopePayload.State.NONE, 0);
         phase = Phase.IDLE;
         target = null;
         points.clear();
@@ -124,6 +132,7 @@ public class Grappler extends Gear {
         throwStart = Sim.time;
         phaseEnd = throwStart + WINDUP + Actor.rootPos(player).distanceTo(target.position()) / THROW_SPEED;
         AnimationList.GRAPPLE_THROW.safePlay();
+        sync(RopePayload.State.THROW, (float) (phaseEnd - throwStart));
         // Sounds.play("grapple_throw");
         return true;
     }
@@ -161,6 +170,8 @@ public class Grappler extends Gear {
         swingTime = 0;
         length = Actor.rootPos(player).distanceTo(target.position()) - SLACK_REMOVED;
         applied = length;
+        ammo = maxAmmo[level];
+        sync(RopePayload.State.SWING, 0);
         AnimationList.GRAPPLE_SWING.safePlay();
         AnimationList.GRAPPLE_PULL_SWING.safePlay();
     }
@@ -172,6 +183,7 @@ public class Grappler extends Gear {
         swingTime = 0;
         AnimationList.GRAPPLE_THROW.safeStop();
         AnimationList.GRAPPLE_SWING.safeStop();
+        sync(yank ? RopePayload.State.YANK : RopePayload.State.NONE, 0);
         if (!yank) return;
 
         double force = PULL_FORCE * (level >= 1 ? LEVEL_ONE_PULL : 1);
@@ -247,6 +259,16 @@ public class Grappler extends Gear {
         Cast.Hit hit = Cast.ray(origin, look.scale(MAX_DISTANCE + AIM_EXTRA));
         if (!hit.hit() || !reachable(player, hit.pos())) return null;
         return new Anchor(hit.pos(), null, false);
+    }
+
+    private void sync(RopePayload.State state, float duration) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) return;
+
+        Vec3 anchor = target == null ? Vec3.ZERO : target.local();
+        RopePayload payload = new RopePayload(player.getUUID(), state, anchor, duration);
+        GrappleRopes.apply(payload);
+        PacketDistributor.sendToServer(payload);
     }
 
     private Anchor swingPoint(LocalPlayer player, Vec3 origin, Vec3 look) {
