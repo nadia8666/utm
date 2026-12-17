@@ -67,4 +67,10 @@ public class utmDataComponents {
                     .persistent(Codec.STRING)
                     .networkSynchronized(ByteBufCodecs.STRING_UTF8)
                     .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GEAR_LEVEL =
+            COMPONENTS.register("gear_level", () -> DataComponentType.<Integer>builder()
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.INT)
+                    .build());
 }
