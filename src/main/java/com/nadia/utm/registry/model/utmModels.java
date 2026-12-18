@@ -42,6 +42,7 @@ public class utmModels {
     }
 
     public static final PartialModel GRAPPLER = gearModel("grappler");
+    public static final PartialModel GRAPPLER_ANTENNAE = gearModel("grappler_antennae");
     public static final PartialModel BOUNCE_RAIL = gearModel("bounce_rail");
     public static final PartialModel LANTERN = gearModel("lantern");
 

@@ -11,6 +11,7 @@ import com.nadia.utm.client.renderer.gear.GrappleRopes;
 import com.nadia.utm.networking.payloads.RopePayload;
 import com.nadia.utm.registry.model.utmModels;
 import com.nadia.utm.registry.tags.utmTags;
+import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -30,6 +31,23 @@ import java.util.List;
 
 public class Grappler extends Gear {
     private enum Phase {IDLE, THROWING, SWINGING, RECOVERING}
+
+    public record Part(PartialModel model, GearModel.Limb limb) implements GearModel.PartBase {
+        @Override
+        public Vec3 offset() {
+            return new Vec3(-5.5, 0, 12);
+        }
+
+        @Override
+        public Vec3 rotation() {
+            return Vec3.ZERO;
+        }
+
+        @Override
+        public Vec3 tip() {
+            return new Vec3(-0.0407, -0.2515, -0.2487);
+        }
+    }
 
     private record Anchor(Vec3 local, SubLevel ship, boolean swingable) {
         Vec3 position() {
@@ -83,7 +101,7 @@ public class Grappler extends Gear {
     private double applied = 0;
 
     public Grappler() {
-        super(1, new int[]{1, 2}, new GearModel(new GearModel.Part(utmModels.GRAPPLER, GearModel.Limb.LEFT_ARM, -1, 8, 0)));
+        super(1, new int[]{1, 2}, new GearModel(new Part(utmModels.GRAPPLER, GearModel.Limb.LEFT_ARM), new Part(utmModels.GRAPPLER_ANTENNAE, GearModel.Limb.LEFT_ARM)));
     }
 
     public boolean swinging() {
@@ -154,8 +172,7 @@ public class Grappler extends Gear {
             }
             case SWINGING -> {
                 swingTime += delta;
-                if (target.removed() || !Binds.isDown(Binds.Bind.GEAR) || Binds.sticky(Binds.Bind.UPMOVE)
-                        || Actor.parkourIs() || !isEquipped())
+                if (target.removed() || !Binds.isDown(Binds.Bind.GEAR) || Binds.sticky(Binds.Bind.UPMOVE) || Actor.parkourIs() || !isEquipped())
                     release(bound);
             }
             case RECOVERING -> {
@@ -210,9 +227,7 @@ public class Grappler extends Gear {
         double wanted = Math.clamp(length, previous - REEL_SPEED * delta, previous + REEL_SPEED * delta);
 
         Cast.Hit obstruction = Cast.ray(root, radial.reverse());
-        if (obstruction.hit()
-                && obstruction.length() < distance - ROPE_MARGIN
-                && obstruction.pos().distanceTo(anchor) > 1)
+        if (obstruction.hit() && obstruction.length() < distance - ROPE_MARGIN && obstruction.pos().distanceTo(anchor) > 1)
             wanted = Math.max(wanted, distance);
         applied = wanted;
 
@@ -248,9 +263,7 @@ public class Grappler extends Gear {
     }
 
     private Anchor aim(LocalPlayer player, Vec3 origin, Vec3 look) {
-        if (target != null && target.swingable() && !target.removed() && player.level() == scanLevel
-                && dot(target.position(), origin, look) >= AIM_RETAIN_DOT
-                && visible(player, origin, target.position()))
+        if (target != null && target.swingable() && !target.removed() && player.level() == scanLevel && dot(target.position(), origin, look) >= AIM_RETAIN_DOT && visible(player, origin, target.position()))
             return target;
 
         Anchor point = swingPoint(player, origin, look);
@@ -308,8 +321,8 @@ public class Grappler extends Gear {
 
     private void rescan(LocalPlayer player, Vec3 origin) {
         Level level = player.level();
-        if (level == scanLevel && Sim.time - scanTime < RESCAN_INTERVAL
-                && origin.distanceTo(scanOrigin) < RESCAN_DISTANCE) return;
+        if (level == scanLevel && Sim.time - scanTime < RESCAN_INTERVAL && origin.distanceTo(scanOrigin) < RESCAN_DISTANCE)
+            return;
 
         scanLevel = level;
         scanOrigin = origin;

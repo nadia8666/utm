@@ -1,0 +1,11 @@
+{
+  "parent": "block/block",
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "model": "utm:models/gear/grappler_antennae.obj",
+  "textures": {
+    "1": "utm:item/grappler",
+    "particle": "#1"
+  }
+}

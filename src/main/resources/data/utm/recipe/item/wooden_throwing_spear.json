@@ -10,7 +10,7 @@
       "item": "minecraft:stick"
     },
     "l": {
-      "tag": "#minecraft:logs"
+      "item": "#minecraft:logs"
     }
   },
   "pattern": [
