@@ -49,6 +49,7 @@
     "ItemInHandRendererHideMixin",
     "LocalPlayerMixin",
     "MinecraftMixin",
+    "MultiPlayerGameModeMixin",
     "PlayerModelAnimMixin",
     "PlayerRendererFirstPersonMixin",
     "PowerslideCameraOverlayMixin",

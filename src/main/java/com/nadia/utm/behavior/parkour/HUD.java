@@ -76,9 +76,9 @@ public class HUD {
     public static final Graphic AFTERBOOST_DASH_FILL = new Graphic(utm.key("textures/gui/hud/after_dash_fill.png"), 1, 3);
     public static final Graphic AFTERBOOST_DASH_CAP = new Graphic(utm.key("textures/gui/hud/after_dash_cap.png"), 2, 3);
 
-    public static final Graphic CURSOR = new Graphic(utm.key("textures/gui/hud/cursor.png"), 2, 2);
-    public static final Graphic GRAPPLER_CURSOR = new Graphic(utm.key("textures/gui/hud/grappler_cursor.png"), 12, 12);
-    public static final Graphic MAG_BOUNCE_AMMO = new Graphic(utm.key("textures/gui/hud/mag_bounce_ammo.png"), 4, 2);
+    public static final Graphic CURSOR = new Graphic(utm.key("textures/gui/hud/cursor.png"), 1, 1);
+    public static final Graphic GRAPPLER_CURSOR = new Graphic(utm.key("textures/gui/hud/grappler_cursor.png"), 1, 4);
+    public static final Graphic GRAPPLER_CURSOR_SMALL = new Graphic(utm.key("textures/gui/hud/grappler_cursor_small.png"), 1, 2);
 
     public static void renderOverlay(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
@@ -180,8 +180,14 @@ public class HUD {
         boolean grayOut = (Actor.timeFalling > Actor.MAX_TIME_FALLING_TO_WALLCLIMB || Actor.ammoWallclimb == 0)
                 && !(Wallrun.active && !Wallrun.lateral);
         if (grayOut) guiGraphics.setColor(0.35f, 0.35f, 0.35f, 1);
-        draw(guiGraphics, CURSOR, guiGraphics.guiWidth() / 2 - 1, guiGraphics.guiHeight() / 2 - 1, false, false, 1, 1);
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(guiGraphics.guiWidth() / 2f, guiGraphics.guiHeight() / 2f, 0);
+        guiGraphics.pose().translate(-0.5f, -0.5f, 0);
+        RenderSystem.defaultBlendFunc();
+        draw(guiGraphics, CURSOR, 0, 0, false, false, 1, 1);
+        guiGraphics.pose().popPose();
         guiGraphics.setColor(1, 1, 1, 1);
+        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
         RenderSystem.enableBlend();
     }
 
@@ -216,12 +222,21 @@ public class HUD {
 
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(x, y, 0);
-        guiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(Gear.GRAPPLER.crosshairRotation()));
+        guiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(Gear.GRAPPLER.crosshairRotation() + 180));
         RenderSystem.enableBlend();
-        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
 
-        if (Gear.GRAPPLER.crosshairSwingable()) guiGraphics.setColor(1, 0.5f, 0.5f, 1);
-        draw(guiGraphics, GRAPPLER_CURSOR, -6, -6, false, false, 1, 1);
+        if (Gear.GRAPPLER.crosshairSwingable()) guiGraphics.setColor(0.5f, 1f, 0.5f, 1);
+
+        boolean ammoFull = Gear.GRAPPLER.renderAmmo == Gear.GRAPPLER.maxAmmo[Gear.GRAPPLER.level];
+        for (float i = 0; i < 3; i++) {
+            float rot = (360f / 3f) * (i);
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(rot + 180));
+            guiGraphics.pose().translate(-0.5f, ammoFull ? -7 : -5, 0);
+            draw(guiGraphics, ammoFull ? GRAPPLER_CURSOR : GRAPPLER_CURSOR_SMALL, 0, 0, false, false, 1, 1);
+            guiGraphics.pose().popPose();
+        }
+
         guiGraphics.setColor(1, 1, 1, 1);
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();

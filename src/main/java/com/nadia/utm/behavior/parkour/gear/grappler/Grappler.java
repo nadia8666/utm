@@ -47,6 +47,11 @@ public class Grappler extends Gear {
         public Vec3 tip() {
             return new Vec3(-0.0407, -0.2515, -0.2487);
         }
+
+        @Override
+        public boolean wiggles() {
+            return model() == utmModels.GRAPPLER_ANTENNAE;
+        }
     }
 
     private record Anchor(Vec3 local, SubLevel ship, boolean swingable) {
@@ -92,6 +97,8 @@ public class Grappler extends Gear {
     private Vec3 scanOrigin = Vec3.ZERO;
     private double scanTime = 0;
 
+    public int renderAmmo = 0;
+
     private Phase phase = Phase.IDLE;
     private Anchor target;
     private double throwStart = 0;
@@ -128,7 +135,11 @@ public class Grappler extends Gear {
 
     @Override
     public void refillAmmo() {
-        if (phase == Phase.IDLE) super.refillAmmo();
+        if (phase == Phase.IDLE) {
+            super.refillAmmo();
+            renderAmmo = ammo;
+        }
+        ;
     }
 
     @Override
@@ -139,6 +150,7 @@ public class Grappler extends Gear {
         points.clear();
         scanLevel = null;
         super.reset();
+        renderAmmo = ammo;
     }
 
     @Override
@@ -188,6 +200,7 @@ public class Grappler extends Gear {
         length = Actor.rootPos(player).distanceTo(target.position()) - SLACK_REMOVED;
         applied = length;
         ammo = maxAmmo[level];
+        renderAmmo = ammo;
         sync(RopePayload.State.SWING, 0);
         AnimationList.GRAPPLE_SWING.safePlay();
         AnimationList.GRAPPLE_PULL_SWING.safePlay();
@@ -212,6 +225,7 @@ public class Grappler extends Gear {
         launch(direction.scale(Math.max(force, velocity.length())));
         AnimationList.GRAPPLE_PULL.safePlay();
         // Sounds.play("grapple_pull");
+        renderAmmo = ammo;
     }
 
     public Vec3 constrain(LocalPlayer player, Vec3 velocity, double delta) {

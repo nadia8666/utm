@@ -9,6 +9,7 @@ public class utmClientConfig {
     public static final ModConfigSpec.BooleanValue RENDER_PLANETS;
     public static final ModConfigSpec.BooleanValue ANIMATION_SYSTEM;
     public static final ModConfigSpec.BooleanValue FIRST_PERSON_BODY;
+    public static final ModConfigSpec.BooleanValue GEAR_PHYSICS;
     public static final ModConfigSpec.BooleanValue AUTO_PARKOUR;
     public static final ModConfigSpec.BooleanValue HOLD_TO_WALL_CLIMB;
     public static final ModConfigSpec.BooleanValue HOLD_TO_WALL_RUN;
@@ -35,8 +36,13 @@ public class utmClientConfig {
         BUILDER.push("client_animation");
         ANIMATION_SYSTEM = BUILDER.define("animationSystem", true);
         FIRST_PERSON_BODY = BUILDER.define("firstPersonBody", true);
+        GEAR_PHYSICS = BUILDER.define("gearPhysics", true);
         BUILDER.pop();
 
         SPEC = BUILDER.build();
+    }
+
+    public static boolean wiggleEnabled() {
+        return SPEC.isLoaded() && GEAR_PHYSICS.getAsBoolean();
     }
 }
