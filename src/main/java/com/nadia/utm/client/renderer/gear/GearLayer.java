@@ -44,6 +44,13 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
     public static ItemStack stack(Player player, Gear gear) {
         return CuriosApi.getCuriosInventory(player)
                 .flatMap(inventory -> inventory.findFirstCurio(gear.item))
+                .map(SlotResult::stack)
+                .orElse(ItemStack.EMPTY);
+    }
+
+    private static ItemStack visibleStack(Player player, Gear gear) {
+        return CuriosApi.getCuriosInventory(player)
+                .flatMap(inventory -> inventory.findFirstCurio(gear.item))
                 .filter(slotResult -> slotResult.slotContext().visible())
                 .map(SlotResult::stack)
                 .orElse(ItemStack.EMPTY);
@@ -58,7 +65,7 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         int overlay = LivingEntityRenderer.getOverlayCoords(player, 0);
 
         for (Gear gear : Gear.ALL) {
-            ItemStack stack = stack(player, gear);
+            ItemStack stack = visibleStack(player, gear);
             if (stack.isEmpty()) continue;
 
             for (GearModel.PartBase part : gear.model.parts()) {
