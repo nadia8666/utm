@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class Sounds {
+    private static final float VOLUME_SCALE = 0.25f;
+
     private record Delayed(double at, Runnable run) {
     }
 
@@ -40,7 +42,7 @@ public final class Sounds {
 
     public static void play(String name, float volume, float speed) {
         ParkourSound sound = ParkourSound.ALL.get(name);
-        float gain = Math.clamp(volume / sound.volume(), 0f, 1f);
+        float gain = Math.clamp(volume / sound.volume() * VOLUME_SCALE, 0f, 1f);
         float pitch = Math.clamp(speed / sound.speed(), 0.5f, 2f);
 
         Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(sound.event().getId(), SoundSource.PLAYERS,
@@ -112,7 +114,7 @@ public final class Sounds {
             }
 
             double speed = owner.isPassenger() ? 0 : Actor.velocity.length() / Actor.SCALE;
-            double alpha = Actor.alphaFromRange(speed, min, max, 0, 1) / 4;
+            double alpha = Actor.alphaFromRange(speed, min, max, 0, 1) / 4 * VOLUME_SCALE;
             volume += (float) ((alpha - volume) * 0.2);
             rate += (0.5 + alpha * (topSpeed - 0.5) - rate) * 0.2;
             pitch = (float) Math.clamp(rate / baked, 0.5, 2);

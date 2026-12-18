@@ -18,6 +18,10 @@ public record GearModel(PartBase... parts) {
         default Vec3 tip() {
             return null;
         }
+
+        default boolean wiggles() {
+            return false;
+        }
     }
 
     public record Part(PartialModel model, Limb limb, Vec3 offset, Vec3 rotation) implements PartBase {

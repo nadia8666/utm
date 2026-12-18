@@ -7,6 +7,7 @@ import com.nadia.utm.behavior.parkour.gear.GearModel;
 import com.nadia.utm.client.animation.FirstPersonBody;
 import com.nadia.utm.client.renderer.utmRenderTypes;
 import com.nadia.utm.client.renderer.utmShaders;
+import com.nadia.utm.config.utmClientConfig;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.utmEventHost;
 import com.nadia.utm.registry.model.PartialEntityModelRenderer;
@@ -24,13 +25,17 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotResult;
+
+import java.util.function.Consumer;
 
 import static com.nadia.utm.client.renderer.glint.utmGlintContainer.*;
 
@@ -62,6 +67,7 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         if (player.isInvisible()) return;
 
         boolean firstPerson = FirstPersonBody.rendering && player == Minecraft.getInstance().player;
+        Matrix4f entry = new Matrix4f(ms.last().pose());
         int overlay = LivingEntityRenderer.getOverlayCoords(player, 0);
 
         for (Gear gear : Gear.ALL) {
@@ -91,7 +97,15 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
                 pose.mulPose(Axis.YP.rotationDegrees((float) part.rotation().y));
                 pose.mulPose(Axis.ZP.rotationDegrees((float) part.rotation().z));
                 pose.translate(-0.5, -0.5, -0.5);
-                draw(part, stack, pose, buffer, light, overlay);
+                PoseStack drawPose = pose;
+                Consumer<RenderType> emit = (part.wiggles() && utmClientConfig.wiggleEnabled())
+                        ? AntennaeSkin.prepare(player, entry, new Matrix4f(entry).invert().mul(drawPose.last().pose()), partialTick, buffer, light, overlay)
+                        : type -> PartialEntityModelRenderer.render(drawPose, part.model().get(), type, buffer, light, overlay);
+                draw(stack, buffer, emit);
+                if (part.tip() != null) {
+                    Vector3f tip = pose.last().pose().transformPosition((float) part.tip().x, (float) part.tip().y, (float) part.tip().z, new Vector3f());
+                    GrappleRopes.captureTip(player.getUUID(), new Vec3(tip.x, tip.y, tip.z));
+                }
                 pose.popPose();
             }
         }
@@ -125,9 +139,8 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         return FiguraPivots.find(player.getUUID(), name, Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
     }
 
-    private static void draw(GearModel.PartBase part, ItemStack stack, PoseStack pose, MultiBufferSource buffer, int light, int overlay) {
-        var model = part.model().get();
-        PartialEntityModelRenderer.render(pose, model, RenderType.itemEntityTranslucentCull(TextureAtlas.LOCATION_BLOCKS), buffer, light, overlay);
+    private static void draw(ItemStack stack, MultiBufferSource buffer, Consumer<RenderType> emit) {
+        emit.accept(RenderType.itemEntityTranslucentCull(TextureAtlas.LOCATION_BLOCKS));
 
         if (!stack.hasFoil() || !(buffer instanceof MultiBufferSource.BufferSource source)) return;
 
@@ -144,8 +157,7 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
             source.endBatch(utmRenderTypes.OVERLAY_GLINT_ITEM.get());
         }
 
-        PartialEntityModelRenderer.render(pose, model,
-                GLINT_ADDITIVE.THREAD.get() ? utmRenderTypes.ADDITIVE_GLINT_ITEM.get() : utmRenderTypes.OVERLAY_GLINT_ITEM.get(), buffer, light, overlay);
+        emit.accept(GLINT_ADDITIVE.THREAD.get() ? utmRenderTypes.ADDITIVE_GLINT_ITEM.get() : utmRenderTypes.OVERLAY_GLINT_ITEM.get());
     }
 
     private static void addLayers(EntityRenderersEvent.AddLayers event) {
