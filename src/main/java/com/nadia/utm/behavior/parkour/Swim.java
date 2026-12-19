@@ -6,7 +6,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidType;
 
 public final class Swim {
-    private static final double SPEED = 24 * Actor.SCALE;
+    public static final double SPEED = 24 * Actor.SCALE;
     private static final double RESPONSE = 2;
     private static final double SINK_SPEED = 5 * Actor.SCALE;
     private static final double REFERENCE_VISCOSITY = 1000;

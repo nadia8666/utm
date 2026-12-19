@@ -55,6 +55,7 @@ public final class AnimationList {
     public static final AnimHandle LONGFALL = add("longfall", AnimType.AIR, ACTION, true);
     public static final AnimHandle STABILIZEFALL = add("stabilizefall", AnimType.AIR, ACTION2, true);
     public static final AnimHandle COIL = add("coil", AnimType.AIR, ACTION4, false);
+    public static final AnimHandle SWIM = add(AnimationDef.builder("swim").type(AnimType.NONE).priority(MOVEMENT).looped());
 
     // land
     public static final AnimHandle ROLL = add("roll", AnimType.GROUND, ACTION2, false);

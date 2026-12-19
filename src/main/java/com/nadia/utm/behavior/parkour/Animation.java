@@ -45,34 +45,78 @@ public final class Animation {
         return (float) Actor.clamp(v, a, b);
     }
 
+    private record Locomotion(AnimHandle idle, AnimHandle run, double runScale) {
+    }
+
+    private static final Locomotion CRAWLING = new Locomotion(AnimationList.CRAWL_IDLE, AnimationList.CRAWL, 2);
+    private static final Locomotion CROUCHING = new Locomotion(AnimationList.CROUCH_IDLE, AnimationList.CROUCH_RUN, 1);
+    private static final List<Locomotion> LOW_STANCES = List.of(CRAWLING, CROUCHING);
+    private static final float STANCE_FADE = 0.5f;
+    private static final float STANCE_IDLE_SPEED = 0.6f;
+    private static final float STANDING_IDLE_FADE = 0.1f;
+    private static final float RUN_FADE = 0.1f;
+    private static final float SWIM_FADE = 0.25f;
+    private static final float MIN_SWIM_ANIM_SPEED = 0.05f;
+
+    private static Locomotion lowStance() {
+        return Crouch.crawling ? CRAWLING : Crouch.active ? CROUCHING : null;
+    }
+
+    private static double runDirection(LocalPlayer p) {
+        return p.getLookAngle().dot(Actor.velocity) < 0.05 ? -1 : 1;
+    }
+
+    private static void lowStanceAnimations(LocalPlayer p, boolean grounded, double speedStuds) {
+        Locomotion current = lowStance();
+        boolean moving = grounded && speedStuds > WALK_THRESHOLD;
+
+        if (grounded) {
+            for (Locomotion stance : LOW_STANCES) {
+                if (stance == current) stance.idle().safePlay(STANCE_FADE, 1, STANCE_IDLE_SPEED);
+                else stance.idle().safeStop(STANCE_FADE);
+            }
+
+            if (current == null) AnimationList.IDLE_ANIM.safePlay(STANDING_IDLE_FADE, 1, STANCE_IDLE_SPEED);
+            else AnimationList.IDLE_ANIM.safeStop();
+        }
+
+        for (Locomotion stance : LOW_STANCES) {
+            if (stance != current || !moving) {
+                stance.run().safeStop();
+                continue;
+            }
+
+            float speed = (float) (Actor.speed() / SCALE / RUN_ANIM_MULTIPLIER * stance.runScale() * runDirection(p));
+            for (AnimHandle anim : AnimationList.runAnims()) anim.safeStop();
+            AnimationList.RUN_INTERNAL.safePlay(RUN_FADE, MIN_WEIGHT, 1);
+            stance.run().safePlay(STANCE_FADE, 1, speed);
+            stance.run().adjustSpeed(speed);
+            AnimationList.RUN_INTERNAL.adjustSpeed(speed);
+        }
+    }
+
+    private static void swimAnimation(double speedStuds) {
+        if (!Swim.active) {
+            AnimationList.SWIM.safeStop(SWIM_FADE);
+            return;
+        }
+
+        float speed = (float) Math.max(MIN_SWIM_ANIM_SPEED, speedStuds / (Swim.SPEED / SCALE));
+        AnimationList.SWIM.safePlay(SWIM_FADE, 1, speed);
+        AnimationList.SWIM.adjustSpeed(speed);
+    }
+
     public static void step(Minecraft mc, LocalPlayer p) {
         double delta = Sim.TICK_DELTA;
         double now = Sim.time;
         boolean grounded = Actor.ground;
         double speedStuds = grounded ? (Actor.velocity.with(Direction.Axis.Y, 0).length() / SCALE) : Actor.velocity.length() / SCALE;
 
-        boolean fallCandidate = !grounded && !Actor.rolling && !Actor.parkourIs();
+        boolean fallCandidate = !grounded && !Actor.rolling && !Actor.parkourIs() && !Swim.active;
         boolean wasFalling = airborneTime >= 0;
         airborneTime = fallCandidate ? airborneTime + delta : 0;
 
-        if (grounded) {
-            if (Crouch.crawling) {
-                AnimationList.CRAWL_IDLE.safePlay(0.5f, 1, 0.6f);
-                AnimationList.CROUCH_IDLE.safeStop(0.5f);
-                AnimationList.IDLE_ANIM.safeStop();
-            } else if (Crouch.active) {
-                AnimationList.CRAWL_IDLE.safeStop(0.5f);
-                AnimationList.CROUCH_IDLE.safePlay(0.5f, 1, 0.6f);
-                AnimationList.IDLE_ANIM.safeStop();
-            } else {
-                AnimationList.CRAWL_IDLE.safeStop(0.5f);
-                AnimationList.CROUCH_IDLE.safeStop(0.5f);
-                AnimationList.IDLE_ANIM.safePlay(0.1f, 1, 0.6f);
-            }
-        }
-
-
-        if (airborneTime >= 0) {
+        if (airborneTime >= 0 && !Swim.active) {
             AnimationList.FALL.safePlay(.25f);
             if (!wasFalling && Actor.velocity.y <= 0) AnimationList.DROP.safePlay();
         } else if (!fallCandidate) {
@@ -82,33 +126,14 @@ public final class Animation {
 
         if (Actor.parkourIs()) AnimationList.ROLL.safeStop();
 
-        if (Crouch.crawling && speedStuds > WALK_THRESHOLD && grounded) {
-            double crawlDirection = p.getLookAngle().dot(Actor.velocity) < 0.05 ? -1 : 1;
-            float crawlSpeed = (float) (Actor.speed() / SCALE / RUN_ANIM_MULTIPLIER * 2 * crawlDirection);
-
-            for (AnimHandle anim : AnimationList.runAnims()) anim.safeStop();
-            AnimationList.RUN_INTERNAL.safePlay(0.1f, MIN_WEIGHT, 1);
-            AnimationList.CRAWL.safePlay(0.5f, 1, crawlSpeed);
-            AnimationList.CRAWL.adjustSpeed(crawlSpeed);
-            AnimationList.RUN_INTERNAL.adjustSpeed(crawlSpeed);
-        } else AnimationList.CRAWL.safeStop();
-
-        if (Crouch.active && !Crouch.crawling && speedStuds > WALK_THRESHOLD && grounded) {
-            double crawlDirection = p.getLookAngle().dot(Actor.velocity) < 0.05 ? -1 : 1;
-            float crawlSpeed = (float) (Actor.speed() / SCALE / RUN_ANIM_MULTIPLIER * crawlDirection);
-
-            for (AnimHandle anim : AnimationList.runAnims()) anim.safeStop();
-            AnimationList.RUN_INTERNAL.safePlay(0.1f, MIN_WEIGHT, 1);
-            AnimationList.CROUCH_RUN.safePlay(0.5f, 1, crawlSpeed);
-            AnimationList.CROUCH_RUN.adjustSpeed(crawlSpeed);
-            AnimationList.RUN_INTERNAL.adjustSpeed(crawlSpeed);
-        } else AnimationList.CROUCH_RUN.safeStop();
+        lowStanceAnimations(p, grounded, speedStuds);
+        swimAnimation(speedStuds);
 
         // run blending
         boolean dashHeld = Dash.active && Binds.isDown(Binds.Bind.DASH);
 
-        if (!Crouch.crawling && !Crouch.active && speedStuds > WALK_THRESHOLD && grounded) {
-            double runSpeedAlpha = p.getLookAngle().dot(Actor.velocity) < 0.05 ? -1 : 1;
+        if (lowStance() == null && speedStuds > WALK_THRESHOLD && grounded) {
+            double runSpeedAlpha = runDirection(p);
             float animSpeed = (float) (Actor.speed() / SCALE / RUN_ANIM_MULTIPLIER * runSpeedAlpha);
 
             double speed = speedStuds + (Dash.active ? 12 : 0);
