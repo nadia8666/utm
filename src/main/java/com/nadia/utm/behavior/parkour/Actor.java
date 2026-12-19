@@ -209,7 +209,7 @@ public final class Actor {
     }
 
     public static double speed() {
-        return clamp(momentum + bonusMomentum, 0, MOMENTUM_CAP);
+        return clamp(momentum + bonusMomentum, 0, MOMENTUM_CAP * Crouch.speedLimit());
     }
 
     public static void setSpeed(double speed) {
@@ -340,6 +340,9 @@ public final class Actor {
 
         lastVelocity = velocity;
         velocity = bodyVelocity;
+        Swim.update(p);
+        Crouch.update(p);
+        Stance.update(p);
 
         if (air) {
             airTime += delta;

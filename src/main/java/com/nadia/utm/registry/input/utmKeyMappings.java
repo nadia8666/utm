@@ -60,6 +60,9 @@ public class utmKeyMappings {
     public static final KeyMapping GEAR = map("key.utm.gear", GLFW.GLFW_KEY_E,
             "key.categories.utm_parkour");
 
+    public static final KeyMapping CROUCH = map("key.utm.crouch", GLFW.GLFW_KEY_LEFT_CONTROL,
+            "key.categories.utm_parkour");
+
     static {
         utmEventHost.register(RegisterKeyMappingsEvent.class, event -> KEYMAPS.forEach(event::register));
     }

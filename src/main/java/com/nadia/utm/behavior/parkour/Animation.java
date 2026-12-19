@@ -55,7 +55,22 @@ public final class Animation {
         boolean wasFalling = airborneTime >= 0;
         airborneTime = fallCandidate ? airborneTime + delta : 0;
 
-        if (grounded) AnimationList.IDLE_ANIM.safePlay(0.1f, 1, 0.6f);
+        if (grounded) {
+            if (Crouch.crawling) {
+                AnimationList.CRAWL_IDLE.safePlay(0.5f, 1, 0.6f);
+                AnimationList.CROUCH_IDLE.safeStop(0.5f);
+                AnimationList.IDLE_ANIM.safeStop();
+            } else if (Crouch.active) {
+                AnimationList.CRAWL_IDLE.safeStop(0.5f);
+                AnimationList.CROUCH_IDLE.safePlay(0.5f, 1, 0.6f);
+                AnimationList.IDLE_ANIM.safeStop();
+            } else {
+                AnimationList.CRAWL_IDLE.safeStop(0.5f);
+                AnimationList.CROUCH_IDLE.safeStop(0.5f);
+                AnimationList.IDLE_ANIM.safePlay(0.1f, 1, 0.6f);
+            }
+        }
+
 
         if (airborneTime >= 0) {
             AnimationList.FALL.safePlay(.25f);
@@ -67,10 +82,32 @@ public final class Animation {
 
         if (Actor.parkourIs()) AnimationList.ROLL.safeStop();
 
+        if (Crouch.crawling && speedStuds > WALK_THRESHOLD && grounded) {
+            double crawlDirection = p.getLookAngle().dot(Actor.velocity) < 0.05 ? -1 : 1;
+            float crawlSpeed = (float) (Actor.speed() / SCALE / RUN_ANIM_MULTIPLIER * 2 * crawlDirection);
+
+            for (AnimHandle anim : AnimationList.runAnims()) anim.safeStop();
+            AnimationList.RUN_INTERNAL.safePlay(0.1f, MIN_WEIGHT, 1);
+            AnimationList.CRAWL.safePlay(0.5f, 1, crawlSpeed);
+            AnimationList.CRAWL.adjustSpeed(crawlSpeed);
+            AnimationList.RUN_INTERNAL.adjustSpeed(crawlSpeed);
+        } else AnimationList.CRAWL.safeStop();
+
+        if (Crouch.active && !Crouch.crawling && speedStuds > WALK_THRESHOLD && grounded) {
+            double crawlDirection = p.getLookAngle().dot(Actor.velocity) < 0.05 ? -1 : 1;
+            float crawlSpeed = (float) (Actor.speed() / SCALE / RUN_ANIM_MULTIPLIER * crawlDirection);
+
+            for (AnimHandle anim : AnimationList.runAnims()) anim.safeStop();
+            AnimationList.RUN_INTERNAL.safePlay(0.1f, MIN_WEIGHT, 1);
+            AnimationList.CROUCH_RUN.safePlay(0.5f, 1, crawlSpeed);
+            AnimationList.CROUCH_RUN.adjustSpeed(crawlSpeed);
+            AnimationList.RUN_INTERNAL.adjustSpeed(crawlSpeed);
+        } else AnimationList.CROUCH_RUN.safeStop();
+
         // run blending
         boolean dashHeld = Dash.active && Binds.isDown(Binds.Bind.DASH);
 
-        if (speedStuds > WALK_THRESHOLD && grounded) {
+        if (!Crouch.crawling && !Crouch.active && speedStuds > WALK_THRESHOLD && grounded) {
             double runSpeedAlpha = p.getLookAngle().dot(Actor.velocity) < 0.05 ? -1 : 1;
             float animSpeed = (float) (Actor.speed() / SCALE / RUN_ANIM_MULTIPLIER * runSpeedAlpha);
 
@@ -78,7 +115,7 @@ public final class Animation {
             double sprintT = Actor.alphaFromRange(speed, 24, 32, 0, 1);
             double runT = Actor.alphaFromRange(speed, WALK_THRESHOLD, 24, 0, 1);
             double jogT = Actor.clamp(speed / 12, 0, 1);
-            double dashT = dashHeld ? Actor.clamp((now - Dash.lastUse) / Dash.CHARGE_TIME, 0, 1) : 0;
+            double dashT = dashHeld ? Actor.clamp((now - Dash.lastUse) / Dash.chargeTime(), 0, 1) : 0;
 
             float sprintWeight = clamp(sprintT - dashT, MIN_WEIGHT, 1);
             float runWeight = clamp(runT - sprintT - dashT, MIN_WEIGHT, 1);

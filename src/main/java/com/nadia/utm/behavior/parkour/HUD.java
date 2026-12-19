@@ -72,6 +72,11 @@ public class HUD {
     public static final Graphic DASH_FILL = new Graphic(utm.key("textures/gui/hud/dash_fill.png"), 1, 3);
     public static final Graphic DASH_CAP = new Graphic(utm.key("textures/gui/hud/dash_cap.png"), 2, 3);
 
+    public static final Graphic WATER_DASH_BAR = new Graphic(utm.key("textures/gui/hud/dash_bar.png"), 30, 5);
+    public static final Graphic WATER_DASH_GLOW = new Graphic(utm.key("textures/gui/hud/dash_glow.png"), 32, 9);
+    public static final Graphic WATER_DASH_FILL = new Graphic(utm.key("textures/gui/hud/dash_fill.png"), 1, 3);
+    public static final Graphic WATER_DASH_CAP = new Graphic(utm.key("textures/gui/hud/dash_cap.png"), 2, 3);
+
     public static final Graphic AFTERBOOST_DASH_BAR = new Graphic(utm.key("textures/gui/hud/after_dash_bar.png"), 32, 9);
     public static final Graphic AFTERBOOST_DASH_FILL = new Graphic(utm.key("textures/gui/hud/after_dash_fill.png"), 1, 3);
     public static final Graphic AFTERBOOST_DASH_CAP = new Graphic(utm.key("textures/gui/hud/after_dash_cap.png"), 2, 3);
@@ -117,7 +122,7 @@ public class HUD {
         // dash
         double dashRefillTime = !Dash.active ? Sim.time - Dash.lastRelease : 0;
         boolean drawDashFill = Dash.active || Dash.afterboostTrying;
-        boolean drawDash = drawDashFill || (dashRefillTime > 0 && dashRefillTime < Dash.COOLDOWN);
+        boolean drawDash = drawDashFill || (dashRefillTime > 0 && dashRefillTime < Dash.cooldown());
 
         int dashBarHeight = guiGraphics.guiHeight() - 22 - 35;
 
@@ -128,25 +133,26 @@ public class HUD {
             draw(guiGraphics, AFTERBOOST_DASH_CAP, centerX - 27 - AFTERBOOST_DASH_CAP.width, dashBarHeight - 1, true, false, 1, 1);
         } else if (drawDash) {
             int dashWidth = (int) (30f * Dash.alpha()) - 3;
-            int dashRechargeWidth = (int) (30f * Math.clamp(dashRefillTime / Dash.COOLDOWN, 0, 1)) - 3;
+            int dashRechargeWidth = (int) (30f * Math.clamp(dashRefillTime / Dash.cooldown(), 0, 1)) - 3;
             boolean dashRefilling = dashRechargeWidth > 0;
-            drawHalf(guiGraphics, DASH_BAR, centerX, dashBarHeight, false);
+            boolean swim = Swim.active;
+            drawHalf(guiGraphics, swim ? WATER_DASH_BAR : DASH_BAR, centerX, dashBarHeight, false);
 
             if (dashRefilling) dashWidth = dashRechargeWidth;
 
             if (dashWidth > 0) {
                 if (dashRefilling) guiGraphics.setColor(1, 1, 1, 0.75f);
 
-                drawHalfScaled(guiGraphics, DASH_FILL, centerX, dashBarHeight, false, dashRefilling ? dashRechargeWidth : dashWidth);
-                draw(guiGraphics, DASH_CAP, centerX + dashWidth, dashBarHeight - 1, false, false, 1, 1);
-                draw(guiGraphics, DASH_CAP, centerX - dashWidth - DASH_CAP.width, dashBarHeight - 1, true, false, 1, 1);
+                drawHalfScaled(guiGraphics, swim ? WATER_DASH_FILL : DASH_FILL, centerX, dashBarHeight, false, dashRefilling ? dashRechargeWidth : dashWidth);
+                draw(guiGraphics, swim ? WATER_DASH_CAP : DASH_CAP, centerX + dashWidth, dashBarHeight - 1, false, false, 1, 1);
+                draw(guiGraphics, swim ? WATER_DASH_CAP : DASH_CAP, centerX - dashWidth - DASH_CAP.width, dashBarHeight - 1, true, false, 1, 1);
 
                 if (dashRefilling) guiGraphics.setColor(1, 1, 1, 1);
             }
 
             if (!dashRefilling && Dash.alpha() >= 1) {
                 guiGraphics.setColor(1, 1, 1, (float) Math.clamp(1 - (Sim.time - Dash.lastUse) / Dash.LENGTH, 0, 1));
-                drawHalf(guiGraphics, DASH_GLOW, centerX, dashBarHeight, false);
+                drawHalf(guiGraphics, swim ? WATER_DASH_GLOW : DASH_GLOW, centerX, dashBarHeight, false);
                 guiGraphics.setColor(1, 1, 1, 1f);
             }
         }

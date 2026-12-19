@@ -86,21 +86,23 @@ public final class AnimationController {
     }
 
     private static void updateCamera(Animator local) {
-        if (!local.hasActive()) {
+        float crouch = CrouchBlend.amount(Minecraft.getInstance().player);
+        if (!local.hasActive() && crouch <= 0) {
             cameraValid = false;
             return;
         }
 
-        Pose pose = local.evaluate(true);
+        Pose pose = local.hasActive() ? local.evaluate(true) : new Pose();
         int head = Bone.HEAD.ordinal();
-        if (!pose.touched[head]) {
+        if (!pose.touched[head] && crouch <= 0) {
             cameraValid = false;
             return;
         }
 
         Quaternionf rotation = pose.rotation[head];
         float[] scale = pose.scale[head];
-        float[] position = pose.position[head];
+        float[] position = pose.position[head].clone();
+        position[1] += CrouchPose.headDrop(crouch);
 
         Vector3f eye = new Vector3f(0, EYE_Y * scale[1], 0);
         rotation.transform(eye);

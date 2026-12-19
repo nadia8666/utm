@@ -35,6 +35,10 @@ public final class Powerslide {
         stop(false);
     }
 
+    public static void endForCrawl() {
+        stop(true);
+    }
+
     private static void stop(boolean allowBlocked) {
         if (!active) return;
         if (!allowBlocked && Actor.bound != null && blockedAbove(Actor.bound)) return;
@@ -52,7 +56,7 @@ public final class Powerslide {
     public static boolean start(LocalPlayer p) {
         double now = Sim.time;
 
-        if (!((Actor.ground || Actor.withinCoyote()) && !Actor.frozen() && !active && now - last > COOLDOWN))
+        if (!((Actor.ground || Actor.withinCoyote()) && !Actor.frozen() && !active && !Crouch.crawling && now - last > COOLDOWN))
             return false;
 
         if (Actor.flat(Actor.velocity).length() <= 0) {

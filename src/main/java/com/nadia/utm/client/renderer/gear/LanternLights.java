@@ -26,13 +26,13 @@ public final class LanternLights {
         static Lights create() {
             PointLightData point = new PointLightData();
             point.setRadius(10);
-            point.setBrightness(0.85f);
+            point.setBrightness(1.85f);
             point.setColor(1f, 0.741f, 0.521f);
 
             SpotLightData spot = new SpotLightData();
             spot.setAngle((float) Math.toRadians(20));
             spot.setDistance(30);
-            spot.setBrightness(1);
+            spot.setBrightness(2.15f);
             spot.setColor(1f, 0.941f, 0.721f);
 
             var renderer = VeilRenderSystem.renderer().getLightRenderer();

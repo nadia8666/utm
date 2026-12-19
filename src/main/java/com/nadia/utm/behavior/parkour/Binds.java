@@ -11,7 +11,7 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 
 public final class Binds {
-    public enum Bind {UPMOVE, DOWNMOVE, DASH, GEAR}
+    public enum Bind {UPMOVE, DOWNMOVE, DASH, GEAR, CROUCH}
 
     private static final EnumMap<Bind, Double> down = new EnumMap<>(Bind.class);
     private static final EnumMap<Bind, Double> sticky = new EnumMap<>(Bind.class);
@@ -54,6 +54,7 @@ public final class Binds {
             case DOWNMOVE -> utmKeyMappings.DOWNMOVE;
             case DASH -> utmKeyMappings.DASH;
             case GEAR -> utmKeyMappings.GEAR;
+            case CROUCH -> utmKeyMappings.CROUCH;
         };
     }
 

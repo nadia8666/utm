@@ -49,7 +49,13 @@ public record PowerslideStatePayload(boolean active) implements CustomPacketPayl
         if (height == null) return 1;
 
         AttributeModifier slide = height.getModifier(HEIGHT_MODIFIER);
-        return slide == null ? height.getValue() : height.getValue() / (1 + slide.amount());
+        AttributeModifier stance = height.getModifier(StanceHeightPayload.MODIFIER);
+        double value = height.getValue();
+
+        if (slide != null) value /= 1 + slide.amount();
+        if (stance != null) value /= 1 + stance.amount();
+
+        return value;
     }
 
     public static boolean isActive(Player player) {

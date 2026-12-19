@@ -1,5 +1,6 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.nadia.utm.networking.payloads.PowerslideStatePayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -59,7 +60,7 @@ public final class Visual {
         simPos = player.position();
         simOffset = Physics.stepOffset;
         double blend = Sim.TICK_DELTA / DUCK_BLEND_TIME;
-        boolean duck = lowGapAhead(player) || Powerslide.blockedAbove(player);
+        boolean duck = lowGapAhead(player) || Powerslide.blockedAbove(player) || Crouch.crawling;
         simDuck = Math.clamp(simDuck + (duck ? blend : -blend), 0, 1);
         simBodyYaw = Mth.approachDegrees(simBodyYaw, targetBodyYaw(player), 900 * (float) Sim.TICK_DELTA);
         if (bodyLocked()) simBodyYaw = player.getYRot();
@@ -108,7 +109,7 @@ public final class Visual {
         direction = direction.normalize();
 
         AABB box = player.getBoundingBox();
-        double heightScale = com.nadia.utm.networking.payloads.PowerslideStatePayload.standingHeightScale(player);
+        double heightScale = PowerslideStatePayload.standingHeightScale(player);
         for (double distance = 0; distance <= DUCK_LOOKAHEAD; distance += DUCK_PROBE_STEP) {
             AABB ahead = box.move(direction.scale(distance));
             AABB low = new AABB(ahead.minX, ahead.minY + 0.05 * heightScale, ahead.minZ,

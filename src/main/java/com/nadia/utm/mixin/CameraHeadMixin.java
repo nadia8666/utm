@@ -5,6 +5,7 @@ import com.nadia.utm.client.animation.AnimationController;
 import com.nadia.utm.registry.attribute.utmAttributes;
 import net.minecraft.client.Camera;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.BlockGetter;
@@ -79,6 +80,6 @@ public abstract class CameraHeadMixin {
             if (hit.getType() != HitResult.Type.MISS) allowed = Math.min(allowed, hit.getLocation().distanceTo(from));
         }
 
-        setPosition(base.add(offset.scale(allowed / length)));
+        setPosition(base.add(offset.scale(allowed / length)).with(Direction.Axis.Y, base.y + offset.y));
     }
 }

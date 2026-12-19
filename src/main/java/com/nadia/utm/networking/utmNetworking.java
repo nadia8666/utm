@@ -169,6 +169,9 @@ public class utmNetworking {
         server(PowerslideStatePayload.DEF, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) payload.apply(player);
         }));
+        server(StanceHeightPayload.DEF, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) payload.apply(player);
+        }));
         server(ParkourSoundPayload.DEF, (payload, context) -> context.enqueueWork(() -> {
             var sound = ParkourSound.ALL.get(payload.name());
             if (sound != null && context.player() instanceof ServerPlayer player)
