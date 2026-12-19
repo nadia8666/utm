@@ -18,7 +18,7 @@ public final class RopeServer {
     private static final Map<UUID, RopePayload> SWINGING = new HashMap<>();
 
     private static void relay(RopePayload payload, ServerPlayer player) {
-        RopePayload owned = new RopePayload(player.getUUID(), payload.state(), payload.anchor(), payload.duration());
+        RopePayload owned = new RopePayload(player.getUUID(), payload.state(), payload.anchor(), payload.duration(), payload.entity());
 
         if (owned.state() == RopePayload.State.SWING) SWINGING.put(player.getUUID(), owned);
         else SWINGING.remove(player.getUUID());

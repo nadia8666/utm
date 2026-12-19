@@ -12,8 +12,10 @@ public class PlayerPoseMixin {
     @ModifyArg(method = "updatePlayerPose", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;setPose(Lnet/minecraft/world/entity/Pose;)V"))
     private Pose utm$STOPCRAWLINGME(Pose pose) {
         Player player = (Player) (Object) this;
-        if (utmServerConfig.parkourEnabled() && pose == Pose.SWIMMING)
-            return Pose.STANDING;
+        if (utmServerConfig.parkourEnabled()) {
+            if (pose == Pose.SWIMMING || pose == Pose.CROUCHING) return Pose.STANDING;
+        }
+
         return pose;
     }
 }

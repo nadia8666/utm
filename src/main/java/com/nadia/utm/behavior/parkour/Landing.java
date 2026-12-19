@@ -126,7 +126,7 @@ public final class Landing {
 
             damage *= damageMult;
             if (rawDamage >= 100) damage = rawDamage;
-            if (p.isInWater()) damage = Math.min(damage, 100) * 0.25;
+            if (p.isInFluidType()) damage = Math.min(damage, 100) * 0.25;
 
             if (studsFallen > 2) {
                 Sounds.play("land");

@@ -36,6 +36,8 @@ public final class AnimationList {
     public static final AnimHandle FIDGET2 = add(AnimationDef.builder("fidget2").type(AnimType.STATIONARY).priority(IDLE).fidget());
     public static final AnimHandle FIDGET3 = add(AnimationDef.builder("fidget3").type(AnimType.STATIONARY).priority(IDLE).fidget());
     public static final AnimHandle FIDGET4 = add(AnimationDef.builder("fidget4").type(AnimType.STATIONARY).priority(IDLE).fidget());
+    public static final AnimHandle CROUCH_IDLE = add("crouch_idle", AnimType.GROUND, IDLE, true);
+    public static final AnimHandle CRAWL_IDLE = add("crawl_idle", AnimType.GROUND, IDLE, true);
 
     // running
     public static final AnimHandle RUN_INTERNAL = add("run_internal", AnimType.GROUND, CORE, true);
@@ -43,6 +45,8 @@ public final class AnimationList {
     public static final AnimHandle RUN = add(AnimationDef.builder("run").type(AnimType.GROUND).priority(MOVEMENT).looped().syncTo(RUN_INTERNAL));
     public static final AnimHandle SPRINT = add(AnimationDef.builder("sprint").type(AnimType.GROUND).priority(MOVEMENT).looped().syncTo(RUN_INTERNAL));
     public static final AnimHandle DASH = add(AnimationDef.builder("dash").type(AnimType.GROUND).priority(MOVEMENT).looped().syncTo(RUN_INTERNAL));
+    public static final AnimHandle CRAWL = add(AnimationDef.builder("crawl").type(AnimType.GROUND).priority(MOVEMENT).looped().syncTo(RUN_INTERNAL));
+    public static final AnimHandle CROUCH_RUN = add(AnimationDef.builder("crouch_run").type(AnimType.GROUND).priority(MOVEMENT).looped().syncTo(RUN_INTERNAL));
 
     // falling
     public static final AnimHandle FALL = add("fall", AnimType.AIR, MOVEMENT, true);

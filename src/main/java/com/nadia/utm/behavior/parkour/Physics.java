@@ -311,13 +311,14 @@ public final class Physics {
         boolean bubbled = column.is(Blocks.BUBBLE_COLUMN);
 
         boolean swinging = Gear.GRAPPLER.swinging();
-        if (!bubbled) working = working.subtract(0, Actor.gravity * (swinging ? Grappler.SWING_GRAVITY : 1) * delta, 0);
+        if (!bubbled && !Swim.active)
+            working = working.subtract(0, Actor.gravity * (swinging ? Grappler.SWING_GRAVITY : 1) * delta, 0);
 
         // ground
         grounded = isGrounded(player);
         if (grounded) {
             lastGroundedTime = Sim.time;
-            if (working.y <= 0 && !bubbled) working = working.with(Axis.Y, -Actor.gravity * delta);
+            if (working.y <= 0 && !bubbled && !Swim.active) working = working.with(Axis.Y, -Actor.gravity * delta);
         } else {
             lastUngroundedTime = Sim.time;
         }
@@ -333,8 +334,10 @@ public final class Physics {
             working = working.with(Axis.Y, y);
         }
 
+        if (Swim.active) working = Swim.modifyVelocity(player, working, delta);
+
         // drag
-        if (working.length() > 0 && (!grounded || Sim.time - lastUngroundedTime > BUNNY_HOP_WINDOW)) {
+        if (!Swim.active && working.length() > 0 && (!grounded || Sim.time - lastUngroundedTime > BUNNY_HOP_WINDOW)) {
             double drag = grounded ? Actor.groundedDrag : Actor.airDrag;
             if (swinging) drag *= Grappler.SWING_DRAG;
 
@@ -350,7 +353,7 @@ public final class Physics {
         if (horizontal.length() > Actor.walkSpeed)
             angledInfluence = Math.min(1 - horizontal.normalize().dot(goal), 1);
 
-        if (goal.lengthSqr() > 0 && !swinging) {
+        if (goal.lengthSqr() > 0 && !swinging && !Swim.active) {
             Vec3 dir = goal.normalize().scale(Actor.walkSpeed * Actor.inputScale);
             double speed = Math.min(delta * RAW_INFLUENCE_FACTOR * influence * angledInfluence, 1);
 
@@ -372,6 +375,7 @@ public final class Physics {
         // move
         Vec3 target = working;
         Vec3 intended = working.scale(delta);
+        if (grounded && !jumping && Crouch.edgeProtected()) intended = Crouch.backOffFromEdge(player, intended);
 
         MoveResult moved = moveBody(player, intended, working.y, grounded, jumping || bubbled, working.length() > Actor.walkSpeed * 2);
 

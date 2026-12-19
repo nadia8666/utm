@@ -1,0 +1,49 @@
+package com.nadia.utm.behavior.parkour;
+
+import com.nadia.utm.networking.payloads.StanceHeightPayload;
+import com.nadia.utm.registry.attribute.utmAttributes;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+public final class Stance {
+    public enum Kind {NONE, CROUCH, CRAWL, SWIM}
+
+    public static final double CROUCH_HEIGHT = 1.5;
+    public static final double LOW_HEIGHT = 0.6;
+    private static final double LOW_HEIGHT_MARGIN = 0.15;
+
+    private static double sent = 0;
+
+    public static double height() {
+        if (Powerslide.active) return 0;
+        if (Crouch.crawling || Swim.active) return LOW_HEIGHT;
+        return Crouch.active ? CROUCH_HEIGHT : 0;
+    }
+
+    public static Kind kind(AbstractClientPlayer player) {
+        if (player == Minecraft.getInstance().player) {
+            if (Swim.active) return Kind.SWIM;
+            if (Crouch.crawling) return Kind.CRAWL;
+            return Crouch.active ? Kind.CROUCH : Kind.NONE;
+        }
+
+        AttributeInstance height = player.getAttribute(utmAttributes.CHARACTER_HEIGHT);
+
+        if (height == null || !height.hasModifier(StanceHeightPayload.MODIFIER)) return Kind.NONE;
+        if (player.getBbHeight() > LOW_HEIGHT + LOW_HEIGHT_MARGIN) return Kind.CROUCH;
+
+        return player.getEyeInFluidType().isAir() ? Kind.CRAWL : Kind.SWIM;
+    }
+
+    public static void update(LocalPlayer player) {
+        double height = height();
+        if (height == sent) return;
+
+        sent = height;
+        player.refreshDimensions();
+        PacketDistributor.sendToServer(new StanceHeightPayload((float) height));
+    }
+}

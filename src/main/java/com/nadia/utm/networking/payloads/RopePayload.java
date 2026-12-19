@@ -10,7 +10,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-public record RopePayload(UUID player, State state, Vec3 anchor, float duration) implements CustomPacketPayload {
+public record RopePayload(UUID player, State state, Vec3 anchor, float duration,
+                          int entity) implements CustomPacketPayload {
     public enum State {NONE, THROW, SWING, YANK}
 
     public static final Type<RopePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("utm", "rope"));
@@ -21,8 +22,9 @@ public record RopePayload(UUID player, State state, Vec3 anchor, float duration)
                 buf.writeEnum(payload.state());
                 buf.writeVec3(payload.anchor());
                 buf.writeFloat(payload.duration());
+                buf.writeVarInt(payload.entity());
             },
-            buf -> new RopePayload(UUIDUtil.STREAM_CODEC.decode(buf), buf.readEnum(State.class), buf.readVec3(), buf.readFloat()));
+            buf -> new RopePayload(UUIDUtil.STREAM_CODEC.decode(buf), buf.readEnum(State.class), buf.readVec3(), buf.readFloat(), buf.readVarInt()));
 
     @Override
     public @NotNull Type<RopePayload> type() {

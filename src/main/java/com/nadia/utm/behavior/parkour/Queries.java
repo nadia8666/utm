@@ -298,7 +298,7 @@ public final class Queries {
 
             if (!(!Actor.parkourIs() && Actor.velocity.y <= -15 * S)
                     && !Actor.coiling
-                    && !Actor.parkourIs()) {
+                    && !Actor.parkourIs() && !Swim.active) {
                 return Response.of(Kind.COIL);
             }
         } else if (Actor.velocity.length() > Powerslide.MIN_SPEED) {

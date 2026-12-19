@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -53,6 +54,7 @@ public final class GrappleRopes {
     private static final Map<UUID, Rope> ROPES = new HashMap<>();
     private static final Map<UUID, Tip> TIPS = new HashMap<>();
     private static final long TIP_MAX_AGE = 100;
+    private static final double ENTITY_ANCHOR_HEIGHT = 0.6;
 
     private record Tip(Vec3 view, long time) {
     }
@@ -87,8 +89,14 @@ public final class GrappleRopes {
             if (rope.payload.state() == RopePayload.State.YANK && age > YANK_TIME) return true;
 
             Vec3 anchor = rope.payload.anchor();
-            var ship = Sable.HELPER.getContaining(mc.level, BlockPos.containing(anchor));
-            if (ship != null) anchor = ship.logicalPose().transformPosition(anchor);
+            if (rope.payload.entity() >= 0) {
+                Entity entity = mc.level.getEntity(rope.payload.entity());
+                if (entity == null) return true;
+                anchor = entity.getPosition(partialTick).add(0, entity.getBbHeight() * ENTITY_ANCHOR_HEIGHT, 0);
+            } else {
+                var ship = Sable.HELPER.getContaining(mc.level, BlockPos.containing(anchor));
+                if (ship != null) anchor = ship.logicalPose().transformPosition(anchor);
+            }
 
             RenderType chain = RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS);
             draw(buffer.getBuffer(chain), matrix, player, anchor, camera, partialTick, rope.payload, age);

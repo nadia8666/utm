@@ -50,7 +50,7 @@
     "LocalPlayerMixin",
     "MinecraftMixin",
     "MultiPlayerGameModeMixin",
-    "PlayerModelAnimMixin",
+    "PlayerModelMixin",
     "PlayerRendererFirstPersonMixin",
     "PowerslideCameraOverlayMixin",
     "PowerslideHitboxMixin",

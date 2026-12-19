@@ -1,9 +1,13 @@
 package com.nadia.utm.behavior.parkour;
 
+import net.minecraft.client.Minecraft;
+
 public final class Dash {
     public static final double LENGTH = 2;
     public static final double CHARGE_TIME = 0.5;
     public static final double COOLDOWN = 1;
+    public static final double SWIM_CHARGE_TIME = 0.35;
+    public static final double SWIM_COOLDOWN = 0.15;
     public static final double AIR_COOLDOWN = 0.5;
     public static final double WALLBOOST_COOLDOWN = 0.5;
     public static final double WALLKICK_WINDOW = 0.2;
@@ -63,10 +67,11 @@ public final class Dash {
                 || afterboostTrying
                 || Climb.active
                 || Climb.vaultActive
+                || Swim.active
                 || Powerslide.active
                 || Dropdown.did;
 
-        if (groundish && Actor.localInputVector.length() > 0 && !active) {
+        if (groundish && (Swim.active || Actor.localInputVector.length() > 0) && !active) {
             if (afterboostTrying && !afterboosted) {
                 afterboost();
                 return;
@@ -88,7 +93,7 @@ public final class Dash {
         boolean held = Binds.isDown(Binds.Bind.DASH);
 
         if (pending == Pending.GROUND) {
-            if (now - lastRelease < COOLDOWN && held) return;
+            if (now - lastRelease < cooldown() && held) return;
 
             pending = Pending.NONE;
             if (epoch != pendingEpoch) return;
@@ -120,7 +125,7 @@ public final class Dash {
         if (afterboostTrying || (active && afterboosted))
             return 1f;
         else
-            return active ? (float) Math.clamp((Sim.time - lastUse) / CHARGE_TIME, 0, 1) : 0;
+            return active ? (float) Math.clamp((Sim.time - lastUse) / chargeTime(), 0, 1) : 0;
     }
 
     public static float airAlpha() {
@@ -137,11 +142,12 @@ public final class Dash {
             lastRelease = now;
 
             double duration = now - lastUse;
-            if (duration >= CHARGE_TIME * AFTERBOOST_MIN_PERCENT) {
+            double charge = chargeTime();
+            if (duration >= charge * AFTERBOOST_MIN_PERCENT) {
                 afterboostTrying = true;
 
-                duration = Math.min(duration, CHARGE_TIME);
-                double range = (duration - CHARGE_TIME * AFTERBOOST_MIN_PERCENT) / (CHARGE_TIME - CHARGE_TIME * AFTERBOOST_MIN_PERCENT);
+                duration = Math.min(duration, charge);
+                double range = (duration - charge * AFTERBOOST_MIN_PERCENT) / (charge - charge * AFTERBOOST_MIN_PERCENT);
                 double eased = 1 - Math.cos(range * Math.PI / 2);
                 afterboostTargetWindow = MIN_AFTERBOOST_WINDOW + (AFTERBOOST_WINDOW - MIN_AFTERBOOST_WINDOW) * eased;
             }
@@ -160,10 +166,19 @@ public final class Dash {
         lastUse = Sim.time;
 
         Actor.setVelocity(Actor.velocity.scale(Settings.afterboostMultiplier));
+        if (Swim.active) Swim.push(Minecraft.getInstance().player);
 
         if (Powerslide.active && Settings.powerslideDashEnabled) {
             Powerslide.velocity = Powerslide.velocity.scale(Settings.afterboostMultiplier);
             Powerslide.entrySpeed *= Settings.afterboostMultiplier;
         }
+    }
+
+    public static double chargeTime() {
+        return Swim.active ? SWIM_CHARGE_TIME : CHARGE_TIME;
+    }
+
+    public static double cooldown() {
+        return Swim.active ? SWIM_COOLDOWN : COOLDOWN;
     }
 }

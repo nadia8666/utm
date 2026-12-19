@@ -8,6 +8,7 @@ import com.nadia.utm.behavior.parkour.gear.Gear;
 import com.nadia.utm.behavior.parkour.gear.GearModel;
 import com.nadia.utm.client.animation.AnimationList;
 import com.nadia.utm.client.renderer.gear.GrappleRopes;
+import com.nadia.utm.networking.payloads.EntityPullPayload;
 import com.nadia.utm.networking.payloads.RopePayload;
 import com.nadia.utm.registry.model.utmModels;
 import com.nadia.utm.registry.tags.utmTags;
@@ -19,6 +20,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -28,6 +30,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class Grappler extends Gear {
     private enum Phase {IDLE, THROWING, SWINGING, RECOVERING}
@@ -54,22 +57,31 @@ public class Grappler extends Gear {
         }
     }
 
-    private record Anchor(Vec3 local, SubLevel ship, boolean swingable) {
+    private record Anchor(Vec3 local, SubLevel ship, boolean swingable, LivingEntity entity) {
+        Anchor(Vec3 local, SubLevel ship, boolean swingable) {
+            this(local, ship, swingable, null);
+        }
+
         Vec3 position() {
+            if (entity != null) return entity.position().add(0, entity.getBbHeight() * ENTITY_ANCHOR_HEIGHT, 0);
             return ship == null ? local : ship.logicalPose().transformPosition(local);
         }
 
         Vec3 velocity() {
+            if (entity != null) return entity.getDeltaMovement().scale(20);
             if (ship == null) return Vec3.ZERO;
             return position().subtract(ship.lastPose().transformPosition(local)).scale(20);
         }
 
         boolean removed() {
+            if (entity != null) return !entity.isAlive();
             return ship != null && ship.isRemoved();
         }
     }
 
     public static final double SWING_GRAVITY = 1.6;
+    private static final double ENTITY_ANCHOR_HEIGHT = 0.6;
+    private static final double ENTITY_AIM_MARGIN = 0.3;
     public static final double SWING_DRAG = 0.25;
 
     private static final double MAX_DISTANCE = 90 * Actor.SCALE;
@@ -223,6 +235,8 @@ public class Grappler extends Gear {
         Vec3 direction = Actor.unit(Actor.unit(velocity).scale(kept).add(pull));
 
         launch(direction.scale(Math.max(force, velocity.length())));
+        if (target.entity() != null)
+            PacketDistributor.sendToServer(new EntityPullPayload(target.entity().getId(), (float) force));
         AnimationList.GRAPPLE_PULL.safePlay();
         // Sounds.play("grapple_pull");
         renderAmmo = ammo;
@@ -280,6 +294,9 @@ public class Grappler extends Gear {
         if (target != null && target.swingable() && !target.removed() && player.level() == scanLevel && dot(target.position(), origin, look) >= AIM_RETAIN_DOT && visible(player, origin, target.position()))
             return target;
 
+        Anchor mob = entityTarget(player, origin, look);
+        if (mob != null) return mob;
+
         Anchor point = swingPoint(player, origin, look);
         if (point != null) return point;
 
@@ -293,9 +310,30 @@ public class Grappler extends Gear {
         if (player == null) return;
 
         Vec3 anchor = target == null ? Vec3.ZERO : target.local();
-        RopePayload payload = new RopePayload(player.getUUID(), state, anchor, duration);
+        int entity = target == null || target.entity() == null ? -1 : target.entity().getId();
+        RopePayload payload = new RopePayload(player.getUUID(), state, anchor, duration, entity);
         GrappleRopes.apply(payload);
         PacketDistributor.sendToServer(payload);
+    }
+
+    private static Anchor entityTarget(LocalPlayer player, Vec3 origin, Vec3 look) {
+        double range = MAX_DISTANCE + AIM_EXTRA;
+        Vec3 end = origin.add(look.scale(range));
+        LivingEntity best = null;
+        double bestDistance = range * range;
+
+        for (LivingEntity entity : player.level().getEntitiesOfClass(LivingEntity.class, new AABB(origin, end).inflate(ENTITY_AIM_MARGIN),
+                candidate -> candidate != player && candidate != player.getVehicle() && candidate.isAlive() && !candidate.isSpectator())) {
+            Optional<Vec3> hit = entity.getBoundingBox().inflate(ENTITY_AIM_MARGIN).clip(origin, end);
+            if (hit.isEmpty() || origin.distanceToSqr(hit.get()) >= bestDistance) continue;
+
+            best = entity;
+            bestDistance = origin.distanceToSqr(hit.get());
+        }
+        if (best == null) return null;
+
+        Anchor anchor = new Anchor(best.position(), null, true, best);
+        return visible(player, origin, anchor.position()) ? anchor : null;
     }
 
     private Anchor swingPoint(LocalPlayer player, Vec3 origin, Vec3 look) {
