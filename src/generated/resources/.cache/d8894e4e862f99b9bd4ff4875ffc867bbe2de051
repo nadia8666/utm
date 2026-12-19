@@ -1,15 +1,15 @@
-// 1.21.1	2026-12-14T17:28:07.7509624	Item Models: utm
+// 1.21.1	2026-12-19T17:43:12.670655421	Item Models: utm
 6d60e0d2b0873e138bcfa8f5db0ca9cb6d7cd4fa assets/utm/models/item/adv_goggles.json
 0c35c7686bdc2e520fa2ede79bfa3e5855ad5ffc assets/utm/models/item/air_compressor.json
 9d13b4b18c25ee3c81b1cc65fd86954c95187339 assets/utm/models/item/aluminum_ingot.json
 8be274730d1ff844e99a3948cef3e6ec5d0d1e1c assets/utm/models/item/aluminum_ore.json
 ac40583efcb0098da55da342d789a331c75c5c1a assets/utm/models/item/aluminum_sheet.json
 f85ad09360d471517691bb8e41bd27134f3c04e9 assets/utm/models/item/ancient_apple.json
+6c060f824fdae15c2243960ab7c01e7325394df5 assets/utm/models/item/anti_slingshot.json
 17a1762413883e806058bc2d0cc8d5a35747e4f1 assets/utm/models/item/antiwater_bucket.json
 d00e8bbfc690b4038dc14ac052a6dac3f8578493 assets/utm/models/item/antiwater_canister.json
 894361477482d77d828402f23c49c7fdbaec4171 assets/utm/models/item/antiwater_canister_light.json
 afded1bb03411dbf8693280811f28dbf45568295 assets/utm/models/item/antiwater_conduit.json
-6c060f824fdae15c2243960ab7c01e7325394df5 assets/utm/models/item/anti_slingshot.json
 679773fb2dc807de14de241f634f4748c3b5e0e4 assets/utm/models/item/arid_axe.json
 29765eb18be21f2dcfe1af8a1f3f6a5dde5c0c81 assets/utm/models/item/arid_bat.json
 e3bb1408fb222598c9b84d2b5549f10607252f97 assets/utm/models/item/arid_block.json
@@ -46,9 +46,9 @@ aa5fa2ab1c1678079dbcf43533a18f744445a67e assets/utm/models/item/cyclesword_dull.
 ceff047c63b281f785c9abcff9581c2c8d77baf3 assets/utm/models/item/dec_sling.json
 2457e350db52c51f9e00b8c012b9dfa785d5d246 assets/utm/models/item/diamond_piker.json
 a49b44fb09b01d0016ad92420e4bbbc8d750c2bb assets/utm/models/item/electrase.json
-c75c3d20965f4de54cb4e2796b9689335190d361 assets/utm/models/item/electromagneticcore.json
 ed016039ee06c74188b9bb6033d5c24f91bf8d3e assets/utm/models/item/electro_canister.json
 bb3028e9b8f14d373c1a0487e04fdadf713bbf6f assets/utm/models/item/electro_canister_light.json
+c75c3d20965f4de54cb4e2796b9689335190d361 assets/utm/models/item/electromagneticcore.json
 ceafd2066417f1a8f93c0d45bab1628d1df45c81 assets/utm/models/item/elytra_trim_ecologist.json
 22e1fac4c57ae8fe6cb7c6d3a3be407a7658e072 assets/utm/models/item/elytra_trim_heartstwings.json
 9a8330762b9da0d24e32cd93732263ecc3a2cf66 assets/utm/models/item/elytra_trim_lesser.json
@@ -137,6 +137,7 @@ d1d2c967c30729a23a0453dc02c563694ea48256 assets/utm/models/item/music_disc_tears
 5d05926a172d03fc69586ebf7efa859d29764430 assets/utm/models/item/naught_apple.json
 a951d96a793876f77a37a1d469861589165ec946 assets/utm/models/item/netherytra.json
 aaed7d47793a03535e0fc1e59b89f24ea056bb7d assets/utm/models/item/obsidian_sword.json
+adaee273aff6f06ebb4d26c5ebc08659ce033b53 assets/utm/models/item/octoginti_sling.json
 696fe2f6c1e2198ed3fc5d2487956110679a8734 assets/utm/models/item/omega_boots.json
 97d47cf28fe35ceb09802013fe14d64e6adc1923 assets/utm/models/item/omega_boots_amethyst_trim.json
 5bdf0ddfd859a1529e25150eab5f35ba3294f7d9 assets/utm/models/item/omega_boots_copper_trim.json
@@ -189,6 +190,7 @@ b2fdd82ab23219d9b3977dd1a74e5f5894815204 assets/utm/models/item/pebble_bullet.js
 bb4d55e477d599887980d379d34beb68aaba8fbf assets/utm/models/item/positrase.json
 3b9ca12869c43cbf6b76fe688cb012f3b28f332e assets/utm/models/item/progression_apple.json
 c307d997253326872bc5dc6199d5c3b8012ed05d assets/utm/models/item/pure_crystal.json
+6bab148051589769fa3c95e6b7cf84b16c63d03a assets/utm/models/item/quadraginti_sling.json
 ad2eb037fe4d759154e6707b12180bc94276e133 assets/utm/models/item/quint_sling.json
 e1ff107dcc5ce5152dee20b1c2a4eedb64eb79dc assets/utm/models/item/raw_aluminum.json
 c94908a0de5dcb69056c5d24ba34e844e921b2d1 assets/utm/models/item/raw_magnesium.json

@@ -34,13 +34,13 @@ import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.KineticStats;
 import com.simibubi.create.foundation.item.TooltipModifier;
 import net.createmod.catnip.lang.FontHelper;
+import net.minecraft.client.particle.FlameParticle;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -291,4 +291,8 @@ public class utmBlocks {
             .destroyTime(2)
             .sound(SoundType.COPPER))
             .cube().inheritModel().minePick().mineTier(1).dropNull();
+
+    public static final utmBlockContainer<TorchBlock, BlockItem> STURDY_TORCH = dualRegister("sturdy_torch", (props) -> new TorchBlock(ParticleTypes.SMALL_FLAME,props), BlockBehaviour.Properties.of()
+            .destroyTime(1)).inheritModel().tags(utmTags.BLOCK.SWING_POINT);
+
 }
