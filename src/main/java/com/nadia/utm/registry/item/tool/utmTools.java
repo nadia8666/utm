@@ -375,7 +375,7 @@ public class utmTools {
                         BlockTags.INCORRECT_FOR_WOODEN_TOOL, 25, 2f, 0f, 15, () -> Ingredient.of(Items.STICK)
                 );
                 return new CaneItem(tier, new Item.Properties().attributes(
-                        CaneItem.createAttributes(tier, 4.5f, -3f,1.5f)).rarity(Rarity.COMMON).stacksTo(1));
+                        CaneItem.createAttributes(tier, 4.5f, -3f,1f)).rarity(Rarity.COMMON).stacksTo(1));
             } //todoNE: fix these
     ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld();
     public static final utmItemContainer<CaneItem> STURDY_WOODEN_CANE = register("sturdy_wooden_cane", () -> {
@@ -391,7 +391,7 @@ public class utmTools {
                         BlockTags.INCORRECT_FOR_WOODEN_TOOL, 75, 2f, 0f, 5, () -> Ingredient.of(Items.COPPER_BLOCK)
                 );
                 return new CaneItem(tier, new Item.Properties().attributes(
-                        CaneItem.createAttributes(tier, 5.5f, -2.85f,1.75f)).rarity(Rarity.COMMON).stacksTo(1));
+                        CaneItem.createAttributes(tier, 5.5f, -2.85f,1.5f)).rarity(Rarity.COMMON).stacksTo(1));
             } //todoNE: fix these
     ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld();
     public static final utmItemContainer<ScytheItem> BRASS_SCYTHE = register("brass_scythe", () -> {
