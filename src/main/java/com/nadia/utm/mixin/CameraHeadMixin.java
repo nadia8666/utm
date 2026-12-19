@@ -27,6 +27,9 @@ public abstract class CameraHeadMixin {
     @Unique
     private static final double UTM_DUCK_HEIGHT = 0.75;
 
+    @Unique
+    private static final double UTM_MIN_HEIGHT = 0.1;
+
     @Shadow
     protected abstract void setPosition(Vec3 position);
 
@@ -68,11 +71,11 @@ public abstract class CameraHeadMixin {
         }
 
         double allowed = length;
-        for (int corner = 0; corner < 8; corner++) {
+        for (int corner = 0; corner < 4; corner++) {
             Vec3 spread = new Vec3(
                     ((corner & 1) * 2 - 1) * UTM_PROBE_SPREAD,
-                    ((corner >> 1 & 1) * 2 - 1) * UTM_PROBE_SPREAD,
-                    ((corner >> 2 & 1) * 2 - 1) * UTM_PROBE_SPREAD
+                    0,
+                    ((corner >> 1 & 1) * 2 - 1) * UTM_PROBE_SPREAD
             );
             Vec3 from = base.add(spread);
             Vec3 to = base.add(offset).add(spread);
@@ -80,6 +83,8 @@ public abstract class CameraHeadMixin {
             if (hit.getType() != HitResult.Type.MISS) allowed = Math.min(allowed, hit.getLocation().distanceTo(from));
         }
 
-        setPosition(base.add(offset.scale(allowed / length)).with(Direction.Axis.Y, base.y + offset.y));
+        double floor = player.getPosition(partialTick).y + UTM_MIN_HEIGHT;
+        Vec3 result = base.add(offset.scale(allowed / length)).with(Direction.Axis.Y, base.y + offset.y);
+        setPosition(result.with(Direction.Axis.Y, Math.max(result.y, floor)));
     }
 }
