@@ -60,7 +60,7 @@ public class ScytheItem extends CaneItem {
 
             if (player.level() instanceof ServerLevel slevel) {
                 slevel.playSound(null, pos2.x, pos2.y, pos2.z, SoundEvents.GRINDSTONE_USE, player.getSoundSource(), 0.25F, 0.5F);
-                    player.getCooldowns().addCooldown(this, 20 * 4); //5 + 3 + 1
+                    player.getCooldowns().addCooldown(this, 20 * 6); //5 + 3 + 1
 
                 }
         //        accessor.utm$setAttackStrengthTicker((int) Math.ceil(serverPlayer.getCurrentItemAttackStrengthDelay()));
