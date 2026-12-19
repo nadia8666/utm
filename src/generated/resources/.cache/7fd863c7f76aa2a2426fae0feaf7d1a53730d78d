@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-14T17:28:07.7359264	Tags for minecraft:item mod id utm
+// 1.21.1	2026-12-19T17:43:12.669301383	Tags for minecraft:item mod id utm
 96838609d2e28c88dcd55c76096fa0c6cab38f56 data/c/tags/item/buckets.json
 7dfbf642abdcbdec79c098af2fa34d641640952a data/c/tags/item/enchantables.json
 869fc27cba192921704fb867148e1b1ddbc10b6c data/c/tags/item/music_discs.json
@@ -26,14 +26,14 @@ a2e60e0716629c1927c16a716a87b606e1ba19a5 data/minecraft/tags/item/enchantable/va
 b64e1f68795c6ed04e99d1b4b76c5f54201b74f7 data/minecraft/tags/item/pickaxes.json
 98da6b0748decfc17f02fa4fe8cc27a1aae0de38 data/minecraft/tags/item/shovels.json
 633d49b0dc114160af29fbab1a1333cd29c270f7 data/minecraft/tags/item/swords.json
-88faf69da4999059c00ab05b58941720889fcb44 data/minecraft/tags/item/trimmable_armor.json
 1ce4e06e062979db32ba844b3c947f681546b641 data/minecraft/tags/item/trim_templates.json
+88faf69da4999059c00ab05b58941720889fcb44 data/minecraft/tags/item/trimmable_armor.json
 ccd01a8f156609193ca6d7085de162e500688c8d data/utm/tags/item/add_flame.json
 b398b89903577f6b35a14764ea3551f5f950d3a6 data/utm/tags/item/add_looting.json
 0aa63e91d5b719a4dad4b7f2802ef031d5f0c527 data/utm/tags/item/add_mending.json
 ccd01a8f156609193ca6d7085de162e500688c8d data/utm/tags/item/add_multishot.json
 67959fef42e5d4ef05ea7312495f5b76ea6a3080 data/utm/tags/item/add_piercing.json
-ccd01a8f156609193ca6d7085de162e500688c8d data/utm/tags/item/add_power.json
+4ea928688a681eb1ba7ded4ef4fb86eece964ef3 data/utm/tags/item/add_power.json
 a6576dddd05bdcbe9dbb5d22d8af16fb98e4c0cc data/utm/tags/item/add_sharpness.json
 a6576dddd05bdcbe9dbb5d22d8af16fb98e4c0cc data/utm/tags/item/add_spear_recovery.json
 a2e60e0716629c1927c16a716a87b606e1ba19a5 data/utm/tags/item/add_spear_throw.json

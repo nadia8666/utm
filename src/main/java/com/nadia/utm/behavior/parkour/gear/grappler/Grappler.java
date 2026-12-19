@@ -88,7 +88,7 @@ public class Grappler extends Gear {
     private static final double MIN_DISTANCE = 4 * Actor.SCALE;
     private static final double AIM_EXTRA = 10 * Actor.SCALE;
     private static final double AIM_DOT = 1 - 1.5 / 90;
-    private static final double AIM_RETAIN_DOT = 1 - 3.5 / 90;
+    private static final double AIM_RETAIN_DOT = 1 - 3.0 / 90; //used to bne 3.5
     private static final double CLEAR_RADIUS = 10 * Actor.SCALE;
     private static final double RESCAN_DISTANCE = 8;
     private static final double RESCAN_INTERVAL = 1;
