@@ -327,6 +327,14 @@ public class utmTools {
                 return new StoneSlingshotItem(new Item.Properties().stacksTo(1).durability(20));
             } //figure out why Shooting upwards is baad
     ).handheld();
+    public static final utmItemContainer<StoneSlingshotItem> quadraginti_sling = register("quadraginti_sling", () -> {
+                return new StoneSlingshotItem(new Item.Properties().stacksTo(1).durability(40));
+            } //figure out why Shooting upwards is baad
+    ).handheld();
+    public static final utmItemContainer<StoneSlingshotItem> octoginti_sling = register("octoginti_sling", () -> {
+                return new StoneSlingshotItem(new Item.Properties().stacksTo(1).durability(80));
+            } //figure out why Shooting upwards is baad
+    ).handheld().tags(utmTags.ITEM.ADD_POWER);
 
 
     public static final utmItemContainer<StoneSlingshotItem> SLINGSHOT = register("slingshot", () -> {
@@ -399,8 +407,8 @@ public class utmTools {
                         BlockTags.INCORRECT_FOR_WOODEN_TOOL, 250, 4f, 0f, 25, () -> Ingredient.of(Items.GRINDSTONE)
                 );
                 return new ScytheItem(tier, new Item.Properties().attributes(
-                        ScytheItem.createAttributes(tier, 9f, -3.6f,1.5f)).rarity(Rarity.COMMON).stacksTo(1));
-            } //todoNE: fix these
+                        ScytheItem.createAttributes(tier, 9f, -3.7f,1.75f)).rarity(Rarity.COMMON).stacksTo(1));
+            } //was 3.6 attack speed
     ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld();
 
 
