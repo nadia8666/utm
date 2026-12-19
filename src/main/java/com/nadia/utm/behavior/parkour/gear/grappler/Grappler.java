@@ -108,7 +108,7 @@ public class Grappler extends Gear {
     private double applied = 0;
 
     public Grappler() {
-        super(1, new int[]{1, 2}, new GearModel(new Part(utmModels.GRAPPLER, GearModel.Limb.LEFT_ARM), new Part(utmModels.GRAPPLER_ANTENNAE, GearModel.Limb.LEFT_ARM)));
+        super(2, new int[]{1, 2, 3}, new GearModel(new Part(utmModels.GRAPPLER, GearModel.Limb.LEFT_ARM), new Part(utmModels.GRAPPLER_ANTENNAE, GearModel.Limb.LEFT_ARM)));
     }
 
     public boolean swinging() {
@@ -179,7 +179,7 @@ public class Grappler extends Gear {
 
                 AnimationList.GRAPPLE_THROW.safeStop();
                 // Sounds.play("grapple_impact");
-                if (target.swingable() && Binds.isDown(Binds.Bind.GEAR) && !Actor.parkourIs()) attach(bound);
+                if ((target.swingable() || level >= 2) && Binds.isDown(Binds.Bind.GEAR) && !Actor.parkourIs()) attach(bound);
                 else release(bound);
             }
             case SWINGING -> {
