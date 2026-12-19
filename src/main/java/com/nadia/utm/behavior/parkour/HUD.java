@@ -72,10 +72,10 @@ public class HUD {
     public static final Graphic DASH_FILL = new Graphic(utm.key("textures/gui/hud/dash_fill.png"), 1, 3);
     public static final Graphic DASH_CAP = new Graphic(utm.key("textures/gui/hud/dash_cap.png"), 2, 3);
 
-    public static final Graphic WATER_DASH_BAR = new Graphic(utm.key("textures/gui/hud/dash_bar.png"), 30, 5);
-    public static final Graphic WATER_DASH_GLOW = new Graphic(utm.key("textures/gui/hud/dash_glow.png"), 32, 9);
-    public static final Graphic WATER_DASH_FILL = new Graphic(utm.key("textures/gui/hud/dash_fill.png"), 1, 3);
-    public static final Graphic WATER_DASH_CAP = new Graphic(utm.key("textures/gui/hud/dash_cap.png"), 2, 3);
+    public static final Graphic WATER_DASH_BAR = new Graphic(utm.key("textures/gui/hud/dash_bar_water.png"), 30, 5);
+    public static final Graphic WATER_DASH_GLOW = new Graphic(utm.key("textures/gui/hud/dash_glow_water.png"), 32, 9);
+    public static final Graphic WATER_DASH_FILL = new Graphic(utm.key("textures/gui/hud/dash_fill_water.png"), 1, 3);
+    public static final Graphic WATER_DASH_CAP = new Graphic(utm.key("textures/gui/hud/dash_cap_water.png"), 2, 3);
 
     public static final Graphic AFTERBOOST_DASH_BAR = new Graphic(utm.key("textures/gui/hud/after_dash_bar.png"), 32, 9);
     public static final Graphic AFTERBOOST_DASH_FILL = new Graphic(utm.key("textures/gui/hud/after_dash_fill.png"), 1, 3);
