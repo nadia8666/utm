@@ -149,15 +149,13 @@ dependencies {
     compileOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1:api"
     jarJar(runtimeOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1")
 
+    compileOnly("maven.modrinth:figura:AvgeQoZm")
+    implementation("foundry.imguimc:imguimc-neoforge-${minecraft_version}:$imguimc_version")
+
     if (!providers.gradleProperty("serverJar").isPresent()) {
         jarJar(compileOnly("maven.modrinth:figura:AvgeQoZm")) // figura
 
         jarJar(implementation("foundry.imguimc:imguimc-neoforge-${minecraft_version}:$imguimc_version"))
-
-        jarJar(implementation("foundry.veil:veil-neoforge-${project.minecraft_version}:${project.veil_version}") {
-            exclude group: "maven.modrinth"
-            exclude group: "me.fallenbreath"
-        })
     }
 
     jarJar(implementation("maven.modrinth:showcase-item:AD6eBCKn")) // showcase item
@@ -188,6 +186,11 @@ dependencies {
     jarJar(runtimeOnly("maven.modrinth:create-pipes-n-physics:rzgAI8or")) // pipe physics!
     runtimeOnly("cc.tweaked:cc-tweaked-$minecraft_version-forge:1.120.2")
     jarJar(runtimeOnly("maven.modrinth:cushions-backport:CALLFNZp"))
+
+    jarJar(implementation("foundry.veil:veil-neoforge-${project.minecraft_version}:${project.veil_version}") {
+        exclude group: "maven.modrinth"
+        exclude group: "me.fallenbreath"
+    })
 
     // mixin squared
     compileOnly(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:0.3.7-beta.1"))
