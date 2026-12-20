@@ -5,7 +5,7 @@
   "automatic_culling": false,
   "model": "utm:models/gear/grappler.obj",
   "textures": {
-    "1": "utm:item/grappler",
+    "1": "utm:item/grappler_texture",
     "particle": "#1"
   }
 }
