@@ -23,6 +23,7 @@ public class utmItemContainer<I extends Item> {
 
     public utmItemContainer(String name, DeferredItem<I> item) {
         NAME = name;
+        ITEM = item;
         this.callbacks = new ArrayList<>();
 
         ALL_ITEMS.add(this);

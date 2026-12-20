@@ -291,6 +291,6 @@ public class utmBlocks {
             .cube().inheritModel().minePick().mineTier(1).dropNull();
 
     public static final utmBlockContainer<TorchBlock, BlockItem> STURDY_TORCH = dualRegister("sturdy_torch", (props) -> new TorchBlock(ParticleTypes.SMALL_FLAME,props), BlockBehaviour.Properties.of()
-            .destroyTime(1)).inheritModel().tags(utmTags.BLOCK.SWING_POINT);
+            .destroyTime(1)).inheritModel().tags(utmTags.BLOCK.SWING_POINT).dropSelf();
 
 }

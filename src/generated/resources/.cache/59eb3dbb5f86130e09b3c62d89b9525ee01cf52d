@@ -1,4 +1,4 @@
-// 1.21.1	2026-07-15T16:49:30.7446342	Loot Tables
+// 1.21.1	2026-12-20T13:52:10.8779517	Loot Tables
 79f8f9dea0c7cdb725e30638071b2e6216a483ed data/utm/loot_table/blocks/aerowall.json
 f8c417ff60baca7c6796b4b11326f96ca35b0f99 data/utm/loot_table/blocks/aluminum_ore.json
 00446af025592c5d34f020b34bae77a153bedb7b data/utm/loot_table/blocks/arid_block.json
@@ -28,3 +28,4 @@ e2264ed9fd039e249e3f3223618d23320ae3e14e data/utm/loot_table/blocks/player_chunk
 6d7cabfaa24f7c4dd9427260cd9dd8df1515c8af data/utm/loot_table/blocks/pure_crystal.json
 9f509bc075cd533e9caada0e6e1be805d17a0170 data/utm/loot_table/blocks/regen_disc.json
 d63c08e7ff86517a2bb3612d202ef2c8e8cc3895 data/utm/loot_table/blocks/solid_thruster.json
+55ae172524326486c198ecf42397cb97748f3829 data/utm/loot_table/blocks/sturdy_torch.json
