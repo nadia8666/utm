@@ -5,7 +5,7 @@
   "automatic_culling": false,
   "model": "utm:models/gear/lantern.obj",
   "textures": {
-    "1": "utm:item/lantern",
+    "1": "utm:item/lantern_texture",
     "particle": "#1"
   }
 }
