@@ -1,3 +1,4 @@
+
 name: release
 
 on:
@@ -54,8 +55,16 @@ jobs:
             echo "IS_LATEST=false" >> "$GITHUB_ENV"
           fi
 
-      - name: build with gradle
+      - name: build client
         run: ./gradlew build
+
+      - name: build server
+        run: ./gradlew -PserverJar=true build
+
+      - name: verify artifacts
+        run: |
+          test -f build/libs/utm.jar
+          test -f build/libs/utm_server.jar
 
       - name: update tag
         run: |
@@ -76,7 +85,7 @@ jobs:
           replacesArtifacts: true
           makeLatest: ${{ env.IS_LATEST }}
 
-          artifacts: "build/libs/utm.jar"
+          artifacts: "build/libs/utm.jar,build/libs/utm_server.jar"
 
           token: ${{ secrets.GITHUB_TOKEN }}
         if: success()
@@ -88,31 +97,46 @@ jobs:
     steps:
       - name: checkout source branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 1
 
       - name: get release information
         id: release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BRANCH_NAME: ${{ github.ref_name }}
-          COMMIT_SHA: ${{ github.sha }}
         run: |
+          set -euo pipefail
+
           VERSION=$(grep "^mod_version=" gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
           TAG="v${VERSION}-${BRANCH_NAME}"
 
           TAG_ENCODED=$(jq -rn --arg tag "$TAG" '$tag | @uri')
 
-          DOWNLOAD_URL=$(gh api \
-            "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG_ENCODED}" \
-            --jq '.assets[] | select(.name == "utm.jar") | .browser_download_url')
+          RELEASE_JSON=$(gh api \
+            "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG_ENCODED}")
 
-          if [[ -z "$DOWNLOAD_URL" ]]; then
+          CLIENT_DOWNLOAD_URL=$(echo "$RELEASE_JSON" | jq -r \
+            '.assets[] | select(.name == "utm.jar") | .browser_download_url')
+
+          SERVER_DOWNLOAD_URL=$(echo "$RELEASE_JSON" | jq -r \
+            '.assets[] | select(.name == "utm_server.jar") | .browser_download_url')
+
+          if [[ -z "$CLIENT_DOWNLOAD_URL" || "$CLIENT_DOWNLOAD_URL" == "null" ]]; then
             echo "could not find utm.jar for $TAG"
+            exit 1
+          fi
+
+          if [[ -z "$SERVER_DOWNLOAD_URL" || "$SERVER_DOWNLOAD_URL" == "null" ]]; then
+            echo "could not find utm_server.jar for $TAG"
             exit 1
           fi
 
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "download_url=$DOWNLOAD_URL" >> "$GITHUB_OUTPUT"
+          echo "client_download_url=$CLIENT_DOWNLOAD_URL" >> "$GITHUB_OUTPUT"
+          echo "server_download_url=$SERVER_DOWNLOAD_URL" >> "$GITHUB_OUTPUT"
 
       - name: checkout manifest branch
         uses: actions/checkout@v4
@@ -128,8 +152,11 @@ jobs:
           COMMIT_SHA: ${{ github.sha }}
           VERSION: ${{ steps.release.outputs.version }}
           TAG: ${{ steps.release.outputs.tag }}
-          DOWNLOAD_URL: ${{ steps.release.outputs.download_url }}
+          CLIENT_DOWNLOAD_URL: ${{ steps.release.outputs.client_download_url }}
+          SERVER_DOWNLOAD_URL: ${{ steps.release.outputs.server_download_url }}
         run: |
+          set -euo pipefail
+
           MANIFEST_PATH="manifests/${BRANCH_NAME}.json"
 
           mkdir -p "$(dirname "$MANIFEST_PATH")"
@@ -139,13 +166,15 @@ jobs:
             --arg version "$VERSION" \
             --arg tag "$TAG" \
             --arg commit "$COMMIT_SHA" \
-            --arg downloadUrl "$DOWNLOAD_URL" \
+            --arg clientDownloadUrl "$CLIENT_DOWNLOAD_URL" \
+            --arg serverDownloadUrl "$SERVER_DOWNLOAD_URL" \
             '{
               branch: $branch,
               version: $version,
               tag: $tag,
               commit: $commit,
-              downloadUrl: $downloadUrl
+              clientDownloadUrl: $clientDownloadUrl,
+              serverDownloadUrl: $serverDownloadUrl
             }' > "$MANIFEST_PATH"
 
           git config user.name "github-actions[bot]"
@@ -174,4 +203,3 @@ jobs:
 
           echo "failed to push"
           exit 1
-
