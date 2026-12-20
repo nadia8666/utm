@@ -1,5 +1,17 @@
 {
   "values": [
-    "minecraft:lantern"
+    "minecraft:lantern",
+    "minecraft:chain",
+    "minecraft:pointed_dripstone",
+    "minecraft:target",
+    "minecraft:redstone_lamp",
+    "minecraft:redstone_torch",
+    "minecraft:redstone_wall_torch",
+    "minecraft:glowstone",
+    "minecraft:twisting_vines",
+    "minecraft:weeping_vines",
+    "minecraft:twisting_vines_plant",
+    "minecraft:weeping_vines_plant",
+    "utm:sturdy_torch"
   ]
 }
