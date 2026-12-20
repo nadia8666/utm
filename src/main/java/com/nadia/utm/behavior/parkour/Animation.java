@@ -201,7 +201,7 @@ public final class Animation {
         }
 
         // fidgets
-        if (mc.isWindowActive()) {
+        if (mc.isWindowActive() && !Crouch.active && !Crouch.crawling) {
             fidgetBuildup += delta * (timeSlow > 1 ? 1 : 2);
 
             if (fidgetBuildup > nextFidget && timeSlow > 1 && !Actor.frozen()) {
