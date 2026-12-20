@@ -3,9 +3,6 @@
   "category": "equipment",
   "group": "canes",
   "key": {
-    "X": {
-      "item": "minecraft:stick"
-    },
     "#": {
       "item": "create:brass_ingot"
     },
