@@ -16,7 +16,7 @@
       "type": "create:filling",
       "ingredients": [
         {
-          "item": "minecraft:brass_scythe"
+          "item": "utm:brass_scythe"
         },
         {
           "type": "fluid_stack",
@@ -34,7 +34,7 @@
       "type": "create:filling",
       "ingredients": [
         {
-          "item": "minecraft:fusing_process"
+          "item": "utm:fusing_process"
         },
         {
           "type": "fluid_stack",
@@ -52,7 +52,7 @@
       "type": "create:filling",
       "ingredients": [
         {
-          "item": "minecraft:brass_scythe"
+          "item": "utm:brass_scythe"
         },
         {
           "type": "fluid_stack",
@@ -70,7 +70,7 @@
       "type": "create:filling",
       "ingredients": [
         {
-          "item": "minecraft:brass_scythe"
+          "item": "utm:brass_scythe"
         },
         {
           "type": "fluid_stack",
@@ -88,7 +88,7 @@
       "type": "create:filling",
       "ingredients": [
         {
-          "item": "minecraft:brass_scythe"
+          "item": "utm:brass_scythe"
         },
         {
           "type": "fluid_stack",

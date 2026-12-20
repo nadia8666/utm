@@ -137,14 +137,6 @@ versionRange=","
 ordering="AFTER"
 side="CLIENT"
 
-# GRIMBLE MOD
-[[dependencies.utm]]
-modId="grimble_mod"
-type="required"
-versionRange=","
-ordering="AFTER"
-side="BOTH"
-
 # SABLE
 [[dependencies.utm]]
 modId="sable"

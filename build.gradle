@@ -149,10 +149,15 @@ dependencies {
     compileOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1:api"
     jarJar(runtimeOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1")
 
-    compileOnly("maven.modrinth:figura:AvgeQoZm") // figura
-
     if (!providers.gradleProperty("serverJar").isPresent()) {
-        jarJar(compileOnly("maven.modrinth:figura:AvgeQoZm"))
+        jarJar(compileOnly("maven.modrinth:figura:AvgeQoZm")) // figura
+
+        jarJar(implementation("foundry.imguimc:imguimc-neoforge-${minecraft_version}:$imguimc_version"))
+
+        jarJar(implementation("foundry.veil:veil-neoforge-${project.minecraft_version}:${project.veil_version}") {
+            exclude group: "maven.modrinth"
+            exclude group: "me.fallenbreath"
+        })
     }
 
     jarJar(implementation("maven.modrinth:showcase-item:AD6eBCKn")) // showcase item
@@ -162,7 +167,6 @@ dependencies {
 
     jarJar(implementation("maven.modrinth:extreme_sound_muffler:KXmiEin1")) // extreme sound muffler
     jarJar(implementation("maven.modrinth:sophisticated-backpacks-create-integration:bWd7B59k")) // sophisticated backpacks x create
-    jarJar(implementation('local:grimble_mod:1.0.0')) // bluebibbob's grimble mod
     jarJar(implementation('maven.modrinth:drive-by-sable:AExueGLn')) // drive by wire
     jarJar(runtimeOnly('maven.modrinth:create-compact-flap:OLen1ZcN')) // compact flaps
 
@@ -183,19 +187,12 @@ dependencies {
     jarJar(runtimeOnly("maven.modrinth:moonlight:GqMmkb57")) // lib for vista
     jarJar(runtimeOnly("maven.modrinth:create-pipes-n-physics:rzgAI8or")) // pipe physics!
     runtimeOnly("cc.tweaked:cc-tweaked-$minecraft_version-forge:1.120.2")
-    jarJar(runtimeOnly("maven.modrinth:DBGOO7gw:CALLFNZp"))
-
-    jarJar(implementation("foundry.imguimc:imguimc-neoforge-${minecraft_version}:$imguimc_version"))
-
-    jarJar(implementation("foundry.veil:veil-neoforge-${project.minecraft_version}:${project.veil_version}") {
-        exclude group: "maven.modrinth"
-        exclude group: "me.fallenbreath"
-    })
+    jarJar(runtimeOnly("maven.modrinth:cushions-backport:CALLFNZp"))
 
     // mixin squared
     compileOnly(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:0.3.7-beta.1"))
-    implementation(jarJar("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:0.3.7-beta.1"))
     additionalRuntimeClasspath("dev.vfyjxf:mixin-hotswap-agent:1.1")
+    implementation(jarJar("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:0.3.7-beta.1"))
 
     //jarJar(runtimeOnly("local:makeitcompatible:1.4.2"))
     //jarJar(implementation("local:bettercubicchunks:0.1.9"))
