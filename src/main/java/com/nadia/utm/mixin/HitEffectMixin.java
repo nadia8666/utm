@@ -2,15 +2,13 @@ package com.nadia.utm.mixin;
 
 
 import com.nadia.utm.registry.item.tool.utmTools;
-import com.nadia.utm.registry.particle.utmParticles;
+import com.nadia.utm.registry.particle.utmParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.level.Level;
-import net.p3pp3rf1y.sophisticatedcore.util.MathHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -32,7 +30,7 @@ public abstract class HitEffectMixin extends LivingEntity {
             double d0 = (double)(-Mth.sin(this.getYRot() * ((float)Math.PI / 180F)));
             double d1 = (double)Mth.cos(this.getYRot() * ((float)Math.PI / 180F));
             if (this.level() instanceof ServerLevel) {
-                ((ServerLevel) this.level()).sendParticles(utmParticles.RED_SWEEP.get(), this.getX() + d0, this.getY((double)0.5F), this.getZ() + d1, 0, d0, 0.0, d1, 0.0);
+                ((ServerLevel) this.level()).sendParticles(utmParticleTypes.RED_SWEEP.get(), this.getX() + d0, this.getY((double) 0.5F), this.getZ() + d1, 0, d0, 0.0, d1, 0.0);
             }
 
             did_trigger = true;

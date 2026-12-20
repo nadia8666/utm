@@ -10,7 +10,7 @@ import com.nadia.utm.registry.model.utmModels;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -44,7 +44,7 @@ public class BounceRail extends Gear {
     }
 
     @Override
-    public void step(LocalPlayer bound, double delta) {
+    public void step(LivingEntity bound, double delta) {
         boolean wallrunEnded = lastWallrun && !Wallrun.active;
         boolean wallkicked = !lastWallkick && Actor.wallkickDid;
         if (level >= 1 && (wallrunEnded || wallkicked)) armed = true;
@@ -61,7 +61,7 @@ public class BounceRail extends Gear {
     }
 
     @Override
-    public boolean use(LocalPlayer player) {
+    public boolean use(LivingEntity player) {
         Vec3 velocity = Actor.bodyVelocity;
         if (!armed || !canActivate() || Wallrun.active || velocity.y < MAX_FALL_SPEED) return false;
         if (Actor.ground && velocity.y <= 0) return false;
@@ -79,7 +79,7 @@ public class BounceRail extends Gear {
         return true;
     }
 
-    private static Vec3 nearestSurface(LocalPlayer player, Vec3 center) {
+    private static Vec3 nearestSurface(LivingEntity player, Vec3 center) {
         Vec3 best = nearestBlockPoint(player, center);
         AABB area = AABB.ofSize(center, RANGE * 2, RANGE * 2, RANGE * 2);
 
@@ -93,7 +93,7 @@ public class BounceRail extends Gear {
         return best;
     }
 
-    private static Vec3 nearestBlockPoint(LocalPlayer player, Vec3 center) {
+    private static Vec3 nearestBlockPoint(LivingEntity player, Vec3 center) {
         AABB area = AABB.ofSize(center, RANGE * 2, RANGE * 2, RANGE * 2);
         Vec3 best = null;
 

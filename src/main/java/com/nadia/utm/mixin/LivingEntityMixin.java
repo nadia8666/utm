@@ -3,11 +3,10 @@ package com.nadia.utm.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.nadia.utm.client.animation.ItemAnimation;
 import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.registry.attribute.utmAttributes;
 import com.nadia.utm.registry.item.tool.utmTools;
-import net.minecraft.client.player.LocalPlayer;
+import com.nadia.utm.utm;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.DamageTypeTags;
@@ -46,9 +45,8 @@ public abstract class LivingEntityMixin extends Entity {
 
     @Inject(method = "releaseUsingItem", at = @At("HEAD"))
     private void utm$releaseItemUse(CallbackInfo ci) {
-        if ((Object) this instanceof LocalPlayer player && utmServerConfig.parkourEnabled()) {
-            ItemAnimation.releasingUse = true;
-        }
+        if (utmServerConfig.parkourEnabled() && utm.isClient())
+            com.nadia.utm.client.animation.ItemAnimation.tryReleaseUse((LivingEntity) (Object) this);
     }
 
     @ModifyReturnValue(method = "getMaxHealth", at = @At("RETURN"))
@@ -91,26 +89,24 @@ public abstract class LivingEntityMixin extends Entity {
                 }
             }
 
-            canHit=true;
+            canHit = true;
 
             if (canHit) {
                 int yeah = 10;
                 ItemStack stack = player.getMainHandItem();
 
-                if (stack.is(utmTools.ARID_SWORD.get())) yeah=5;
-                else if(stack.is(utmTools.GLOVE.get())) yeah=1;
+                if (stack.is(utmTools.ARID_SWORD.get())) yeah = 5;
+                else if (stack.is(utmTools.GLOVE.get())) yeah = 1;
 
                 invulnerableTime = yeah;
 
             }
-        }
-        else if (source.is(DamageTypeTags.IS_FALL)) {
+        } else if (source.is(DamageTypeTags.IS_FALL)) {
             invulnerableTime = 10;
-        }
-        else if (source.is(DamageTypeTags.BYPASSES_COOLDOWN)) {
+        } else if (source.is(DamageTypeTags.BYPASSES_COOLDOWN)) {
             invulnerableTime = 0;
         } else {
-            invulnerableTime=10;
+            invulnerableTime = 10;
         }
         return invulnerableTime;
     }

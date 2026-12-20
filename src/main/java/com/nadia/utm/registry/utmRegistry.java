@@ -15,7 +15,7 @@ import com.nadia.utm.registry.fluid.utmFluids;
 import com.nadia.utm.registry.item.utmArmorMaterials;
 import com.nadia.utm.registry.item.utmItems;
 import com.nadia.utm.registry.loot.utmLoot;
-import com.nadia.utm.registry.particle.utmParticles;
+import com.nadia.utm.registry.particle.utmParticleTypes;
 import com.nadia.utm.registry.recipe.utmRecipes;
 import com.nadia.utm.registry.sound.utmSounds;
 import com.nadia.utm.registry.ui.utmMenus;
@@ -45,7 +45,7 @@ public class utmRegistry {
     public static final DeferredRegister<?> SOUNDS = utmSounds.SOUNDS;
     public static final DeferredRegister<?> BUFFS = utmBuffs.BUFFS;
     public static final DeferredRegister<?> RECIPE_SERIALIZERS = utmRecipes.RECIPE_SERIALIZERS;
-    public static final DeferredRegister<?> PARTICLE_TYPES = utmParticles.PARTICLE_TYPES;
+    public static final DeferredRegister<?> PARTICLE_TYPES = utmParticleTypes.PARTICLE_TYPES;
     public static final DeferredRegister<?> GLOBAL_LOOT_MODIFIER_SERIALIZERS = utmLoot.GLOBAL_LOOT_MODIFIER_SERIALIZERS;
     public static final DeferredRegister<?> ATTACHMENTS = utmAttachments.ATTACHMENTS;
     public static final DeferredRegister<?> ATTRIBUTES = utmAttributes.ATTRIBUTES;

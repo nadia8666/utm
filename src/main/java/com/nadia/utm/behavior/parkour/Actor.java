@@ -9,14 +9,17 @@ import com.nadia.utm.event.utmEventHost;
 import com.nadia.utm.registry.attribute.utmAttributes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 
 import java.util.HashSet;
 import java.util.Set;
 
 @ForceLoad(dist = Dist.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class Actor {
     public enum State {NO_PHYSICS, IDLE, RUNNING, WALKING, JUMPING, FALLING, SLIDING}
 
@@ -138,24 +141,24 @@ public final class Actor {
         return length > 1.0E-9 ? v.scale(1 / length) : Vec3.ZERO;
     }
 
-    public static Vec3 rootPos(LocalPlayer p) {
+    public static Vec3 rootPos(LivingEntity p) {
         return p.position().add(0, rootHeight(p), 0);
     }
 
-    public static double heightScale(LocalPlayer p) {
+    public static double heightScale(LivingEntity p) {
         var attribute = p.getAttribute(utmAttributes.CHARACTER_HEIGHT);
         return attribute == null ? 1 : attribute.getValue();
     }
 
-    public static double scaledHeight(LocalPlayer p, double height) {
+    public static double scaledHeight(LivingEntity p, double height) {
         return height * heightScale(p);
     }
 
-    public static double rootHeight(LocalPlayer p) {
+    public static double rootHeight(LivingEntity p) {
         return scaledHeight(p, ROOT_HEIGHT);
     }
 
-    public static Vec3 rootLook(LocalPlayer p) {
+    public static Vec3 rootLook(LivingEntity p) {
         double yaw = Math.toRadians(p.getYRot());
         return new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
     }

@@ -2,7 +2,7 @@ package com.nadia.utm.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.nadia.utm.particle.ColorParticleOptions;
-import com.nadia.utm.registry.particle.utmParticles;
+import com.nadia.utm.registry.particle.utmParticleTypes;
 import com.nadia.utm.utm;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ElytraModel;
@@ -80,7 +80,7 @@ public class ElytraUtil {
     }
     public static void spawnTrail(Level level, String type, float r, float g, float b, double lx, double ly, double lz, double rx, double ry, double rz, @Nullable Float scale) {
         try {
-            var targetType = utmParticles.getFromString(type);
+            var targetType = utmParticleTypes.getFromString(type);
             if (targetType == null) throw new Exception("[UTM] Unable to find target particle for " + type);
             if (scale == null) scale = 2f;
 

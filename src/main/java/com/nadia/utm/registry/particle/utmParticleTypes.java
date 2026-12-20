@@ -1,13 +1,11 @@
 package com.nadia.utm.registry.particle;
 
 import com.nadia.utm.event.ForceLoad;
-import com.nadia.utm.event.utmEventHost;
-import com.nadia.utm.particle.*;
+import com.nadia.utm.particle.ColorParticleType;
+import com.nadia.utm.particle.pkfrbParticleType;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -15,12 +13,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 @SuppressWarnings("unused")
-@ForceLoad(dist = Dist.CLIENT)
-public class utmParticles {
+@ForceLoad
+public class utmParticleTypes {
     public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES =
             DeferredRegister.create(BuiltInRegistries.PARTICLE_TYPE, "utm");
 
-    private static final Map<String, DeferredHolder<ParticleType<?>, ColorParticleType>> COLOR_PARTICLES = new HashMap<>();
+    public static final Map<String, DeferredHolder<ParticleType<?>, ColorParticleType>> COLOR_PARTICLES = new HashMap<>();
 
     private static DeferredHolder<ParticleType<?>, ColorParticleType> registerColorParticle(String name) {
         var holder = PARTICLE_TYPES.register(name + "_trail", ColorParticleType::new);
@@ -59,13 +57,5 @@ public class utmParticles {
 
     public static DeferredHolder<ParticleType<?>, ColorParticleType> getFromString(String name) {
         return COLOR_PARTICLES.get(name + "_trail");
-    }
-
-    static {
-        utmEventHost.register(RegisterParticleProvidersEvent.class, event -> {
-            COLOR_PARTICLES.forEach((name, particle) -> event.registerSpriteSet(particle.get(), sprites -> new GenericParticleProvider<>(sprites, ColorParticle::new)));
-            event.registerSpriteSet(RED_SWEEP.get(), sprites -> new GenericParticleProvider<>(sprites, RedSweepParticle::new));
-            event.registerSpriteSet(PKFIREBEGIN.get(), sprites -> new GenericParticleProvider<>(sprites, pkfrbParticle::new)); // im lazy
-        });
     }
 }

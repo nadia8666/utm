@@ -1,10 +1,8 @@
 package com.nadia.utm.registry.item;
 
-import com.nadia.utm.behavior.parkour.gear.Gear;
 import com.nadia.utm.behavior.parkour.gear.GearItem;
-import com.nadia.utm.behavior.parkour.gear.bounce.BounceRail;
-import com.nadia.utm.behavior.parkour.gear.grappler.Grappler;
-import com.nadia.utm.behavior.parkour.gear.lantern.Lantern;
+import com.nadia.utm.behavior.parkour.gear.GearTypes;
+import com.nadia.utm.event.events.GearItemRegisteredEvent;
 import com.nadia.utm.item.*;
 import com.nadia.utm.registry.data.utmDataComponents;
 import com.nadia.utm.registry.fluid.utmFluids;
@@ -16,29 +14,54 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Supplier;
 
 public class utmItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems("utm");
+    public static final Set<utmItemContainer<GearItem>> GEARS = new HashSet<>();
 
     public static <I extends Item> utmItemContainer<I> register(String name, Supplier<I> func) {
-        DeferredItem<I> item = ITEMS.register(name, func);
-        return new utmItemContainer<>(name, item);
+        utmItemContainer<I> container = new utmItemContainer<>(name);
+        container.setItemInternal(ITEMS.register(name, () -> {
+            I inst = func.get();
+
+            container.fireCallbacks(inst);
+
+            return inst;
+        }));
+
+        return container;
+    }
+
+    public static utmItemContainer<GearItem> registerGear(String name, Supplier<GearItem> func) {
+        utmItemContainer<GearItem> container = register(name, func);
+        container.onRegister((item) -> NeoForge.EVENT_BUS.post(new GearItemRegisteredEvent(item)));
+
+        return container;
     }
 
     public static utmItemContainer<Item> register(String name, Item.Properties properties) {
         DeferredItem<Item> item = ITEMS.registerItem(name, Item::new, properties);
-        return new utmItemContainer<>(name, item);
+        utmItemContainer<Item> container = new utmItemContainer<>(name, item);
+        container.setItemInternal(item);
+
+        return container;
     }
 
     public static utmItemContainer<Item> register(String name) {
         DeferredItem<Item> item = ITEMS.registerItem(name, Item::new, new Item.Properties());
-        return new utmItemContainer<>(name, item);
+        utmItemContainer<Item> container = new utmItemContainer<>(name, item);
+        container.setItemInternal(item);
+
+        return container;
     }
 
     public static Item fromName(String name) throws Exception {
@@ -46,6 +69,7 @@ public class utmItems {
             if (item.getId().getPath().equals(name))
                 return item.get();
         }
+
         throw new Exception("[UTM] Unable to find item with name: " + name);
     }
 
@@ -165,7 +189,7 @@ public class utmItems {
     //no
 
     // gear
-    public static final utmItemContainer<GearItem<?>> GRAPPLER = register("grappler", () -> new GearItem<>(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), (Grappler) Gear.GRAPPLER)),
-            BOUNCE_RAIL = register("bounce_rail", () -> new GearItem<>(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), (BounceRail) Gear.BOUNCE)),
-            LANTERN = register("lantern", () -> new GearItem<>(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), (Lantern) Gear.LANTERN));
+    public static final utmItemContainer<GearItem> GRAPPLER = registerGear("grappler", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.GRAPPLER)),
+            BOUNCE_RAIL = registerGear("bounce_rail", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.BOUNCE)),
+            LANTERN = registerGear("lantern", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.LANTERN));
 }
