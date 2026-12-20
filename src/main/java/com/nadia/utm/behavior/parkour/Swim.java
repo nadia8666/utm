@@ -28,6 +28,7 @@ public final class Swim {
         if (active) {
             viscosity = Math.max(fluid.getViscosity() / REFERENCE_VISCOSITY, MIN_VISCOSITY);
             Gear.GRAPPLER.refillAmmo();
+            Actor.resetAmmo();
         }
     }
 

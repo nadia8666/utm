@@ -17,6 +17,7 @@ import java.util.UUID;
 public final class AnimationController {
     private static final float EYE_Y = -1.904f;
     private static final float PURGE_INTERVAL = 2f;
+    private static final float CAMERA_SMOOTH_TIME = 0.03f;
 
     private static final Map<UUID, Animator> ANIMATORS = new HashMap<>();
     private static final Vector3f CAMERA_DELTA = new Vector3f();
@@ -82,10 +83,10 @@ public final class AnimationController {
             PacketDistributor.sendToServer(new AnimationPayload(self.getUUID(), chunk));
         }
 
-        updateCamera(me);
+        updateCamera(me, dt);
     }
 
-    private static void updateCamera(Animator local) {
+    private static void updateCamera(Animator local, float dt) {
         float crouch = CrouchBlend.amount(Minecraft.getInstance().player);
         if (!local.hasActive() && crouch <= 0) {
             cameraValid = false;
@@ -107,7 +108,9 @@ public final class AnimationController {
         Vector3f eye = new Vector3f(0, EYE_Y * scale[1], 0);
         rotation.transform(eye);
 
-        CAMERA_DELTA.set(position[0] + eye.x, position[1] + eye.y - EYE_Y, position[2] + eye.z);
+        Vector3f target = new Vector3f(position[0] + eye.x, position[1] + eye.y - EYE_Y, position[2] + eye.z);
+        if (cameraValid) CAMERA_DELTA.lerp(target, 1 - (float) Math.exp(-dt / CAMERA_SMOOTH_TIME));
+        else CAMERA_DELTA.set(target);
         cameraValid = true;
     }
 
