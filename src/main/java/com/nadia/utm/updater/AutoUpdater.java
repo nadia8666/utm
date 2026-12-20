@@ -25,7 +25,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
 
-
 public class AutoUpdater {
     private record Release(String tag, String version, String downloadUrl) {
     }
@@ -60,7 +59,7 @@ public class AutoUpdater {
             String manifestBranch = json.get("branch").getAsString();
             String version = json.get("version").getAsString();
             String tag = json.get("tag").getAsString();
-            String downloadUrl = json.get("downloadUrl").getAsString();
+            String downloadUrl = json.get((utm.isServer() ? "server" : "client") + "DownloadUrl").getAsString();
 
             if (!branch.equals(manifestBranch)) {
                 throw new RuntimeException("[UTM] Manifest branch mismatch");
@@ -151,8 +150,9 @@ public class AutoUpdater {
     private static void startUpdate(String downloadUrl, String latestTag, String latestVersion) {
         Path modsFolder = FMLPaths.MODSDIR.get();
 
-        Path installPath = modsFolder.resolve("utm.jar.utm_update");
-        Path currentPath = modsFolder.resolve("utm.jar");
+        String jarName = utm.isServer() ? "utm_server.jar" : "utm.jar";
+        Path installPath = modsFolder.resolve(jarName + ".utm_update");
+        Path currentPath = modsFolder.resolve(jarName);
         CompletableFuture.runAsync(() -> {
             try {
                 downloadUpdate(downloadUrl, installPath).get();
@@ -162,12 +162,12 @@ public class AutoUpdater {
             }
 
             try {
-                Files.move(currentPath, modsFolder.resolve("utm.jar.utm_update.old"), StandardCopyOption.REPLACE_EXISTING);
+                Files.move(currentPath, modsFolder.resolve(jarName + ".utm_update.old"), StandardCopyOption.REPLACE_EXISTING);
                 Files.move(installPath, currentPath, StandardCopyOption.REPLACE_EXISTING);
             } catch (Exception e) {
                 utm.LOGGER.warn("[UTM] Failed to override utm jar! {}", e.getMessage());
                 try {
-                    Files.move(modsFolder.resolve("utm.jar.utm_update.old"), currentPath, StandardCopyOption.REPLACE_EXISTING);
+                    Files.move(modsFolder.resolve(jarName + ".utm_update.old"), currentPath, StandardCopyOption.REPLACE_EXISTING);
                 } catch (Exception ignored) {
                 }
 
