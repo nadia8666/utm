@@ -1,7 +1,8 @@
 {
   "branch": "dev",
-  "version": "1.3.0",
-  "tag": "v1.3.0-dev",
-  "commit": "3dd1acaac82dfd8924ca79c40c71fec7af79f58a",
-  "downloadUrl": "https://github.com/nadia8666/utm/releases/download/v1.3.0-dev/utm.jar"
+  "version": "2.0.0",
+  "tag": "v2.0.0-dev",
+  "commit": "44b1d35bdc05d797e3d33ed9cf557af412d271db",
+  "clientDownloadUrl": "https://github.com/nadia8666/utm/releases/download/v2.0.0-dev/utm.jar",
+  "serverDownloadUrl": "https://github.com/nadia8666/utm/releases/download/v2.0.0-dev/utm_server.jar"
 }
