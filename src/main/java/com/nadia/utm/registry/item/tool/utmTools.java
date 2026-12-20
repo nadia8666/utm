@@ -417,13 +417,13 @@ public class utmTools {
                         ScytheItem.createAttributes(tier, 9f, -3.7f,1.75f)).rarity(Rarity.COMMON).stacksTo(1));
             } //was 3.6 attack speed
     ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld();
-    public static final utmItemContainer<ScytheItem> MINI_SCYTHE = register("mini_scythe", () -> {
+    public static final utmItemContainer<ScytheItem> MINI_SCYTHE = register("mini_scythe", () -> { //it shrunk in the wash
                 Tier tier = utmToolBuilder.buildTier(
                         BlockTags.INCORRECT_FOR_WOODEN_TOOL, 300, 4f, 0f, 25, () -> Ingredient.of(Items.GRINDSTONE)
                 );
                 return new ScytheItem(tier, new Item.Properties().attributes(
                         ScytheItem.createAttributes(tier, 4f, -2.4f,0.25f)).rarity(Rarity.UNCOMMON).stacksTo(1));
-            } //was 3.6 attack speed
+            }
     ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld();
     public static final utmItemContainer<ScytheItem> ANTI_SCYTHE = register("anti_scythe", () -> {
                 Tier tier = utmToolBuilder.buildTier(
