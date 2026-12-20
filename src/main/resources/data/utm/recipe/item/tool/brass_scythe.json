@@ -8,11 +8,14 @@
     },
     "#": {
       "item": "create:brass_ingot"
+    },
+    "C": {
+      "item": "utm:sturdy_cane"
     }
   },
   "pattern": [
-    "#XX",
-    "  X",
+    "###",
+    "  C",
     " # "
   ],
   "result": {
