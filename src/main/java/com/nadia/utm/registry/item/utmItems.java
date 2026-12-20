@@ -189,7 +189,7 @@ public class utmItems {
     //no
 
     // gear
-    public static final utmItemContainer<GearItem> GRAPPLER = registerGear("grappler", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.GRAPPLER)),
-            BOUNCE_RAIL = registerGear("bounce_rail", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.BOUNCE)),
-            LANTERN = registerGear("lantern", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.LANTERN));
+    public static final utmItemContainer<GearItem> GRAPPLER = registerGear("grappler", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.GRAPPLER)).generated(),
+            BOUNCE_RAIL = registerGear("bounce_rail", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.BOUNCE)).generated(),
+            LANTERN = registerGear("lantern", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.LANTERN)).generated();
 }

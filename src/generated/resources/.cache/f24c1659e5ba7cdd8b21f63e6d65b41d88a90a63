@@ -1,15 +1,15 @@
-// 1.21.1	2026-12-19T17:43:12.672247383	Tags for minecraft:block mod id utm
+// 1.21.1	2026-12-20T13:55:27.8743013	Tags for minecraft:block mod id utm
 6cd88e214573b659c707666abea9d2e53d37d1ef data/minecraft/tags/block/anvil.json
-99e9fab1f8e962688c5147abe13cb800d99600ef data/minecraft/tags/block/mineable/axe.json
-d4644ffc5684a0d28ffaa7a1fa8b0564195ec0a7 data/minecraft/tags/block/mineable/hoe.json
-a2e7eede79c3f7d09ee2bed25b5b76ef67e62574 data/minecraft/tags/block/mineable/pickaxe.json
-49c587577aa7effe1d58a338d982138e2aa25f7a data/minecraft/tags/block/mineable/shovel.json
+96810adaf6675b7f56c2fdef860f3d57c321b96f data/minecraft/tags/block/mineable/axe.json
+16b05738e0b1e114da2763f9b5d7e1b765dbca1b data/minecraft/tags/block/mineable/hoe.json
+5afd294344070ca3ba5bf3fdec7aa43be5bcb3a5 data/minecraft/tags/block/mineable/pickaxe.json
+68ed7314494739cde5140e278aeea025be141f8b data/minecraft/tags/block/mineable/shovel.json
 ec7103aa6d27b4433a78b806a9c885409102e51e data/minecraft/tags/block/needs_diamond_tool.json
-79ede203c4276cfe4c603902e06a8b809c35f016 data/minecraft/tags/block/needs_iron_tool.json
-d8d800bf8db98dfc374613984359ac52a12e00cf data/minecraft/tags/block/needs_stone_tool.json
-9b4062a27ecce2e86e3a92880455ee073ca59abb data/utm/tags/block/a23_ore_replaceable.json
+7c736284ef34243ef516f5fd5643dbfea50ca8fa data/minecraft/tags/block/needs_iron_tool.json
+9891de4b5240a7da9dae599008e92e274a46baa7 data/minecraft/tags/block/needs_stone_tool.json
+e8ef6a0e53e6c006c7c4b110195f0d00c6f2cf08 data/utm/tags/block/a23_ore_replaceable.json
 6dac52f5715696e65598c64bafe11c785e24cf11 data/utm/tags/block/bypass_max_rpm.json
 2a44e8cdee6d1ea5ffbc3c9b51efbda3f8201a63 data/utm/tags/block/seal_noprop.json
 150da1135a6d5d7b9cb1ec65250c0aceaa835dff data/utm/tags/block/solid_rocket_fuel.json
-19a8db1705c1517d33f82a3569965f0a2f45a27b data/utm/tags/block/swing_point.json
+cee6de7de8805a85ebb97e3ce136be2a618e6824 data/utm/tags/block/swing_point.json
 ea461a6839d2e150a182c278a3be791480ffec3d data/utm/tags/block/unsealed.json

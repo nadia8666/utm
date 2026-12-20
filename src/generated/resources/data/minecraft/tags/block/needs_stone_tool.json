@@ -1,7 +1,7 @@
 {
   "values": [
-    "utm:chunk_loader",
     "utm:blucky_block",
+    "utm:chunk_loader",
     "utm:player_chunk_loader"
   ]
 }
