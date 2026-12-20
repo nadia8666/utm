@@ -1,0 +1,39 @@
+{
+
+  "type": "create:mixing",
+  "heat_requirement": "superheated",
+  "ingredients": [
+    {
+      "fluid": "utm:antiwater",
+      "type": "fluid_stack",
+      "amount": 1000
+    },
+    {
+      "item": "utm:brass_scythe",
+      "count": 1
+    },
+    {
+      "item": "utm:mini_scythe",
+      "count": 1
+    },
+    {
+      "item": "utm:tool_apple",
+      "count": 1
+    },
+    {
+      "item": "utm:naught_apple",
+      "count": 1
+    }
+  ],
+  "results": [
+    {
+      "id": "utm:anti_scythe",
+      "count": 1
+    },
+    {
+      "id": "minecraft:water",
+      "type": "neoforge:single",
+      "amount": 10000
+    }
+  ]
+}

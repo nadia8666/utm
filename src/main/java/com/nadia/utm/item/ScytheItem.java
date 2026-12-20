@@ -50,21 +50,14 @@ public class ScytheItem extends CaneItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
         if (usedHand == InteractionHand.MAIN_HAND) {
-            utm.LOGGER.info("g");
-        //    if (player instanceof ServerPlayer serverPlayer) {
-                utm.LOGGER.info("e");
-          //      LivingEntityAccessor accessor = (LivingEntityAccessor) serverPlayer;
-                Vec3 pos2 = player.position();
-              player.attackStrengthTicker = (int) player.getCurrentItemAttackStrengthDelay();
-              utm.LOGGER.info("a");
+            Vec3 pos2 = player.position();
+            player.attackStrengthTicker = (int) player.getCurrentItemAttackStrengthDelay();
 
             if (player.level() instanceof ServerLevel slevel) {
                 slevel.playSound(null, pos2.x, pos2.y, pos2.z, SoundEvents.GRINDSTONE_USE, player.getSoundSource(), 0.25F, 0.5F);
-                    player.getCooldowns().addCooldown(this, 20 * 6); //5 + 3 + 1
+                    player.getCooldowns().addCooldown(this, Math.round(2*player.getCurrentItemAttackStrengthDelay())); //6
 
                 }
-        //        accessor.utm$setAttackStrengthTicker((int) Math.ceil(serverPlayer.getCurrentItemAttackStrengthDelay()));
-
 
          //   }
             return InteractionResultHolder.sidedSuccess(

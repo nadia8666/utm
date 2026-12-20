@@ -91,7 +91,16 @@ public class utmTools {
             ))
     ).tags(Tags.Items.ENCHANTABLES, ItemTags.SWORD_ENCHANTABLE, ItemTags.WEAPON_ENCHANTABLE, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.HOES).handheld();
 
-    public static final utmItemContainer<FiddleheadItem> FIDDLEHEAD = register("fiddlehead", () -> new FiddleheadItem(new Item.Properties().durability(1000).rarity(Rarity.RARE).stacksTo(1))); //used to be 72000
+  //  public static final utmItemContainer<FiddleheadItem> FIDDLEHEAD = register("fiddlehead", () -> new FiddleheadItem(new Item.Properties().durability(1000).rarity(Rarity.RARE).stacksTo(1))); //used to be 72000
+  public static final utmItemContainer<FiddleheadItem> FIDDLEHEAD = register("fiddlehead", () -> {
+              Tier tier = utmToolBuilder.buildTier(
+                      BlockTags.INCORRECT_FOR_WOODEN_TOOL, 16800, 2f, 0f, 0, () -> Ingredient.EMPTY
+              );
+              return new FiddleheadItem(tier, new Item.Properties().attributes(
+                      CaneItem.createAttributes(tier, 7.5f, -3f,4f)).rarity(Rarity.RARE).stacksTo(1));
+          }
+  );
+
 
     public static final utmItemContainer<NetherytraItem> NETHERYTRA = register("netherytra", () -> new NetherytraItem(new Item.Properties().durability(850).fireResistant().rarity(Rarity.RARE)))
             .tags(Tags.Items.ENCHANTABLES, ItemTags.EQUIPPABLE_ENCHANTABLE, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.CHEST_ARMOR_ENCHANTABLE).generated();
@@ -408,6 +417,22 @@ public class utmTools {
                         ScytheItem.createAttributes(tier, 9f, -3.7f,1.75f)).rarity(Rarity.COMMON).stacksTo(1));
             } //was 3.6 attack speed
     ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld();
+    public static final utmItemContainer<ScytheItem> MINI_SCYTHE = register("mini_scythe", () -> {
+                Tier tier = utmToolBuilder.buildTier(
+                        BlockTags.INCORRECT_FOR_WOODEN_TOOL, 300, 4f, 0f, 25, () -> Ingredient.of(Items.GRINDSTONE)
+                );
+                return new ScytheItem(tier, new Item.Properties().attributes(
+                        ScytheItem.createAttributes(tier, 4f, -2.4f,0.25f)).rarity(Rarity.UNCOMMON).stacksTo(1));
+            } //was 3.6 attack speed
+    ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld();
+    public static final utmItemContainer<ScytheItem> ANTI_SCYTHE = register("anti_scythe", () -> {
+                Tier tier = utmToolBuilder.buildTier(
+                        BlockTags.INCORRECT_FOR_WOODEN_TOOL, 600, 4f, 0f, 25, () -> Ingredient.EMPTY
+                );
+                return new ScytheItem(tier, new Item.Properties().attributes(
+                        ScytheItem.createAttributes(tier, 14f, -3.85f,2.5f)).rarity(utmRarities.MYSTIC.getValue()).stacksTo(1));
+            }
+    ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld();
 
 
     public static final utmItemContainer<CaneItem> FLINT_KNIFE = register("flint_knife", () -> {
@@ -417,7 +442,7 @@ public class utmTools {
                 return new CaneItem(tier, new Item.Properties().attributes(
                         CaneItem.createAttributes(tier, 9f, -1f,-2f)).rarity(Rarity.COMMON).stacksTo(1));
             } //todoNE: fix these
-    ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld();
+    ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.SWORD_ENCHANTABLE).handheld();
 
     //armor
 

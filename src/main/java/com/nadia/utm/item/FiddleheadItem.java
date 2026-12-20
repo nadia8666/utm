@@ -8,16 +8,24 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.ItemAbility;
 import org.jetbrains.annotations.NotNull;
 
 
-public class FiddleheadItem extends Item {
-    public FiddleheadItem(Properties properties) {
-        super(properties);
+public class FiddleheadItem extends CaneItem {
+
+
+    public FiddleheadItem(Tier tier, Properties properties) {
+        super(tier, properties);
+    }
+
+    public FiddleheadItem(Tier p_tier, Properties p_properties, Tool toolComponentData) {
+        super(p_tier, p_properties, toolComponentData);
     }
 
     public @NotNull UseAnim getUseAnimation(@NotNull ItemStack stack) {
