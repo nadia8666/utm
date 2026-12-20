@@ -2,7 +2,7 @@ package com.nadia.utm.item;
 
 import com.nadia.utm.entity.spear.ThrownAridTrident;
 import com.nadia.utm.particle.pkfrbParticleOptions;
-import com.nadia.utm.registry.particle.utmParticles;
+import com.nadia.utm.registry.particle.utmParticleTypes;
 import com.nadia.utm.registry.sound.utmSounds;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -88,7 +88,7 @@ public class AridTridentItem extends TridentItem {
 
             // particle
             if (level instanceof ServerLevel sLevel)
-                sLevel.sendParticles(new pkfrbParticleOptions(utmParticles.PKFIREBEGIN.get(), trident.getId()), trident.position().x + player.getLookAngle().x, trident.position().y + player.getLookAngle().y, trident.position().z + player.getLookAngle().z, 1, 0, 0, 0, 0); //so i can send parite
+                sLevel.sendParticles(new pkfrbParticleOptions(utmParticleTypes.PKFIREBEGIN.get(), trident.getId()), trident.position().x + player.getLookAngle().x, trident.position().y + player.getLookAngle().y, trident.position().z + player.getLookAngle().z, 1, 0, 0, 0, 0); //so i can send parite
 
             player.awardStat(Stats.ITEM_USED.get(this));
         }

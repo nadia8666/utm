@@ -33,8 +33,6 @@ import static com.nadia.utm.registry.item.utmArmorMaterials.*;
 public class utmTools {
     public static final DeferredRegister.Items TOOLS = utmRegistry.ITEMS;
 
-
-
     public static <I extends Item> utmItemContainer<I> register(String name, Supplier<I> func) {
         DeferredItem<I> item = TOOLS.register(name, func);
         return new utmItemContainer<>(name, item);

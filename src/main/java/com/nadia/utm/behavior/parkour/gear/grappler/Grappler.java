@@ -17,7 +17,6 @@ import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.entity.LivingEntity;
@@ -166,7 +165,7 @@ public class Grappler extends Gear {
     }
 
     @Override
-    public boolean use(LocalPlayer player) {
+    public boolean use(LivingEntity player) {
         if (phase != Phase.IDLE || !canActivate() || Actor.frozen() || target == null) return false;
 
         decrementAmmo();
@@ -180,7 +179,7 @@ public class Grappler extends Gear {
     }
 
     @Override
-    public void step(LocalPlayer bound, double delta) {
+    public void step(LivingEntity bound, double delta) {
         switch (phase) {
             case THROWING -> {
                 if (target.removed()) {
@@ -205,7 +204,7 @@ public class Grappler extends Gear {
         }
     }
 
-    private void attach(LocalPlayer player) {
+    private void attach(LivingEntity player) {
         Binds.clearSticky(Binds.Bind.UPMOVE);
         phase = Phase.SWINGING;
         swingTime = 0;
@@ -218,7 +217,7 @@ public class Grappler extends Gear {
         AnimationList.GRAPPLE_PULL_SWING.safePlay();
     }
 
-    private void release(LocalPlayer player) {
+    private void release(LivingEntity player) {
         boolean yank = !target.removed() && (Binds.isDown(Binds.Bind.UPMOVE) || swingTime <= 0);
         phase = Phase.RECOVERING;
         phaseEnd = Sim.time + (yank ? RECOVERY : 0);
@@ -242,7 +241,7 @@ public class Grappler extends Gear {
         renderAmmo = ammo;
     }
 
-    public Vec3 constrain(LocalPlayer player, Vec3 velocity, double delta) {
+    public Vec3 constrain(LivingEntity player, Vec3 velocity, double delta) {
         if (phase != Phase.SWINGING) return velocity;
 
         Vec3 anchor = target.position();
@@ -278,7 +277,7 @@ public class Grappler extends Gear {
         return tangent.add(rope.scale(radialSpeed)).add(anchorVelocity);
     }
 
-    public void updateAim(LocalPlayer player, Vec3 camera, Vec3 cameraLook) {
+    public void updateAim(LivingEntity player, Vec3 camera, Vec3 cameraLook) {
         if (phase != Phase.IDLE) return;
         if (!isEquipped() || !canActivate() || Actor.frozen()) {
             target = null;
@@ -290,7 +289,7 @@ public class Grappler extends Gear {
         target = aim(player, origin, cameraLook);
     }
 
-    private Anchor aim(LocalPlayer player, Vec3 origin, Vec3 look) {
+    private Anchor aim(LivingEntity player, Vec3 origin, Vec3 look) {
         if (target != null && target.swingable() && !target.removed() && player.level() == scanLevel && dot(target.position(), origin, look) >= AIM_RETAIN_DOT && visible(player, origin, target.position()))
             return target;
 
@@ -306,7 +305,7 @@ public class Grappler extends Gear {
     }
 
     private void sync(RopePayload.State state, float duration) {
-        LocalPlayer player = Minecraft.getInstance().player;
+        LivingEntity player = Minecraft.getInstance().player;
         if (player == null) return;
 
         Vec3 anchor = target == null ? Vec3.ZERO : target.local();
@@ -316,7 +315,7 @@ public class Grappler extends Gear {
         PacketDistributor.sendToServer(payload);
     }
 
-    private static Anchor entityTarget(LocalPlayer player, Vec3 origin, Vec3 look) {
+    private static Anchor entityTarget(LivingEntity player, Vec3 origin, Vec3 look) {
         double range = MAX_DISTANCE + AIM_EXTRA;
         Vec3 end = origin.add(look.scale(range));
         LivingEntity best = null;
@@ -336,7 +335,7 @@ public class Grappler extends Gear {
         return visible(player, origin, anchor.position()) ? anchor : null;
     }
 
-    private Anchor swingPoint(LocalPlayer player, Vec3 origin, Vec3 look) {
+    private Anchor swingPoint(LivingEntity player, Vec3 origin, Vec3 look) {
         rescan(player, origin);
 
         Anchor best = null;
@@ -358,20 +357,20 @@ public class Grappler extends Gear {
         return point.subtract(origin).normalize().dot(look);
     }
 
-    private static boolean visible(LocalPlayer player, Vec3 origin, Vec3 point) {
+    private static boolean visible(LivingEntity player, Vec3 origin, Vec3 point) {
         if (!reachable(player, point)) return false;
         Cast.Hit hit = Cast.ray(origin, point.subtract(origin));
         return !hit.hit() || hit.pos().distanceTo(point) <= CLEAR_RADIUS;
     }
 
-    private static boolean reachable(LocalPlayer player, Vec3 point) {
+    private static boolean reachable(LivingEntity player, Vec3 point) {
         Vec3 root = Actor.rootPos(player);
         double time = root.distanceTo(point) / THROW_SPEED + WINDUP;
         double distance = root.add(Actor.bodyVelocity.scale(time)).distanceTo(point);
         return distance < MAX_DISTANCE && distance > MIN_DISTANCE;
     }
 
-    private void rescan(LocalPlayer player, Vec3 origin) {
+    private void rescan(LivingEntity player, Vec3 origin) {
         Level level = player.level();
         if (level == scanLevel && Sim.time - scanTime < RESCAN_INTERVAL && origin.distanceTo(scanOrigin) < RESCAN_DISTANCE)
             return;

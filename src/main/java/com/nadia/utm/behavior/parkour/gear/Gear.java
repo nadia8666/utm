@@ -6,25 +6,38 @@ import com.nadia.utm.behavior.parkour.Sim;
 import com.nadia.utm.behavior.parkour.gear.bounce.BounceRail;
 import com.nadia.utm.behavior.parkour.gear.grappler.Grappler;
 import com.nadia.utm.behavior.parkour.gear.lantern.Lantern;
+import com.nadia.utm.event.ForceLoad;
+import com.nadia.utm.event.events.GearItemRegisteredEvent;
+import com.nadia.utm.event.utmEventHost;
 import com.nadia.utm.registry.data.utmDataComponents;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
 import top.theillusivec4.curios.api.CuriosApi;
 
 import java.util.HashSet;
 import java.util.Set;
 
 @SuppressWarnings("StaticInitializerReferencesSubClass")
+@ForceLoad(dist = Dist.CLIENT)
 public class Gear {
     public enum Slot {GEAR, UTILITY}
 
     public static Grappler GRAPPLER;
     public static BounceRail BOUNCE;
-    public static Gear LANTERN;
+    public static Lantern LANTERN;
     public static Gear[] ALL;
     private static final Set<Gear> EQUIPPED = new HashSet<>();
+
+    public static Gear fromType(GearTypes type) {
+        return switch (type) {
+            case GRAPPLER -> GRAPPLER;
+            case BOUNCE -> BOUNCE;
+            case LANTERN -> LANTERN;
+        };
+    }
 
     public GearModel model;
     public int maxLevel;
@@ -69,7 +82,7 @@ public class Gear {
         return false;
     }
 
-    public boolean use(LocalPlayer player) {
+    public boolean use(LivingEntity player) {
         return false;
     }
 
@@ -77,7 +90,7 @@ public class Gear {
         refillAmmo();
     }
 
-    public void step(LocalPlayer bound, double delta) {
+    public void step(LivingEntity bound, double delta) {
     }
 
     protected static void launch(Vec3 velocity) {
@@ -87,7 +100,7 @@ public class Gear {
         Actor.state = velocity.y > 0 ? Actor.State.JUMPING : Actor.State.FALLING;
     }
 
-    public static void useEquipped(LocalPlayer player) {
+    public static void useEquipped(LivingEntity player) {
         for (Gear gear : ALL)
             if (gear.isEquipped() && gear.use(player)) return;
     }
@@ -105,7 +118,7 @@ public class Gear {
         }
     }
 
-    public static void step(LocalPlayer bound) {
+    public static void step(LivingEntity bound) {
         double delta = Sim.TICK_DELTA;
         EQUIPPED.clear();
 
@@ -135,11 +148,18 @@ public class Gear {
             gear.refillAmmo();
     }
 
+    public static void postRegister(GearItem item) {
+        Gear gear = fromType(item.gearID);
+        gear.item = item;
+    }
+
     static {
         GRAPPLER = new Grappler();
         BOUNCE = new BounceRail();
         LANTERN = new Lantern();
 
         ALL = new Gear[]{GRAPPLER, BOUNCE, LANTERN};
+
+        utmEventHost.register(GearItemRegisteredEvent.class, (event) -> postRegister(event.ITEM));
     }
 }

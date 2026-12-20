@@ -4,24 +4,47 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.DeferredItem;
+import org.jetbrains.annotations.ApiStatus;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 public class utmItemContainer<I extends Item> {
     public static final List<utmItemContainer<?>> ALL_ITEMS = new ArrayList<>();
     public static final Map<utmItemContainer<?>, List<String>> DATAGEN_TARGETS = new HashMap<>();
     public final List<TagKey<Item>> DATAGEN_TAGS = new ArrayList<>();
     public final String NAME;
-    public final DeferredItem<I> ITEM;
+    public DeferredItem<I> ITEM = null;
+
+    private final List<Consumer<I>> callbacks;
 
     public utmItemContainer(String name, DeferredItem<I> item) {
         NAME = name;
-        ITEM = item;
+        this.callbacks = new ArrayList<>();
 
         ALL_ITEMS.add(this);
+    }
+
+    public utmItemContainer(String name) {
+        this(name, null);
+    }
+
+    @ApiStatus.Internal
+    public void setItemInternal(DeferredItem<I> item) {
+        ITEM = item;
+    }
+
+    public void fireCallbacks(I item) {
+        for (Consumer<I> callback : callbacks)
+            callback.accept(item);
+    }
+
+    public void fireCallbacks() {
+        for (Consumer<I> callback : callbacks)
+            callback.accept(ITEM.get());
     }
 
     public String NAME() {
@@ -54,6 +77,7 @@ public class utmItemContainer<I extends Item> {
         getForDatagen().add("generated");
         return this;
     }
+
     public utmItemContainer<I> trimmable() {
         getForDatagen().add("trimmable");
         return this;
@@ -95,5 +119,10 @@ public class utmItemContainer<I extends Item> {
 
     public List<String> getForDatagen() {
         return DATAGEN_TARGETS.computeIfAbsent(this, k -> new ArrayList<>());
+    }
+
+    public utmItemContainer<I> onRegister(Consumer<I> callback) {
+        this.callbacks.add(callback);
+        return this;
     }
 }
