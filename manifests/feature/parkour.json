@@ -2,6 +2,7 @@
   "branch": "feature/parkour",
   "version": "2.0.0",
   "tag": "v2.0.0-feature/parkour",
-  "commit": "344dd505f2dd5989a26052de7ad7f7d397fa1445",
-  "downloadUrl": "https://github.com/nadia8666/utm/releases/download/v2.0.0-feature/parkour/utm.jar"
+  "commit": "17eaccb912762020843e3d75c4a96d0f1df38482",
+  "clientDownloadUrl": "https://github.com/nadia8666/utm/releases/download/v2.0.0-feature/parkour/utm.jar",
+  "serverDownloadUrl": "https://github.com/nadia8666/utm/releases/download/v2.0.0-feature/parkour/utm_server.jar"
 }
