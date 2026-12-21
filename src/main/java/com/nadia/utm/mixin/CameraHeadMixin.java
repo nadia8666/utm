@@ -3,6 +3,7 @@ package com.nadia.utm.mixin;
 import com.nadia.utm.behavior.parkour.ViewSync;
 import com.nadia.utm.behavior.parkour.Visual;
 import com.nadia.utm.client.animation.AnimationController;
+import com.nadia.utm.client.renderer.NestedRender;
 import com.nadia.utm.registry.attribute.utmAttributes;
 import net.minecraft.client.Camera;
 import net.minecraft.client.player.LocalPlayer;
@@ -40,7 +41,7 @@ public abstract class CameraHeadMixin {
 
     @Inject(method = "setup", at = @At("TAIL"))
     private void utm$attachToHead(BlockGetter level, Entity entity, boolean detached, boolean thirdPersonReverse, float partialTick, CallbackInfo ci) {
-        if (!(entity instanceof LocalPlayer player)) return;
+        if (!(entity instanceof LocalPlayer player) || !NestedRender.isMain((Camera) (Object) this)) return;
         if (detached) {
             ViewSync.record(player, AnimationController.headPosition(player, partialTick), partialTick);
             return;

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
 import com.nadia.utm.behavior.parkour.gear.Gear;
+import com.nadia.utm.client.renderer.NestedRender;
 import com.nadia.utm.config.utmClientConfig;
 import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.event.ForceLoad;
@@ -279,7 +280,8 @@ public class HUD {
     private static Vec3 cameraPosition = Vec3.ZERO;
 
     private static void captureView(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || !NestedRender.isMain(event.getCamera()))
+            return;
 
         viewProjection.set(event.getProjectionMatrix()).mul(event.getModelViewMatrix());
         cameraPosition = event.getCamera().getPosition();

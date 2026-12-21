@@ -542,15 +542,7 @@ public final class Actor {
         Visual.reset(player);
         Binds.reset();
         reset();
-        Dash.reset();
-        Powerslide.reset();
-        Dropdown.reset();
-        Climb.reset();
-        Wallrun.reset();
-        Landing.reset();
-        Queries.reset();
-        Coil.reset();
-        Sounds.reset();
+        ActorFunction.ALL.forEach(ActorFunction::reset);
         Animation.reset();
     }
 
@@ -565,15 +557,7 @@ public final class Actor {
         AnimationList.step();
         Animation.step(mc, bound);
 
-        Queries.step(bound);
-        Dash.step();
-        Powerslide.step(bound);
-        Dropdown.step(bound);
-        Climb.step(bound);
-        Wallrun.step(bound);
-        Coil.step(bound);
-        Gear.step(bound);
-        Sounds.step(bound);
+        ActorFunction.ALL.forEach(function -> function.step(bound));
 
         prePhysics(mc, bound);
         Physics.step(bound);
