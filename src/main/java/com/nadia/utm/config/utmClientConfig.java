@@ -10,6 +10,7 @@ public class utmClientConfig {
     public static final ModConfigSpec.BooleanValue ANIMATION_SYSTEM;
     public static final ModConfigSpec.BooleanValue FIRST_PERSON_BODY;
     public static final ModConfigSpec.BooleanValue GEAR_PHYSICS;
+    public static final ModConfigSpec.BooleanValue ARMOR_ENABLED;
     public static final ModConfigSpec.BooleanValue AUTO_PARKOUR;
     public static final ModConfigSpec.BooleanValue HOLD_TO_WALL_CLIMB;
     public static final ModConfigSpec.BooleanValue HOLD_TO_WALL_RUN;
@@ -31,6 +32,7 @@ public class utmClientConfig {
         BUILDER.push("client_visual");
         NETHERITE_BACKTANK_ARM = BUILDER.define("netheriteBacktankArm", true);
         RENDER_PLANETS = BUILDER.define("renderPlanets", true);
+        ARMOR_ENABLED = BUILDER.define("armorEnabled", true);
         BUILDER.pop();
 
         BUILDER.push("client_animation");
@@ -44,5 +46,9 @@ public class utmClientConfig {
 
     public static boolean wiggleEnabled() {
         return SPEC.isLoaded() && GEAR_PHYSICS.getAsBoolean();
+    }
+
+    public static boolean armorEnabled() {
+        return SPEC.isLoaded() && ARMOR_ENABLED.getAsBoolean();
     }
 }

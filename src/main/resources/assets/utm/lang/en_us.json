@@ -57,6 +57,8 @@
   "utm.configuration.firstPersonBody.tooltip": "Should your legs be visible in first person (only applies with Parkour Enabled)",
   "utm.configuration.gearPhysics": "Gear Physics",
   "utm.configuration.gearPhysics.tooltip": "Should gear models have physics (potentially Performance intensive?)",
+  "utm.configuration.armorEnabled": "Render Viewmodel Armo",
+  "utm.configuration.armorEnabled.tooltip": "Should player armor be rendered in first person? requires: parkour",
   "utm.configuration.autoParkour": "Auto Parkour",
   "utm.configuration.autoParkour.tooltip": "Should parkour moves trigger automatically?",
   "utm.configuration.holdToWallClimb": "Hold To Wallclimb",

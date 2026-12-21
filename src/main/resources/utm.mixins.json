@@ -78,7 +78,7 @@
     "renderer.glint.HumanoidArmorLayerMixin",
     "renderer.glint.ItemRendererMixin",
     "ClientEntityMixin"
-  ,"compat.sophisticatedbackpacks.BackpackLayerRendererMixin"],
+  ,"compat.sophisticatedbackpacks.BackpackLayerRendererMixin","HumanoidArmorLayerMixin"],
   "injectors": {
     "defaultRequire": 1
   },
