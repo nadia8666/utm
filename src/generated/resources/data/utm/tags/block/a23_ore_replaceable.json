@@ -1,11 +1,11 @@
 {
   "values": [
-    "minecraft:deepslate",
+    "minecraft:tuff",
     "minecraft:stone",
-    "minecraft:cobbled_deepslate",
     "minecraft:cobblestone",
     "minecraft:stone_bricks",
-    "minecraft:tuff",
+    "minecraft:deepslate",
+    "minecraft:cobbled_deepslate",
     "minecraft:andesite"
   ]
 }

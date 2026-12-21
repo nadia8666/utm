@@ -28,12 +28,15 @@ public class utmBlockTagProvider extends BlockTagsProvider {
         tag(utmTags.BLOCK.A23_ORE_REPLACEABLE).add(SpaceStateHandler.UNMODIFIED_BLOCKS.toArray(Block[]::new));
 
         tag(utmTags.BLOCK.SWING_POINT).add(Blocks.LANTERN,
+                Blocks.SOUL_LANTERN,
                 Blocks.CHAIN,
                 Blocks.POINTED_DRIPSTONE,
                 Blocks.TARGET,
                 Blocks.REDSTONE_LAMP,
                 Blocks.REDSTONE_TORCH,
                 Blocks.REDSTONE_WALL_TORCH,
+                Blocks.SOUL_TORCH,
+                Blocks.SOUL_WALL_TORCH,
                 Blocks.GLOWSTONE,
                 Blocks.TWISTING_VINES,
                 Blocks.WEEPING_VINES,

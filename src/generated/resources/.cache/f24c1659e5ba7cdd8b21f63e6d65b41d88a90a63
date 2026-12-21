@@ -1,15 +1,15 @@
-// 1.21.1	2026-12-20T21:41:55.686063996	Tags for minecraft:block mod id utm
+// 1.21.1	2026-12-20T23:37:09.8532962	Tags for minecraft:block mod id utm
 6cd88e214573b659c707666abea9d2e53d37d1ef data/minecraft/tags/block/anvil.json
-96810adaf6675b7f56c2fdef860f3d57c321b96f data/minecraft/tags/block/mineable/axe.json
-16b05738e0b1e114da2763f9b5d7e1b765dbca1b data/minecraft/tags/block/mineable/hoe.json
-dab888d1b85561f7795865d3f155830a7717f890 data/minecraft/tags/block/mineable/pickaxe.json
-927e794f0bff3bba8dd18a603c434b92025e95c6 data/minecraft/tags/block/mineable/shovel.json
-69256f6b1b042d310444ef6b2757c218ee0d1a18 data/minecraft/tags/block/needs_diamond_tool.json
-eed2032f031d90a724bff74750899f8fbfce7db6 data/minecraft/tags/block/needs_iron_tool.json
-9891de4b5240a7da9dae599008e92e274a46baa7 data/minecraft/tags/block/needs_stone_tool.json
-4081b8f75958e563cff0d04a7903b5a2379fb84b data/utm/tags/block/a23_ore_replaceable.json
+ce044679a77463fa97cf7399c1619d051513113b data/minecraft/tags/block/mineable/axe.json
+d4644ffc5684a0d28ffaa7a1fa8b0564195ec0a7 data/minecraft/tags/block/mineable/hoe.json
+00275d02458906593111c79a2d77fd040d7896e0 data/minecraft/tags/block/mineable/pickaxe.json
+b62e3130719e06c27bfec40cb882eee581507e7e data/minecraft/tags/block/mineable/shovel.json
+ec7103aa6d27b4433a78b806a9c885409102e51e data/minecraft/tags/block/needs_diamond_tool.json
+3b977c293dd61fbf276e1c077004cc9ff47aaf80 data/minecraft/tags/block/needs_iron_tool.json
+bffba98388033b87ea486fcab23f99bf49d790a2 data/minecraft/tags/block/needs_stone_tool.json
+bec14a5501a25e0e6b45255de8469cd787742105 data/utm/tags/block/a23_ore_replaceable.json
 6dac52f5715696e65598c64bafe11c785e24cf11 data/utm/tags/block/bypass_max_rpm.json
 2a44e8cdee6d1ea5ffbc3c9b51efbda3f8201a63 data/utm/tags/block/seal_noprop.json
 150da1135a6d5d7b9cb1ec65250c0aceaa835dff data/utm/tags/block/solid_rocket_fuel.json
-cee6de7de8805a85ebb97e3ce136be2a618e6824 data/utm/tags/block/swing_point.json
+141f0a9ec274eac9ddf01c36097bb36405f16ff6 data/utm/tags/block/swing_point.json
 ea461a6839d2e150a182c278a3be791480ffec3d data/utm/tags/block/unsealed.json
