@@ -33,8 +33,7 @@
     "compat.sable.RopeStrandHolderBlockEntityMixin",
     "compat.sable.SpringBlockEntityMixin",
     "compat.sable.SwivelBearingBlockEntityMixin",
-    "compat.sable.SwivelBearingPlateBlockEntityMixin"
-  ],
+    "compat.sable.SwivelBearingPlateBlockEntityMixin"],
   "client": [
     "AnvilScreenMixin",
     "BlockItemClientMixin",
@@ -77,8 +76,10 @@
     "renderer.glint.ElytraLayerMixin",
     "renderer.glint.HumanoidArmorLayerMixin",
     "renderer.glint.ItemRendererMixin",
-    "ClientEntityMixin"
-  ,"compat.sophisticatedbackpacks.BackpackLayerRendererMixin","HumanoidArmorLayerMixin"],
+    "ClientEntityMixin",
+    "compat.sophisticatedbackpacks.BackpackLayerRendererMixin","HumanoidArmorLayerMixin",
+    "compat.flywheel.IndirectDrawManagerMixin",
+    "compat.flywheel.InstancedDrawManagerMixin"],
   "injectors": {
     "defaultRequire": 1
   },
