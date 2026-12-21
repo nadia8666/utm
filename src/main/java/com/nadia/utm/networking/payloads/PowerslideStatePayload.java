@@ -4,6 +4,7 @@ import com.nadia.utm.behavior.parkour.Actor;
 import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.networking.PacketDef;
 import com.nadia.utm.registry.attribute.utmAttributes;
+import com.nadia.utm.utm;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -16,8 +17,8 @@ import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
 
 public record PowerslideStatePayload(boolean active) implements CustomPacketPayload {
-    private static final ResourceLocation HEIGHT_MODIFIER = ResourceLocation.fromNamespaceAndPath("utm", "powerslide_height");
-    public static final Type<PowerslideStatePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("utm", "powerslide_state"));
+    private static final ResourceLocation HEIGHT_MODIFIER = utm.key("powerslide_height");
+    public static final Type<PowerslideStatePayload> TYPE = new Type<>(utm.key("powerslide_state"));
     public static final StreamCodec<ByteBuf, PowerslideStatePayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, PowerslideStatePayload::active,
             PowerslideStatePayload::new

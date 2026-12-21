@@ -58,6 +58,8 @@
     "SchematicHandlerMixin",
     "compat.create.GoggleOverlayRendererMixin",
     "compat.create.AirCurrentMixin",
+    "compat.create.ContraptionColliderMixin",
+    "compat.create.BeltMovementHandlerMixin",
     "compat.aeronautics.PropellerActorBehaviourMixin",
     "compat.figura.AvatarMixinExtensions",
     "compat.figura.CameraMixin",

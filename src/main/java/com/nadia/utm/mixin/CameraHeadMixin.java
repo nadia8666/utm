@@ -1,5 +1,6 @@
 package com.nadia.utm.mixin;
 
+import com.nadia.utm.behavior.parkour.ViewSync;
 import com.nadia.utm.behavior.parkour.Visual;
 import com.nadia.utm.client.animation.AnimationController;
 import com.nadia.utm.registry.attribute.utmAttributes;
@@ -39,8 +40,17 @@ public abstract class CameraHeadMixin {
 
     @Inject(method = "setup", at = @At("TAIL"))
     private void utm$attachToHead(BlockGetter level, Entity entity, boolean detached, boolean thirdPersonReverse, float partialTick, CallbackInfo ci) {
-        if (detached || !(entity instanceof LocalPlayer player)) return;
+        if (!(entity instanceof LocalPlayer player)) return;
+        if (detached) {
+            ViewSync.record(player, AnimationController.headPosition(player, partialTick), partialTick);
+            return;
+        }
+        utm$applyHead(level, entity, player, partialTick);
+        ViewSync.record(player, getPosition(), partialTick);
+    }
 
+    @Unique
+    private void utm$applyHead(BlockGetter level, Entity entity, LocalPlayer player, float partialTick) {
         if (player.getPose() == Pose.STANDING) {
             double eye = player.getDefaultDimensions(Pose.STANDING).eyeHeight() * player.getScale();
             double height = player.getAttributeBaseValue(utmAttributes.CHARACTER_HEIGHT);

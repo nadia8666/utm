@@ -5,6 +5,7 @@ import com.nadia.utm.client.renderer.ElytraUtil;
 import com.nadia.utm.client.renderer.utmElytraTrimContainer;
 import com.nadia.utm.client.renderer.utmRenderTypes;
 import com.nadia.utm.client.renderer.utmShaders;
+import com.nadia.utm.utm;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ElytraModel;
 import net.minecraft.client.model.EntityModel;
@@ -104,7 +105,7 @@ public abstract class ElytraLayerMixin<T extends LivingEntity, M extends EntityM
 
                 var trimType = utmElytraTrimContainer.TRIM_TYPE.THREAD.get();
                 var renderType = utmRenderTypes.EMISSIVE_ARMOR_CUTOUT
-                        .apply(ResourceLocation.fromNamespaceAndPath("utm",
+                        .apply(utm.key(
                                 String.format("textures/entity/elytra/trim/%s.png", trimType)));
 
                 if (!Objects.equals(trimType, ""))

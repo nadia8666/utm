@@ -1,19 +1,19 @@
 package com.nadia.utm.networking.payloads;
 
 import com.nadia.utm.networking.PacketDef;
+import com.nadia.utm.utm;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.UUID;
 
 public record TabLayerPayload(List<PlayerData> players) implements CustomPacketPayload {
-    public static final Type<TabLayerPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("utm", "tab_sync"));
+    public static final Type<TabLayerPayload> TYPE = new Type<>(utm.key("tab_sync"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, TabLayerPayload> STREAM_CODEC = StreamCodec.composite(
             PlayerData.STREAM_CODEC.apply(ByteBufCodecs.list()), TabLayerPayload::players,

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.utmEventHost;
 import com.nadia.utm.registry.block.utmBlockEntities;
+import com.nadia.utm.utm;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -11,7 +12,6 @@ import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -41,10 +41,10 @@ public class CitywallsBlockEntityRenderer implements BlockEntityRenderer<Citywal
         return 512;
     }
 
-    public static final ModelResourceLocation CWL = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath("utm", "block/citywalls_metal"));
-    public static final ModelResourceLocation OWM = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath("utm", "block/outpostwalls_metal"));
-    public static final ModelResourceLocation OWS = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath("utm", "block/outpostwalls_shrine"));
-    public static final ModelResourceLocation CWS = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath("utm", "block/citywalls_shrine"));
+    public static final ModelResourceLocation CWL = ModelResourceLocation.standalone(utm.key("block/citywalls_metal"));
+    public static final ModelResourceLocation OWM = ModelResourceLocation.standalone(utm.key("block/outpostwalls_metal"));
+    public static final ModelResourceLocation OWS = ModelResourceLocation.standalone(utm.key("block/outpostwalls_shrine"));
+    public static final ModelResourceLocation CWS = ModelResourceLocation.standalone(utm.key("block/citywalls_shrine"));
 
     @Override
     public void render(CitywallsBlockEntity blockEntity, float partialTick, PoseStack stack, @NotNull MultiBufferSource bufferSource, int packedLight, int packedOverlay) {

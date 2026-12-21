@@ -1,10 +1,10 @@
 package com.nadia.utm.networking.payloads;
 
+import com.nadia.utm.utm;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
@@ -14,7 +14,7 @@ public record RopePayload(UUID player, State state, Vec3 anchor, float duration,
                           int entity) implements CustomPacketPayload {
     public enum State {NONE, THROW, SWING, YANK}
 
-    public static final Type<RopePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("utm", "rope"));
+    public static final Type<RopePayload> TYPE = new Type<>(utm.key("rope"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, RopePayload> STREAM_CODEC = StreamCodec.of(
             (buf, payload) -> {

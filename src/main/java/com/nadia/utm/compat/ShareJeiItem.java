@@ -1,19 +1,19 @@
 package com.nadia.utm.compat;
 
+import com.nadia.utm.utm;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
 public record ShareJeiItem(String displayName) implements CustomPacketPayload {
-    public static final Type<ShareJeiItem> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("utm", "share_jei_item_data"));
+    public static final Type<ShareJeiItem> TYPE = new Type<>(utm.key("share_jei_item_data"));
 
     public static final StreamCodec<ByteBuf, ShareJeiItem> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8, ShareJeiItem::displayName,

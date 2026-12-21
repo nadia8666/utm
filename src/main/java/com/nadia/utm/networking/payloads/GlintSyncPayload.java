@@ -2,6 +2,7 @@ package com.nadia.utm.networking.payloads;
 
 import com.nadia.utm.networking.PacketDef;
 import com.nadia.utm.registry.codec.utmCodecs;
+import com.nadia.utm.utm;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -17,7 +18,7 @@ public record GlintSyncPayload(
         Vector2f scale,
         ResourceLocation glintType
 ) implements CustomPacketPayload {
-    public static final Type<GlintSyncPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("utm", "glint_sync"));
+    public static final Type<GlintSyncPayload> TYPE = new Type<>(utm.key("glint_sync"));
 
     public static final StreamCodec<ByteBuf, GlintSyncPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.INT, GlintSyncPayload::color,

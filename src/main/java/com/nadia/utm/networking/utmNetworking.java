@@ -12,6 +12,7 @@ import com.nadia.utm.registry.attachment.utmAttachments;
 import com.nadia.utm.registry.item.tool.utmTools;
 import com.nadia.utm.registry.sound.ParkourSound;
 import com.nadia.utm.registry.sound.utmSounds;
+import com.nadia.utm.util.Eyes;
 import com.nadia.utm.util.TickUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.PacketFlow;
@@ -78,7 +79,8 @@ public class utmNetworking {
             Vector3f pos = payload.pos();
             Vector3f dir = payload.dir();
             if (player.level() instanceof ServerLevel slevel) {
-                slevel.sendParticles(ParticleTypes.SWEEP_ATTACK, pos.x + dir.x, pos.y + dir.y + player.getEyeHeight() - 0.25f, pos.z + dir.z, 0, payload.xOff(), 0.0F, payload.yOff(), 0.0F);
+                Vec3 eye = player.getEyePosition();
+                slevel.sendParticles(ParticleTypes.SWEEP_ATTACK, eye.x + dir.x, eye.y + dir.y - 0.25f, eye.z + dir.z, 0, payload.xOff(), 0.0F, payload.yOff(), 0.0F);
                 DroplessArrow proj = new DroplessArrow(EntityType.ARROW, slevel);
                 float pitch = (float) Math.toDegrees(Math.asin(-dir.y()));
                 float yaw = (float) Math.toDegrees(Math.atan2(-dir.x(), dir.z()));
@@ -196,6 +198,11 @@ public class utmNetworking {
                 context.enqueueWork(() -> NeoForge.EVENT_BUS.post(new OxygenPayloadEvent(payload)));
             }
         });
+
+        server(EyeOffsetPayload.DEF, (payload, context) -> context.enqueueWork(() -> {
+            if (payload.active()) Eyes.set(context.player().getUUID(), new Vec3(payload.offset()));
+            else Eyes.clear(context.player().getUUID());
+        }));
 
         for (Runnable c : CALLBACKS)
             c.run();

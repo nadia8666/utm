@@ -129,7 +129,7 @@ public final class Jump {
             Vec3 targetDir = inputting ? clampWithinCone(Actor.unit(Actor.inputVector), slideDir) : slideDir;
             if (targetDir.lengthSqr() == 0) targetDir = slideDir;
 
-            target = targetDir.scale(isLongJump ? Math.max(target.length(), Powerslide.entrySpeed) : Powerslide.entrySpeed);
+            target = targetDir.scale((false && isLongJump) ? Math.max(target.length(), Powerslide.entrySpeed) : Powerslide.entrySpeed);
             Powerslide.stop();
         }
 

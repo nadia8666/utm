@@ -53,6 +53,8 @@ public final class Physics {
     private static final double VANILLA_GRAVITY = 32;
     private static final double FAN_CATCH_UP = 8;
     private static final double WIND_HOLD = 0.15;
+    private static final double PLATFORM_HOLD = 0.075;
+    private static final double ADOPT_EPSILON = 1.0E-8;
 
     private record MoveResult(Vec3 displacement, Vec3 collided, boolean onGround, double rise) {
     }
@@ -77,6 +79,12 @@ public final class Physics {
     private static BlockPos placementPushOut = null;
     private static Vec3 wind = Vec3.ZERO;
     private static double windUntil = -1;
+    private static Vec3 platform = Vec3.ZERO;
+    private static double platformUntil = -1;
+    private static double supportUntil = -1;
+    private static Vec3 carryMotion = Vec3.ZERO;
+    private static long carryTick = -1;
+    private static Vec3 adopted = null;
 
     // api
     public static void nudge(Vec3 impulse) {
@@ -114,8 +122,37 @@ public final class Physics {
         windUntil = Sim.time + WIND_HOLD;
     }
 
+    public static boolean controlsAt(Vec3 position) {
+        return Actor.bound != null && utmServerConfig.parkourEnabled() && !Actor.bound.isPassenger() && Actor.bound.position().equals(position);
+    }
+
+    public static boolean contraptionSupported() {
+        return Sim.time < supportUntil;
+    }
+
+    public static void contraptionContact(Vec3 perTick) {
+        platform = perTick.scale(TPS);
+        platformUntil = Sim.time + PLATFORM_HOLD;
+        supportUntil = platformUntil;
+    }
+
+    public static void carry(Vec3 perTick) {
+        long tick = Actor.bound.level().getGameTime();
+        if (tick != carryTick) {
+            carryTick = tick;
+            carryMotion = Vec3.ZERO;
+        }
+        carryMotion = carryMotion.add(perTick);
+        platform = carryMotion.scale(TPS);
+        platformUntil = Sim.time + PLATFORM_HOLD;
+    }
+
+    public static void adoptVelocity(Vec3 perTick) {
+        adopted = perTick.distanceToSqr(perTickVelocity()) > ADOPT_EPSILON ? perTick.scale(TPS) : null;
+    }
+
     public static boolean isGrounded(LocalPlayer player) {
-        return player.onGround() && Actor.state != Actor.State.JUMPING && !disableGrounding;
+        return (player.onGround() || contraptionSupported()) && Actor.state != Actor.State.JUMPING && !disableGrounding;
     }
 
     public static boolean hasGroundSupport(LocalPlayer player) {
@@ -138,6 +175,10 @@ public final class Physics {
         stepOffset = 0;
         wind = Vec3.ZERO;
         windUntil = -1;
+        platform = Vec3.ZERO;
+        platformUntil = -1;
+        supportUntil = -1;
+        adopted = null;
     }
 
     public static void adoptExternalVelocity(LocalPlayer player) {
@@ -341,7 +382,8 @@ public final class Physics {
         grounded = isGrounded(player);
         if (grounded) {
             lastGroundedTime = Sim.time;
-            if (working.y <= 0 && !bubbled && !Swim.active) working = working.with(Axis.Y, -Actor.gravity * delta);
+            if (working.y <= 0 && !bubbled && !Swim.active)
+                working = working.with(Axis.Y, contraptionSupported() ? 0 : -Actor.gravity * delta);
         } else {
             lastUngroundedTime = Sim.time;
         }
@@ -399,6 +441,7 @@ public final class Physics {
         // move
         Vec3 target = working;
         Vec3 intended = working.scale(delta);
+        if (Sim.time < platformUntil) intended = intended.add(platform.scale(delta));
         if (grounded && !jumping && Crouch.edgeProtected()) intended = Crouch.backOffFromEdge(player, intended);
 
         MoveResult moved = moveBody(player, intended, working.y, grounded, jumping || bubbled, working.length() > Actor.walkSpeed * 2);
@@ -426,7 +469,7 @@ public final class Physics {
             target = working;
         }
 
-        boolean onGround = !disableGrounding && (moved.onGround() || player.onGround());
+        boolean onGround = !disableGrounding && (moved.onGround() || player.onGround() || contraptionSupported());
         player.setOnGround(onGround);
         stepOffset += moved.rise();
 
@@ -501,6 +544,11 @@ public final class Physics {
         }
 
         // late override
+        if (adopted != null) {
+            working = adopted;
+            target = adopted;
+            adopted = null;
+        }
         if (velocityOverride != null) {
             working = velocityOverride;
             target = velocityOverride;

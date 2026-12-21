@@ -2,6 +2,7 @@ package com.nadia.utm.networking.payloads;
 
 import com.nadia.utm.compat.GraveInterface;
 import com.nadia.utm.networking.PacketDef;
+import com.nadia.utm.utm;
 import de.maxhenkel.gravestone.Main;
 import de.maxhenkel.gravestone.tileentity.GraveStoneTileEntity;
 import io.netty.buffer.ByteBuf;
@@ -35,7 +36,7 @@ public record DropGravePayload(
         BlockPos blockPos,
         String dimension
 ) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<DropGravePayload> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("utm", "drop_grave"));
+    public static final CustomPacketPayload.Type<DropGravePayload> TYPE = new CustomPacketPayload.Type<>(utm.key("drop_grave"));
 
     public static final StreamCodec<ByteBuf, DropGravePayload> STREAM_CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, DropGravePayload::blockPos,

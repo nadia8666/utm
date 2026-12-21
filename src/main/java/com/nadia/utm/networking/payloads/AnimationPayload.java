@@ -1,6 +1,7 @@
 package com.nadia.utm.networking.payloads;
 
 import com.nadia.utm.networking.PacketDef;
+import com.nadia.utm.utm;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -13,7 +14,7 @@ import java.util.List;
 import java.util.UUID;
 
 public record AnimationPayload(UUID player, List<Operator> operators) implements CustomPacketPayload {
-    public static final Type<AnimationPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("utm", "animation"));
+    public static final Type<AnimationPayload> TYPE = new Type<>(utm.key("animation"));
     public static final int MAX_OPS = 32;
 
     public enum OpType {PLAY, STOP, WEIGHT, SPEED}

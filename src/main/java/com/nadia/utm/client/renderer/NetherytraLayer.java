@@ -92,7 +92,7 @@ public class NetherytraLayer<T extends AbstractClientPlayer, M extends PlayerMod
 
                 var trimType = utmElytraTrimContainer.TRIM_TYPE.THREAD.get();
                 var renderType = utmRenderTypes.EMISSIVE_ARMOR_CUTOUT
-                        .apply(ResourceLocation.fromNamespaceAndPath("utm",
+                        .apply(utm.key(
                                 String.format("textures/entity/elytra/trim/%s.png", trimType)));
 
                 if (!Objects.equals(trimType, ""))
