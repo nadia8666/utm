@@ -85,6 +85,79 @@ public class HUD {
     public static final Graphic GRAPPLER_CURSOR = new Graphic(utm.key("textures/gui/hud/grappler_cursor.png"), 1, 4);
     public static final Graphic GRAPPLER_CURSOR_SMALL = new Graphic(utm.key("textures/gui/hud/grappler_cursor_small.png"), 1, 2);
 
+    public record Arrow(Graphic arrow, Graphic bg, Graphic flash) {
+        public void draw(GuiGraphics guiGraphics, boolean consumed, boolean flashing, float flashAlpha, int x, int y, boolean mX, boolean mY) {
+            HUD.draw(guiGraphics, bg, x - bg.width / 2, y - bg.height / 2, mX, mY, 1, 1);
+
+            guiGraphics.setColor(1, 1, 1, consumed ? 1 : 0.35f);
+            HUD.draw(guiGraphics, arrow, x - bg.width / 2, y - bg.height / 2, mX, mY, 1, 1);
+            guiGraphics.setColor(1, 1, 1, 1);
+
+            if (flashing) {
+                guiGraphics.setColor(1, 1, 1, flashAlpha);
+                HUD.draw(guiGraphics, flash, x - bg.width / 2, y - bg.height / 2, mX, mY, 1, 1);
+                guiGraphics.setColor(1, 1, 1, 1);
+            }
+        }
+    }
+
+
+    public static final Arrow WC_ARROW_1 = new Arrow(
+            new Graphic(utm.key("textures/gui/hud/wc_ammo_1_arrow.png"), 20, 13),
+            new Graphic(utm.key("textures/gui/hud/wc_ammo_1_bg.png"), 20, 13),
+            new Graphic(utm.key("textures/gui/hud/wc_ammo_1_flash.png"), 20, 13)
+    );
+
+    public static final Arrow WC_ARROW_2 = new Arrow(
+            new Graphic(utm.key("textures/gui/hud/wc_ammo_2_arrow.png"), 30, 19),
+            new Graphic(utm.key("textures/gui/hud/wc_ammo_2_bg.png"), 30, 19),
+            new Graphic(utm.key("textures/gui/hud/wc_ammo_2_flash.png"), 30, 19)
+    );
+
+    public static final Arrow WR_ARROW_1 = new Arrow(
+            new Graphic(utm.key("textures/gui/hud/wr_ammo_1_arrow.png"), 14, 21),
+            new Graphic(utm.key("textures/gui/hud/wr_ammo_1_bg.png"), 14, 21),
+            new Graphic(utm.key("textures/gui/hud/wr_ammo_1_flash.png"), 14, 21)
+    );
+
+    public static final Arrow WR_ARROW_2 = new Arrow(
+            new Graphic(utm.key("textures/gui/hud/wr_ammo_2_arrow.png"), 20, 31),
+            new Graphic(utm.key("textures/gui/hud/wr_ammo_2_bg.png"), 20, 31),
+            new Graphic(utm.key("textures/gui/hud/wr_ammo_2_flash.png"), 20, 31)
+    );
+
+    public static void layeredAmmo(GuiGraphics guiGraphics) {
+        int centerX = guiGraphics.guiWidth() / 2;
+        int centerY = guiGraphics.guiHeight() / 2;
+        int momentumBarHeight = guiGraphics.guiHeight() - 22 - (35 + 9 + 3) + 3;
+
+        if (Actor.ammoWallrun < 2) {
+            float flashPhase = (float) (
+                    ((0.5 - ((Wallrun.lateral ? Wallrun.horizontalDuration : Wallrun.verticalDuration) - (Sim.now() - Wallrun.start))) / 0.5 * 2) % 1
+            );
+
+            float flashTransparency = flashPhase < 0.5f
+                    ? 1.0f - flashPhase * 2.0f
+                    : (flashPhase - 0.5f) * 2.0f;
+
+            float flashAlpha = 1 - flashTransparency;
+
+            WR_ARROW_1.draw(guiGraphics, true, Wallrun.active, flashAlpha, centerX + 59, momentumBarHeight, false, false);
+            WR_ARROW_1.draw(guiGraphics, true, Wallrun.active, flashAlpha, centerX - 59, momentumBarHeight, true, false);
+
+            WR_ARROW_2.draw(guiGraphics, Actor.ammoWallrun <= 0, Wallrun.active, flashAlpha, centerX + 67, momentumBarHeight, false, false);
+            WR_ARROW_2.draw(guiGraphics, Actor.ammoWallrun <= 0, Wallrun.active, flashAlpha, centerX - 67, momentumBarHeight, true, false);
+        }
+
+        if (Actor.ammoWallclimb < 1) {
+            WC_ARROW_1.draw(guiGraphics, true, false, 1, centerX, momentumBarHeight - 21, false, false);
+            //WC_ARROW_2.draw(guiGraphics, false, false, 1, centerX, momentumBarHeight - 29, false, false);
+        }
+
+        if (Actor.ammoWallkick < 1)
+            WC_ARROW_1.draw(guiGraphics, true, false, 1, centerX, momentumBarHeight + 21, false, true);
+    }
+
     public static void renderOverlay(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.gameMode == null || mc.options.hideGui || mc.gameMode.getPlayerMode() == GameType.SPECTATOR || !utmServerConfig.parkourEnabled())
@@ -180,6 +253,8 @@ public class HUD {
         }
 
         if (Gear.GRAPPLER.isEquipped()) drawGrapplerCursor(guiGraphics);
+
+        layeredAmmo(guiGraphics);
     }
 
     public static void drawCursor(GuiGraphics guiGraphics) {

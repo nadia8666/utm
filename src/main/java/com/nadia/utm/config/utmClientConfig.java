@@ -5,6 +5,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public class utmClientConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     public static final ModConfigSpec.BooleanValue ALTERNATE_TAB_MENU;
+    public static final ModConfigSpec.BooleanValue AMMO_HUD_ENABLED;
     public static final ModConfigSpec.BooleanValue NETHERITE_BACKTANK_ARM;
     public static final ModConfigSpec.BooleanValue RENDER_PLANETS;
     public static final ModConfigSpec.BooleanValue ANIMATION_SYSTEM;
@@ -27,6 +28,7 @@ public class utmClientConfig {
 
         BUILDER.push("client_ui");
         ALTERNATE_TAB_MENU = BUILDER.define("altTabMenu", true);
+        AMMO_HUD_ENABLED = BUILDER.define("ammoHudEnabled", true);
         BUILDER.pop();
 
         BUILDER.push("client_visual");

@@ -53,10 +53,10 @@ public final class Wallrun {
     private static Vec3 targetRoot = Vec3.ZERO;
     private static double startVelX = 0;
     private static double startVelY = 0;
-    private static double start = 0;
+    public static double start = 0;
     private static double speed = 0;
-    private static double horizontalDuration = 1;
-    private static double verticalDuration = 4;
+    public static double horizontalDuration = 1;
+    public static double verticalDuration = 4;
     private static double maxLateralFall = 0;
     private static double maxVerticalFall = 0;
     private static double timeHanging = 0;
