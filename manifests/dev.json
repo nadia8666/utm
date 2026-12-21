@@ -2,7 +2,7 @@
   "branch": "dev",
   "version": "2.0.0",
   "tag": "v2.0.0-dev",
-  "commit": "95f10ad1d12f26993e51c208396d228c2b78d342",
+  "commit": "d95d83930324d76a8a1083e932954614d3105490",
   "clientDownloadUrl": "https://github.com/nadia8666/utm/releases/download/v2.0.0-dev/utm.jar",
   "serverDownloadUrl": "https://github.com/nadia8666/utm/releases/download/v2.0.0-dev/utm_server.jar"
 }
