@@ -25,17 +25,20 @@ public final class LanternLights {
 
     private record Lights(PointLightData point, SpotLightData spot,
                           LightRenderHandle<PointLightData> pointHandle, LightRenderHandle<SpotLightData> spotHandle) {
-        static Lights create() {
+        static Lights create(boolean isLocal) {
             PointLightData point = new PointLightData();
-            point.setRadius(10);
-            point.setBrightness(1.85f);
+            point.setRadius(5);
+            point.setBrightness(0f);
             point.setColor(1f, 0.741f, 0.521f);
 
             SpotLightData spot = new SpotLightData();
             spot.setAngle((float) Math.toRadians(20));
-            spot.setDistance(30);
-            spot.setBrightness(2.15f);
+            spot.setDistance(50);
+            spot.setSize(0.75f);
+            spot.setBrightness(1.5f);
             spot.setColor(1f, 0.941f, 0.721f);
+            if (!isLocal)
+                spot.setInscatteringStrength(4);
 
             var renderer = VeilRenderSystem.renderer().getLightRenderer();
             return new Lights(point, spot, renderer.addLight(point), renderer.addLight(spot));
@@ -62,7 +65,7 @@ public final class LanternLights {
                     continue;
 
                 seen.add(player.getUUID());
-                Lights lights = ACTIVE.computeIfAbsent(player.getUUID(), id -> Lights.create());
+                Lights lights = ACTIVE.computeIfAbsent(player.getUUID(), id -> Lights.create(player instanceof LocalPlayer));
                 Vec3 head = player instanceof LocalPlayer local
                         ? AnimationController.headPosition(local, partialTick)
                         : player.getEyePosition(partialTick);
