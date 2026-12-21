@@ -212,8 +212,11 @@ public class utmBlocks {
     public static final utmBlockContainer<Block, BlockItem> FLINT_BLOCK_BLOCK = dualRegister("flint_block_block", Block::new, BlockBehaviour.Properties.of()
             .destroyTime(100.0f)
             .sound(SoundType.GRAVEL)).dropSelf().inheritModel().mineShovel();
+    public static final utmBlockContainer<Block, BlockItem> CHARCOAL_BLOCK = dualRegister("charcoal_block", Block::new, BlockBehaviour.Properties.of()
+            .destroyTime(2.0f)
+            .sound(SoundType.STONE)).dropSelf().inheritModel().mineShovel();
 
-    public static final utmBlockContainer<Block, BlockItem> PURE_CRYSTAL = dualRegister("pure_crystal", Block::new, BlockBehaviour.Properties.of()
+    public static final utmBlockContainer<Block, BlockItem> PURE_CRYSTAL = dualRegister("pure_crystal", Block::new, BlockBehaviour.Properties.of() // i dont rememebr what this is for.
             .destroyTime(5.0f)
             .explosionResistance(31)
             .sound(SoundType.AMETHYST)).cube().dropSelf().inheritModel().minePick();
