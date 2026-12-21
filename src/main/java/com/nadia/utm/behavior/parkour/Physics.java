@@ -2,6 +2,7 @@ package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.behavior.parkour.gear.Gear;
 import com.nadia.utm.behavior.parkour.gear.grappler.Grappler;
+import com.nadia.utm.config.utmServerConfig;
 import dev.ryanhcode.sable.Sable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
@@ -49,6 +50,9 @@ public final class Physics {
     private static final double STAIR_INFLUENCE = 20;
     private static final double TPS = 20;
     private static final double STICK_PROBE = 0.01;
+    private static final double VANILLA_GRAVITY = 32;
+    private static final double FAN_CATCH_UP = 8;
+    private static final double WIND_HOLD = 0.15;
 
     private record MoveResult(Vec3 displacement, Vec3 collided, boolean onGround, double rise) {
     }
@@ -71,6 +75,8 @@ public final class Physics {
     private static final List<Vec3> nudges = new ArrayList<>();
     private static final List<BounceListener> bounceListeners = new ArrayList<>();
     private static BlockPos placementPushOut = null;
+    private static Vec3 wind = Vec3.ZERO;
+    private static double windUntil = -1;
 
     // api
     public static void nudge(Vec3 impulse) {
@@ -91,6 +97,21 @@ public final class Physics {
 
     public static void onBounce(BounceListener listener) {
         bounceListeners.add(listener);
+    }
+
+    public static boolean controls(Entity entity) {
+        return entity != null && entity == Actor.bound && utmServerConfig.parkourEnabled() && !Actor.bound.isPassenger();
+    }
+
+    public static Vec3 perTickVelocity() {
+        return Actor.bodyVelocity.scale(1 / TPS);
+    }
+
+    public static void airflow(Vec3 previous, Vec3 next) {
+        Vec3 push = next.subtract(previous);
+        nudges.add(push.scale(TPS * Actor.gravity / VANILLA_GRAVITY));
+        wind = flat(previous.add(push.scale(FAN_CATCH_UP)).scale(TPS));
+        windUntil = Sim.time + WIND_HOLD;
     }
 
     public static boolean isGrounded(LocalPlayer player) {
@@ -115,6 +136,8 @@ public final class Physics {
         lastUngroundedTime = Sim.time;
         wallContactTime = 0;
         stepOffset = 0;
+        wind = Vec3.ZERO;
+        windUntil = -1;
     }
 
     public static void adoptExternalVelocity(LocalPlayer player) {
@@ -341,7 +364,8 @@ public final class Physics {
             double drag = grounded ? Actor.groundedDrag : Actor.airDrag;
             if (swinging) drag *= Grappler.SWING_DRAG;
 
-            working = applyDrag(working, drag, delta);
+            Vec3 flow = Sim.time < windUntil ? wind : Vec3.ZERO;
+            working = flow.add(applyDrag(working.subtract(flow), drag, delta));
         }
 
         // movement influence

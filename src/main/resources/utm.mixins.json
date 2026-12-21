@@ -57,6 +57,8 @@
     "RemainingAirOverlayMixin",
     "SchematicHandlerMixin",
     "compat.create.GoggleOverlayRendererMixin",
+    "compat.create.AirCurrentMixin",
+    "compat.aeronautics.PropellerActorBehaviourMixin",
     "compat.figura.AvatarMixinExtensions",
     "compat.figura.CameraMixin",
     "compat.figura.FiguraCompatMixin",
@@ -72,7 +74,8 @@
     "renderer.NetheriteBacktankFirstPersonRendererMixin",
     "renderer.glint.ElytraLayerMixin",
     "renderer.glint.HumanoidArmorLayerMixin",
-    "renderer.glint.ItemRendererMixin"
+    "renderer.glint.ItemRendererMixin",
+    "ClientEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1
