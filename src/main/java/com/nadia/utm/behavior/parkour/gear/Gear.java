@@ -7,11 +7,8 @@ import com.nadia.utm.behavior.parkour.gear.bounce.BounceRail;
 import com.nadia.utm.behavior.parkour.gear.grappler.Grappler;
 import com.nadia.utm.behavior.parkour.gear.lantern.Lantern;
 import com.nadia.utm.event.ForceLoad;
-import com.nadia.utm.event.events.GearItemRegisteredEvent;
-import com.nadia.utm.event.utmEventHost;
 import com.nadia.utm.registry.data.utmDataComponents;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -45,7 +42,10 @@ public class Gear {
     public int level = 0;
     public int ammo;
 
-    public Item item;
+    public GearItem item() {
+        return null;
+    }
+
     public Slot slot = Slot.GEAR;
 
     public Gear(int maxLevel, int[] maxAmmo, GearModel model) {
@@ -124,7 +124,7 @@ public class Gear {
 
         CuriosApi.getCuriosInventory(bound).ifPresent(inventory -> {
             for (Gear gear : ALL)
-                inventory.findFirstCurio(gear.item).ifPresent(slot -> {
+                inventory.findFirstCurio(gear.item()).ifPresent(slot -> {
                     gear.updateLevel(slot.stack());
 
                     EQUIPPED.add(gear);
@@ -148,18 +148,11 @@ public class Gear {
             gear.refillAmmo();
     }
 
-    public static void postRegister(GearItem item) {
-        Gear gear = fromType(item.gearID);
-        gear.item = item;
-    }
-
     static {
         GRAPPLER = new Grappler();
         BOUNCE = new BounceRail();
         LANTERN = new Lantern();
 
         ALL = new Gear[]{GRAPPLER, BOUNCE, LANTERN};
-
-        utmEventHost.register(GearItemRegisteredEvent.class, (event) -> postRegister(event.ITEM));
     }
 }

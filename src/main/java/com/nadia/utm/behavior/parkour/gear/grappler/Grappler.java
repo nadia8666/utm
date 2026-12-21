@@ -5,11 +5,13 @@ import com.nadia.utm.behavior.parkour.Binds;
 import com.nadia.utm.behavior.parkour.Cast;
 import com.nadia.utm.behavior.parkour.Sim;
 import com.nadia.utm.behavior.parkour.gear.Gear;
+import com.nadia.utm.behavior.parkour.gear.GearItem;
 import com.nadia.utm.behavior.parkour.gear.GearModel;
 import com.nadia.utm.client.animation.AnimationList;
 import com.nadia.utm.client.renderer.gear.GrappleRopes;
 import com.nadia.utm.networking.payloads.EntityPullPayload;
 import com.nadia.utm.networking.payloads.RopePayload;
+import com.nadia.utm.registry.item.utmItems;
 import com.nadia.utm.registry.model.utmModels;
 import com.nadia.utm.registry.tags.utmTags;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
@@ -33,6 +35,11 @@ import java.util.Optional;
 
 public class Grappler extends Gear {
     private enum Phase {IDLE, THROWING, SWINGING, RECOVERING}
+
+    @Override
+    public GearItem item() {
+        return utmItems.GRAPPLER.get();
+    }
 
     public record Part(PartialModel model, GearModel.Limb limb) implements GearModel.PartBase {
         @Override

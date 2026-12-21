@@ -3,9 +3,11 @@ package com.nadia.utm.behavior.parkour.gear.bounce;
 import com.nadia.utm.behavior.parkour.Actor;
 import com.nadia.utm.behavior.parkour.Wallrun;
 import com.nadia.utm.behavior.parkour.gear.Gear;
+import com.nadia.utm.behavior.parkour.gear.GearItem;
 import com.nadia.utm.behavior.parkour.gear.GearModel;
 import com.nadia.utm.client.animation.AnimHandle;
 import com.nadia.utm.client.animation.AnimationList;
+import com.nadia.utm.registry.item.utmItems;
 import com.nadia.utm.registry.model.utmModels;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
@@ -32,6 +34,11 @@ public class BounceRail extends Gear {
     private boolean armed = true;
     private boolean lastWallrun = false;
     private boolean lastWallkick = false;
+
+    @Override
+    public GearItem item() {
+        return utmItems.BOUNCE_RAIL.get();
+    }
 
     public BounceRail() {
         super(1, new int[]{1, 2}, new GearModel(new GearModel.Part(utmModels.BOUNCE_RAIL, GearModel.Limb.RIGHT_LEG, -2, 6, 0)));

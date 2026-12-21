@@ -1,5 +1,6 @@
 package com.nadia.utm.registry.item;
 
+import com.nadia.utm.utm;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -39,6 +40,7 @@ public class utmItemContainer<I extends Item> {
     }
 
     public void fireCallbacks(I item) {
+        utm.LOGGER.info("[UTM] ({}) firing callbacks for {} @{}!", NAME, item, callbacks.size());
         for (Consumer<I> callback : callbacks)
             callback.accept(item);
     }

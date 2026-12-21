@@ -2,7 +2,6 @@ package com.nadia.utm.registry.item;
 
 import com.nadia.utm.behavior.parkour.gear.GearItem;
 import com.nadia.utm.behavior.parkour.gear.GearTypes;
-import com.nadia.utm.event.events.GearItemRegisteredEvent;
 import com.nadia.utm.item.*;
 import com.nadia.utm.registry.data.utmDataComponents;
 import com.nadia.utm.registry.fluid.utmFluids;
@@ -14,19 +13,15 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import java.util.HashSet;
-import java.util.Set;
 import java.util.function.Supplier;
 
 public class utmItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems("utm");
-    public static final Set<utmItemContainer<GearItem>> GEARS = new HashSet<>();
 
     public static <I extends Item> utmItemContainer<I> register(String name, Supplier<I> func) {
         utmItemContainer<I> container = new utmItemContainer<>(name);
@@ -42,10 +37,7 @@ public class utmItems {
     }
 
     public static utmItemContainer<GearItem> registerGear(String name, Supplier<GearItem> func) {
-        utmItemContainer<GearItem> container = register(name, func);
-        container.onRegister((item) -> NeoForge.EVENT_BUS.post(new GearItemRegisteredEvent(item)));
-
-        return container;
+        return register(name, func);
     }
 
     public static utmItemContainer<Item> register(String name, Item.Properties properties) {
