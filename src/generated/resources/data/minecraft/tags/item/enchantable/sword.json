@@ -19,6 +19,7 @@
     "utm:arid_shovel",
     "utm:arid_hoe",
     "utm:arid_paxel",
+    "utm:arid_bat",
     "utm:black_knife",
     "utm:stone_piker",
     "utm:diamond_piker",
@@ -28,6 +29,8 @@
     "utm:brass_scythe",
     "utm:mini_scythe",
     "utm:anti_scythe",
+    "utm:gold_bat",
+    "utm:netherite_bat",
     "utm:flint_knife"
   ]
 }

@@ -243,9 +243,9 @@ public class utmTools {
                         BlockTags.INCORRECT_FOR_WOODEN_TOOL, 2048, 2f, 0f, 15, () -> Ingredient.EMPTY
                 );
                 return new BatItem(tier, new Item.Properties().attributes(
-                        BatItem.createAttributes(tier, 5.85f, -2.9f,10f)).rarity(Rarity.RARE).stacksTo(1));
+                        BatItem.createAttributes(tier, 7f, -2.9f,10f)).rarity(Rarity.RARE).stacksTo(1));
             } //todoNE: fix these
-    ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING).handheld();
+    ).tags(ItemTags.SWORD_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING).handheld();
     public static final utmItemContainer<EggItem> ARID_EGG = register("arid_egg", () -> new EggItem(new Item.Properties().rarity(Rarity.RARE))).generated();
 
     /// Sr
@@ -430,10 +430,25 @@ public class utmTools {
                         BlockTags.INCORRECT_FOR_WOODEN_TOOL, 600, 4f, 0f, 25, () -> Ingredient.EMPTY
                 );
                 return new ScytheItem(tier, new Item.Properties().attributes(
-                        ScytheItem.createAttributes(tier, 14f, -3.85f,2.5f)).rarity(utmRarities.MYSTIC.getValue()).stacksTo(1));
+                        ScytheItem.createAttributes(tier, 24f, -3.f,2.5f)).rarity(utmRarities.MYSTIC.getValue()).stacksTo(1));
             }
     ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld();
-
+    public static final utmItemContainer<BatItem> GOLD_BAT = register("gold_bat", () -> {
+                Tier tier = utmToolBuilder.buildTier(
+                        BlockTags.INCORRECT_FOR_WOODEN_TOOL, 64, 2f, 0f, 25, () -> Ingredient.of(Items.GOLD_INGOT)
+                );
+                return new BatItem(tier, new Item.Properties().attributes(
+                        BatItem.createAttributes(tier, 3f, -2.9f,1.5f)).rarity(Rarity.COMMON).stacksTo(1));
+            } //todoNE: fix these
+    ).tags( utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld();
+    public static final utmItemContainer<BatItem> NETHERITE_BAT = register("netherite_bat", () -> {
+                Tier tier = utmToolBuilder.buildTier(
+                        BlockTags.INCORRECT_FOR_WOODEN_TOOL, 2048, 2f, 0f, 25, () -> Ingredient.of(Items.NETHERITE_INGOT)
+                );
+                return new BatItem(tier, new Item.Properties().attributes(
+                        BatItem.createAttributes(tier, 5f, -2.9f,3f)).rarity(Rarity.COMMON).stacksTo(1));
+            } //todoNE: fix these
+    ).tags( utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld();
 
     public static final utmItemContainer<CaneItem> FLINT_KNIFE = register("flint_knife", () -> {
                 Tier tier = utmToolBuilder.buildTier(

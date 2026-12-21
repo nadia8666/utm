@@ -214,7 +214,7 @@ public class utmBlocks {
             .sound(SoundType.GRAVEL)).dropSelf().inheritModel().mineShovel();
     public static final utmBlockContainer<Block, BlockItem> CHARCOAL_BLOCK = dualRegister("charcoal_block", Block::new, BlockBehaviour.Properties.of()
             .destroyTime(2.0f)
-            .sound(SoundType.STONE)).dropSelf().inheritModel().mineShovel();
+            .sound(SoundType.STONE)).dropSelf().cube().inheritModel().mineShovel();
 
     public static final utmBlockContainer<Block, BlockItem> PURE_CRYSTAL = dualRegister("pure_crystal", Block::new, BlockBehaviour.Properties.of() // i dont rememebr what this is for.
             .destroyTime(5.0f)

@@ -1,16 +1,16 @@
-// 1.21.1	2026-12-20T13:55:27.8682467	Item Models: utm
+// 1.21.1	2026-12-20T21:41:55.684411147	Item Models: utm
 6d60e0d2b0873e138bcfa8f5db0ca9cb6d7cd4fa assets/utm/models/item/adv_goggles.json
 0c35c7686bdc2e520fa2ede79bfa3e5855ad5ffc assets/utm/models/item/air_compressor.json
 9d13b4b18c25ee3c81b1cc65fd86954c95187339 assets/utm/models/item/aluminum_ingot.json
 8be274730d1ff844e99a3948cef3e6ec5d0d1e1c assets/utm/models/item/aluminum_ore.json
 ac40583efcb0098da55da342d789a331c75c5c1a assets/utm/models/item/aluminum_sheet.json
 f85ad09360d471517691bb8e41bd27134f3c04e9 assets/utm/models/item/ancient_apple.json
+187fe07df6ba4b6f92c44f0da065972bac46c491 assets/utm/models/item/anti_scythe.json
+6c060f824fdae15c2243960ab7c01e7325394df5 assets/utm/models/item/anti_slingshot.json
 17a1762413883e806058bc2d0cc8d5a35747e4f1 assets/utm/models/item/antiwater_bucket.json
 d00e8bbfc690b4038dc14ac052a6dac3f8578493 assets/utm/models/item/antiwater_canister.json
 894361477482d77d828402f23c49c7fdbaec4171 assets/utm/models/item/antiwater_canister_light.json
 afded1bb03411dbf8693280811f28dbf45568295 assets/utm/models/item/antiwater_conduit.json
-187fe07df6ba4b6f92c44f0da065972bac46c491 assets/utm/models/item/anti_scythe.json
-6c060f824fdae15c2243960ab7c01e7325394df5 assets/utm/models/item/anti_slingshot.json
 679773fb2dc807de14de241f634f4748c3b5e0e4 assets/utm/models/item/arid_axe.json
 29765eb18be21f2dcfe1af8a1f3f6a5dde5c0c81 assets/utm/models/item/arid_bat.json
 e3bb1408fb222598c9b84d2b5549f10607252f97 assets/utm/models/item/arid_block.json
@@ -33,6 +33,7 @@ ad8211f570ca3d70b9a16f23f5fecff29f0a71c6 assets/utm/models/item/blucky_block.jso
 fd34b73946c332d4c0fa1f0e9bf94b16cab73580 assets/utm/models/item/bounce_rail.json
 d099e057aa6e59eb925837496b41c0418ce33efd assets/utm/models/item/brass_scythe.json
 ae9c726f761bdd33301f27f5ccb2406cb8586cf0 assets/utm/models/item/bundle_of_his.json
+91408a2a44c5bfa9b532e208567af3b81cf5a82d assets/utm/models/item/charcoal_block.json
 f2e9775563c86f68d71b06bb62045008a975a3de assets/utm/models/item/chunk_loader.json
 2aefb0bca853a9d76d1f93307f19c5379f182cef assets/utm/models/item/clockwork_apple.json
 336758cbcbfdf58cdfae0d301428baacb9e69221 assets/utm/models/item/copper_axe.json
@@ -48,9 +49,9 @@ aa5fa2ab1c1678079dbcf43533a18f744445a67e assets/utm/models/item/cyclesword_dull.
 ceff047c63b281f785c9abcff9581c2c8d77baf3 assets/utm/models/item/dec_sling.json
 2457e350db52c51f9e00b8c012b9dfa785d5d246 assets/utm/models/item/diamond_piker.json
 a49b44fb09b01d0016ad92420e4bbbc8d750c2bb assets/utm/models/item/electrase.json
-c75c3d20965f4de54cb4e2796b9689335190d361 assets/utm/models/item/electromagneticcore.json
 ed016039ee06c74188b9bb6033d5c24f91bf8d3e assets/utm/models/item/electro_canister.json
 bb3028e9b8f14d373c1a0487e04fdadf713bbf6f assets/utm/models/item/electro_canister_light.json
+c75c3d20965f4de54cb4e2796b9689335190d361 assets/utm/models/item/electromagneticcore.json
 ceafd2066417f1a8f93c0d45bab1628d1df45c81 assets/utm/models/item/elytra_trim_ecologist.json
 22e1fac4c57ae8fe6cb7c6d3a3be407a7658e072 assets/utm/models/item/elytra_trim_heartstwings.json
 9a8330762b9da0d24e32cd93732263ecc3a2cf66 assets/utm/models/item/elytra_trim_lesser.json
@@ -72,6 +73,7 @@ e867380390100baee10f7084ddb96dd4affbaf1e assets/utm/models/item/gimbal_plate.jso
 17c810dab8cfad3e3bdffbe6bcbb14b5d9400a87 assets/utm/models/item/glint_table.json
 8fc71452896a2999afd9050c86a47793108cfa4f assets/utm/models/item/gloomsword8.json
 779c892c23d5dfdf7f0617f9b18f8df49fdaa20f assets/utm/models/item/glove.json
+0f99ee36523ab45e6effecce27b708f8aa8f6509 assets/utm/models/item/gold_bat.json
 45e449a52086f3a57750990886cea3ab19521dfe assets/utm/models/item/grappler.json
 fc48134fda3d120191f6a58897d1bb3fd5632f78 assets/utm/models/item/grate.json
 1c9ff8320cb2b652aa83cf0d84b5352673b609f3 assets/utm/models/item/greenline_diamond_pickaxe.json
@@ -140,6 +142,7 @@ d1d2c967c30729a23a0453dc02c563694ea48256 assets/utm/models/item/music_disc_tears
 81f0dab86608d5600846d7671c18f9368ae6de9c assets/utm/models/item/music_disc_undertale2.json
 537e24e6236fd9bc87e09fb185b48d9a7df3a530 assets/utm/models/item/music_disc_woods.json
 5d05926a172d03fc69586ebf7efa859d29764430 assets/utm/models/item/naught_apple.json
+65ff702a39f2a7185d1a5e3816716597a9c8966d assets/utm/models/item/netherite_bat.json
 a951d96a793876f77a37a1d469861589165ec946 assets/utm/models/item/netherytra.json
 aaed7d47793a03535e0fc1e59b89f24ea056bb7d assets/utm/models/item/obsidian_sword.json
 adaee273aff6f06ebb4d26c5ebc08659ce033b53 assets/utm/models/item/octoginti_sling.json

@@ -1,8 +1,9 @@
-// 1.21.1	2026-12-20T13:52:10.8779517	Loot Tables
+// 1.21.1	2026-12-20T21:41:55.685832217	Loot Tables
 79f8f9dea0c7cdb725e30638071b2e6216a483ed data/utm/loot_table/blocks/aerowall.json
 f8c417ff60baca7c6796b4b11326f96ca35b0f99 data/utm/loot_table/blocks/aluminum_ore.json
 00446af025592c5d34f020b34bae77a153bedb7b data/utm/loot_table/blocks/arid_block.json
 d4e8775a0bc83dce60dc1d83731b77333a4fed3b data/utm/loot_table/blocks/biome_sealer.json
+3fd03f7881a32909b04b1c3693e0b48cf9a4ec4d data/utm/loot_table/blocks/charcoal_block.json
 bbbc267fdb298806c35bae4a14b95045887620fa data/utm/loot_table/blocks/chunk_loader.json
 cffc805801ca90da8fc3022b03b2f653dff81aed data/utm/loot_table/blocks/citywalls_metal.json
 b9f7d9fec92a5f6dcb1f82471c980169900928b9 data/utm/loot_table/blocks/citywalls_shrine.json

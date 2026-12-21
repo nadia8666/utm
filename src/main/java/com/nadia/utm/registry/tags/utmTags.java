@@ -78,8 +78,12 @@ public class utmTags {
                 Registries.BLOCK,
                 utm.key("swing_point"));
 
-        public static final TagKey<Block> SWING_BAR = TagKey.create(
+        public static final TagKey<Block> SWING_BAR = TagKey.create( // nice
                 Registries.BLOCK,
                 utm.key("swing_bar"));
+
+        public static final TagKey<Block> PAXEL_MINEABLE = TagKey.create(
+                Registries.BLOCK,
+                utm.key("paxel_mineable"));
     }
 }
