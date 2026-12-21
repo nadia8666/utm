@@ -53,4 +53,8 @@ public class utmClientConfig {
     public static boolean armorEnabled() {
         return SPEC.isLoaded() && ARMOR_ENABLED.getAsBoolean();
     }
+
+    public static boolean ammoEnabled() {
+        return SPEC.isLoaded() && AMMO_HUD_ENABLED.getAsBoolean();
+    }
 }

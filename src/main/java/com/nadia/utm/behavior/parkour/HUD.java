@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
 import com.nadia.utm.behavior.parkour.gear.Gear;
+import com.nadia.utm.config.utmClientConfig;
 import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.utmEventHost;
@@ -127,6 +128,8 @@ public class HUD {
     );
 
     public static void layeredAmmo(GuiGraphics guiGraphics) {
+        if (!utmClientConfig.ammoEnabled()) return;
+
         int centerX = guiGraphics.guiWidth() / 2;
         int centerY = guiGraphics.guiHeight() / 2;
         int momentumBarHeight = guiGraphics.guiHeight() - 22 - (35 + 9 + 3) + 3;
