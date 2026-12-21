@@ -3,6 +3,7 @@ package com.nadia.utm.behavior.parkour;
 import com.nadia.utm.behavior.parkour.gear.Gear;
 import com.nadia.utm.client.animation.AnimationList;
 import com.nadia.utm.client.animation.AnimationSystem;
+import com.nadia.utm.client.renderer.gear.LanternLights;
 import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.utmEventHost;
@@ -599,6 +600,7 @@ public final class Actor {
             lastEnabled = true;
             bound = null;
             Sim.reset();
+            LanternLights.clearLights();
             return;
         }
 

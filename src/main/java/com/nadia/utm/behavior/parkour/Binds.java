@@ -1,6 +1,7 @@
 package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.behavior.parkour.gear.Gear;
+import com.nadia.utm.client.renderer.gear.LanternLights;
 import com.nadia.utm.registry.input.utmKeyMappings;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -11,7 +12,7 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 
 public final class Binds {
-    public enum Bind {UPMOVE, DOWNMOVE, DASH, GEAR, CROUCH}
+    public enum Bind {UPMOVE, DOWNMOVE, DASH, GEAR, CROUCH, TOGGLE_LANTERN}
 
     private static final EnumMap<Bind, Double> down = new EnumMap<>(Bind.class);
     private static final EnumMap<Bind, Double> sticky = new EnumMap<>(Bind.class);
@@ -55,6 +56,7 @@ public final class Binds {
             case DASH -> utmKeyMappings.DASH;
             case GEAR -> utmKeyMappings.GEAR;
             case CROUCH -> utmKeyMappings.CROUCH;
+            case TOGGLE_LANTERN -> utmKeyMappings.TOGGLE_LANTERN;
         };
     }
 
@@ -97,6 +99,7 @@ public final class Binds {
             case GEAR -> {
                 if (!Actor.frozenInputsDisabled()) Gear.useEquipped(p);
             }
+            case TOGGLE_LANTERN -> LanternLights.enabled = !LanternLights.enabled;
         }
     }
 

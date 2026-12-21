@@ -63,6 +63,9 @@ public class utmKeyMappings {
     public static final KeyMapping CROUCH = map("key.utm.crouch", GLFW.GLFW_KEY_LEFT_CONTROL,
             "key.categories.utm_parkour");
 
+    public static final KeyMapping TOGGLE_LANTERN = map("key.utm.toggle_lantern", GLFW.GLFW_KEY_LEFT_BRACKET,
+            "key.categories.utm_parkour");
+
     static {
         utmEventHost.register(RegisterKeyMappingsEvent.class, event -> KEYMAPS.forEach(event::register));
     }

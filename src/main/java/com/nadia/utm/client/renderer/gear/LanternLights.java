@@ -21,6 +21,8 @@ import java.util.*;
 
 @ForceLoad(dist = Dist.CLIENT)
 public final class LanternLights {
+    public static boolean enabled = true;
+
     private record Lights(PointLightData point, SpotLightData spot,
                           LightRenderHandle<PointLightData> pointHandle, LightRenderHandle<SpotLightData> spotHandle) {
         static Lights create() {
@@ -56,7 +58,8 @@ public final class LanternLights {
 
         if (mc.level != null)
             for (AbstractClientPlayer player : mc.level.players()) {
-                if (player.isSpectator() || GearLayer.stack(player, Gear.LANTERN).isEmpty()) continue;
+                if (player.isSpectator() || GearLayer.stack(player, Gear.LANTERN).isEmpty() || (player instanceof LocalPlayer && !enabled))
+                    continue;
 
                 seen.add(player.getUUID());
                 Lights lights = ACTIVE.computeIfAbsent(player.getUUID(), id -> Lights.create());
@@ -71,12 +74,21 @@ public final class LanternLights {
                         .rotateX((float) Math.toRadians(-player.getViewXRot(partialTick)))
                         .rotateY((float) Math.toRadians(player.getViewYRot(partialTick))));
             }
+        else
+            clearLights();
 
         ACTIVE.entrySet().removeIf(entry -> {
             if (seen.contains(entry.getKey())) return false;
             entry.getValue().free();
             return true;
         });
+    }
+
+    public static void clearLights() {
+        if (!ACTIVE.isEmpty()) {
+            ACTIVE.forEach((v, a) -> a.free());
+            ACTIVE.clear();
+        }
     }
 
     static {
