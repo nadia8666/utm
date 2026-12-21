@@ -6,21 +6,20 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import java.util.function.Supplier;
+
 public class utmBuffs {
     public static final DeferredRegister<MobEffect> BUFFS = DeferredRegister.create(Registries.MOB_EFFECT, "utm");
-    public static final Supplier<InterdictedBuff> INTERDICTED = BUFFS.register("interdicted", () -> new InterdictedBuff(
+    public static final DeferredHolder<MobEffect, InterdictedBuff> INTERDICTED = BUFFS.register("interdicted", () -> new InterdictedBuff(
             //Can be either BENEFICIAL, NEUTRAL or HARMFUL. Used to determine the potion tooltip color of this effect.
             MobEffectCategory.HARMFUL,
             //The color of the effect particles.
             0xffffff
     ));
-    public static final Supplier<utmMobEffect> NORMALIZE = BUFFS.register("normalize", () -> new utmMobEffect(
+    public static final DeferredHolder<MobEffect, utmMobEffect> NORMALIZE = BUFFS.register("normalize", () -> new utmMobEffect(
             MobEffectCategory.HARMFUL,
             0xffffff
     ));
