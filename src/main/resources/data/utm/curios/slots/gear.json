@@ -1,6 +1,6 @@
 {
   "order": 200,
   "size": 1,
-  "icon": "curios:slot/empty_custom_slot",
+  "icon": "utm:slot/gear",
   "add_cosmetic": false
 }
