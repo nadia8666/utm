@@ -8,6 +8,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static com.nadia.utm.behavior.parkour.States.vault;
 
 public final class Climb extends MovementState {
@@ -18,6 +21,10 @@ public final class Climb extends MovementState {
     public static final double MAX_HOLE_DEPTH = 64 * S;
     public static final double HIP_HEIGHT = 3 * S;
     private static final double VAULT_MAX_THICKNESS = 0.3;
+    private static final int[] FACE_PROBE_ANGLES = {0, 30, -30, 60, -60};
+    private static final double FACE_PROBE_REACH = 4.5 * S;
+    private static final double MIN_FACE_FACING = 0.25;
+    private static final double HOLE_EXIT_MARGIN = 0.3;
     private static final int LANDING_LIFTS = 4;
     private static final double LANDING_LIFT = 0.1;
     public static final double VAULT_MIN_SPEED = 16 * S;
@@ -97,10 +104,10 @@ public final class Climb extends MovementState {
             depth += STEP;
         }
 
-        if (depth >= MAX_HOLE_DEPTH || Cast.ray(entryPos, forward.scale(depth)).hit()) return null;
+        if (depth >= MAX_HOLE_DEPTH || Cast.ray(entryPos, forward.scale(depth + HOLE_EXIT_MARGIN + STEP)).hit())
+            return null;
 
-        double radius = 0.3;
-        Vec3 exit = entryPos.add(forward.scale(depth + radius + STEP));
+        Vec3 exit = entryPos.add(forward.scale(depth + HOLE_EXIT_MARGIN + STEP));
         Cast.Hit floor = Cast.ray(exit, up.scale(-(minCeiling + maxCeiling)));
         if (!floor.hit()) return exit;
 
@@ -116,17 +123,24 @@ public final class Climb extends MovementState {
                 : 0;
 
         Double best = null;
+        double bestLift = 0;
         double dist = Math.min(along, 0);
         while (true) {
             Vec3 probe = base.add(forward.scale(dist)).add(0, targetHeight, 0);
-            if (Cast.spaceFree(feet(p, probe))) best = dist;
+            // sable fix (tilted surfaces)
+            boolean free = false;
+            for (int lift = 0; !free && lift <= (heightAboveFloor > 0 ? LANDING_LIFTS : 0); lift++) {
+                free = Cast.spaceFree(feet(p, probe.add(0, lift * LANDING_LIFT, 0)));
+                if (free) bestLift = lift * LANDING_LIFT;
+            }
+            if (free) best = dist;
             else if (best != null) break;
 
             if (dist >= along) break;
             dist = Math.min(dist + STEP, along);
         }
 
-        return best != null ? base.add(forward.scale(best)).add(0, targetHeight, 0) : null;
+        return best != null ? base.add(forward.scale(best)).add(0, targetHeight + bestLift, 0) : null;
     }
 
     private record Plan(String type, Vec3 hole, Vec3 landing, boolean sweep) {
@@ -171,6 +185,17 @@ public final class Climb extends MovementState {
 
         if (landing == null) return null;
 
+        // you're clipped in a wall.
+        if ("Vault".equals(resolved)) {
+            Vec3 foot = feet(p, landing);
+            double half = p.getBbWidth() / 2;
+            boolean clear = hole != null
+                    ? Cast.boxFree(p, new AABB(foot.x - half, foot.y + 0.05, foot.z - half, foot.x + half, foot.y + Stance.LOW_HEIGHT, foot.z + half))
+                    : landing.subtract(pos).dot(normal) >= half
+                    && Cast.openOver(p, normal, Actor.flat(pos.subtract(p.position())).length() + half);
+            if (!clear) return null;
+        }
+
         boolean sweep = hole == null && !"Vault".equals(resolved);
         boolean ledge = "Wide".equals(resolved) || "Narrow".equals(resolved);
         if (ledge && landing.y - Actor.rootHeight(p) - p.getY() <= Actor.scaledHeight(p, SINGLE_BLOCK_RISE))
@@ -205,41 +230,63 @@ public final class Climb extends MovementState {
         if ("Mantle".equals(type)) marginFront = 1.5 * S;
         else if ("FastMantle".equals(type)) marginFront = 3 * S;
 
-        pos = pos.add(normal.scale(marginBack));
+        // check nearby walls for safe keeping :)
+        List<Vec3[]> faces = new ArrayList<>();
+        faces.add(new Vec3[]{pos, normal});
+        for (int degrees : FACE_PROBE_ANGLES) {
+            Vec3 probe = normal.yRot((float) Math.toRadians(degrees));
+            Cast.Hit wall = Cast.ray(pos.add(probe.scale(marginBack)), probe.scale(-FACE_PROBE_REACH));
+            if (!wall.hit() || Math.abs(wall.normal().y) >= Cast.MIN_FLOOR_NORMAL) continue;
 
-        double boxHeight = height + 0.5 * S * heightScale;
-        Vec3 boxPos = pos.add(up.scale(boxHeight / 2));
-        double half = 0.025 * S;
-        AABB column = new AABB(boxPos.x - half, boxPos.y - boxHeight / 2, boxPos.z - half,
-                boxPos.x + half, boxPos.y + boxHeight / 2, boxPos.z + half);
+            Vec3 face = Actor.flat(wall.normal()).normalize();
+            if (face.dot(normal) >= MIN_FACE_FACING) faces.add(new Vec3[]{wall.pos(), face});
+        }
 
-        Cast.Hit front = Cast.ray(pos.add(up.scale(height)), normal.scale(-(marginBack + minThickness)));
-        if (!Cast.columnFree(column) || front.hit()) return null;
+        // filter faces
+        Args best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (Vec3[] face : faces) {
+            Vec3 out = face[1];
+            Vec3 back = face[0].add(out.scale(marginBack));
 
-        Cast.Hit down = null;
-        Cast.Hit floorSpace = null;
-        int steps = (int) (marginFront / resolution);
+            double boxHeight = height + 0.5 * S * heightScale;
+            Vec3 boxPos = back.add(up.scale(boxHeight / 2));
+            double half = 0.025 * S;
+            AABB column = new AABB(boxPos.x - half, boxPos.y - boxHeight / 2, boxPos.z - half,
+                    boxPos.x + half, boxPos.y + boxHeight / 2, boxPos.z + half);
 
-        for (int i = 0; i <= steps; i++) {
-            double offset = i * resolution;
-            down = Cast.ray(pos.add(up.scale(height)).subtract(normal.scale(marginBack + minThickness + offset)),
-                    up.scale(-(height + 0.5 * S * heightScale)));
+            Cast.Hit front = Cast.ray(back.add(up.scale(height)), out.scale(-(marginBack + minThickness)));
+            if (!Cast.columnFree(column) || front.hit()) continue;
 
-            if (down.hit() && down.normal().y >= Cast.MIN_FLOOR_NORMAL) {
-                floorSpace = Cast.ray(down.pos().add(0, 0.5 * S * heightScale, 0).add(normal.scale(offset)),
-                        normal.scale(-marginFront));
-                if (!floorSpace.hit() || floorSpace.normal().y >= Cast.MIN_FLOOR_NORMAL) break;
+            Cast.Hit down = null;
+            Cast.Hit floorSpace = null;
+            int steps = (int) (marginFront / resolution);
+
+            for (int i = 0; i <= steps; i++) {
+                double offset = i * resolution;
+                down = Cast.ray(back.add(up.scale(height)).subtract(out.scale(marginBack + minThickness + offset)),
+                        up.scale(-(height + 0.5 * S * heightScale)));
+
+                if (down.hit() && down.normal().y >= Cast.MIN_FLOOR_NORMAL) {
+                    floorSpace = Cast.ray(down.pos().add(0, 0.5 * S * heightScale, 0).add(out.scale(offset)),
+                            out.scale(-marginFront));
+                    if (!floorSpace.hit() || floorSpace.normal().y >= Cast.MIN_FLOOR_NORMAL) break;
+                }
+            }
+
+            if (down == null || !down.hit() || down.normal().y < Cast.MIN_FLOOR_NORMAL || floorSpace == null
+                    || (floorSpace.hit() && floorSpace.normal().y < Cast.MIN_FLOOR_NORMAL)) continue;
+
+            String resolved = type != null ? type : (Actor.velocity.y > 0 ? "Narrow" : "Wide");
+            Args args = new Args(down.pos().add(out.scale(minThickness)), out.scale(-1), resolved, originDir);
+            double distance = args.pos().distanceToSqr(Actor.rootPos(p));
+            if (distance < bestDistance && viable(args)) {
+                best = args;
+                bestDistance = distance;
             }
         }
 
-        if (down != null && down.hit() && down.normal().y >= Cast.MIN_FLOOR_NORMAL && floorSpace != null
-                && (!floorSpace.hit() || floorSpace.normal().y >= Cast.MIN_FLOOR_NORMAL)) {
-            String resolved = type != null ? type : (Actor.velocity.y > 0 ? "Narrow" : "Wide");
-            Args args = new Args(down.pos().add(normal.scale(minThickness)), normal.scale(-1), resolved, originDir);
-            return viable(args) ? args : null;
-        }
-
-        return null;
+        return best;
     }
 
     public void start(LocalPlayer p, Args args, Cast.Hit result, Runnable after) {

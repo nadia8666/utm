@@ -29,6 +29,8 @@ public final class Cast {
     private static final double PASS_MIN = 0.3;
     private static final double PASS_MAX = 2.0;
     private static final double PASS_STEP = 0.1;
+    private static final double OVER_LOW = 1.55;
+    private static final double OVER_HIGH = 1.8;
     private static final double CONTACT_SKIN = 1.0E-4;
     private static final double CONTACT_TOLERANCE = 1.0E-2;
     private static final double SHIP_MARGIN = 0.5;
@@ -367,6 +369,18 @@ public final class Cast {
             if (slopedSpaceFree(feet.add(flat.scale(distance)))) return true;
         }
         return false;
+    }
+
+    public static boolean openOver(LocalPlayer player, Vec3 dir, double reach) {
+        Vec3 flat = new Vec3(dir.x, 0, dir.z).normalize();
+        double half = player.getBbWidth() / 2;
+        double scale = Actor.heightScale(player);
+        for (double distance = 0; distance <= reach; distance += PASS_STEP) {
+            Vec3 at = player.position().add(flat.scale(distance));
+            if (!boxFree(player, new AABB(at.x - half, at.y + OVER_LOW * scale, at.z - half,
+                    at.x + half, at.y + OVER_HIGH * scale, at.z + half))) return false;
+        }
+        return true;
     }
 
     public static boolean leaningBoxFree(LocalPlayer player, AABB box) {

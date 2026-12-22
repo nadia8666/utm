@@ -115,10 +115,10 @@ public final class Animation {
         double speedStuds = grounded ? (Actor.velocity.with(Direction.Axis.Y, 0).length() / SCALE) : Actor.velocity.length() / SCALE;
 
         boolean fallCandidate = !grounded && !Actor.rolling && !Actor.parkourIs() && !swim.active();
-        boolean wasFalling = airborneTime >= 0;
+        boolean wasFalling = airborneTime > 0;
         airborneTime = fallCandidate ? airborneTime + delta : 0;
 
-        if (airborneTime >= 0 && !swim.active()) {
+        if (airborneTime > 0 && !swim.active()) {
             AnimationList.FALL.safePlay(.25f);
             if (!wasFalling && Actor.velocity.y <= 0) AnimationList.DROP.safePlay();
         } else if (!fallCandidate) {

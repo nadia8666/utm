@@ -92,17 +92,18 @@ public class HUD {
     public static final Graphic GRAPPLER_CURSOR = new Graphic(utm.key("textures/gui/hud/grappler_cursor.png"), 1, 4);
     public static final Graphic GRAPPLER_CURSOR_SMALL = new Graphic(utm.key("textures/gui/hud/grappler_cursor_small.png"), 1, 2);
 
-    public record Arrow(Graphic arrow, Graphic bg, Graphic flash) {
+    public record Arrow(Graphic arrow, Graphic flash) {
         public void draw(GuiGraphics guiGraphics, boolean consumed, boolean flashing, float flashAlpha, int x, int y, boolean mX, boolean mY) {
-            HUD.draw(guiGraphics, bg, x - bg.width / 2, y - bg.height / 2, mX, mY, 1, 1);
-
-            guiGraphics.setColor(1, 1, 1, consumed ? 1 : 0.35f);
-            HUD.draw(guiGraphics, arrow, x - bg.width / 2, y - bg.height / 2, mX, mY, 1, 1);
+            guiGraphics.setColor(0.8f, 0.8f, 0.8f, 0.35f);
+            HUD.draw(guiGraphics, arrow, x - arrow.width / 2, y - arrow.height / 2, mX, mY, 1, 1);
             guiGraphics.setColor(1, 1, 1, 1);
+
+            if (consumed)
+                HUD.draw(guiGraphics, arrow, x - arrow.width / 2, y - arrow.height / 2, mX, mY, 1, 1);
 
             if (flashing) {
                 guiGraphics.setColor(1, 1, 1, flashAlpha);
-                HUD.draw(guiGraphics, flash, x - bg.width / 2, y - bg.height / 2, mX, mY, 1, 1);
+                HUD.draw(guiGraphics, flash, x - arrow.width / 2, y - arrow.height / 2, mX, mY, 1, 1);
                 guiGraphics.setColor(1, 1, 1, 1);
             }
         }
@@ -110,27 +111,23 @@ public class HUD {
 
 
     public static final Arrow WC_ARROW_1 = new Arrow(
-            new Graphic(utm.key("textures/gui/hud/wc_ammo_1_arrow.png"), 20, 13),
-            new Graphic(utm.key("textures/gui/hud/wc_ammo_1_bg.png"), 20, 13),
-            new Graphic(utm.key("textures/gui/hud/wc_ammo_1_flash.png"), 20, 13)
+            new Graphic(utm.key("textures/gui/hud/wc_ammo_1_arrow.png"), 17, 12),
+            new Graphic(utm.key("textures/gui/hud/wc_ammo_1_flash.png"), 17, 12)
     );
 
     public static final Arrow WC_ARROW_2 = new Arrow(
-            new Graphic(utm.key("textures/gui/hud/wc_ammo_2_arrow.png"), 30, 19),
-            new Graphic(utm.key("textures/gui/hud/wc_ammo_2_bg.png"), 30, 19),
-            new Graphic(utm.key("textures/gui/hud/wc_ammo_2_flash.png"), 30, 19)
+            new Graphic(utm.key("textures/gui/hud/wc_ammo_2_arrow.png"), 21, 14),
+            new Graphic(utm.key("textures/gui/hud/wc_ammo_2_flash.png"), 21, 14)
     );
 
     public static final Arrow WR_ARROW_1 = new Arrow(
-            new Graphic(utm.key("textures/gui/hud/wr_ammo_1_arrow.png"), 14, 21),
-            new Graphic(utm.key("textures/gui/hud/wr_ammo_1_bg.png"), 14, 21),
-            new Graphic(utm.key("textures/gui/hud/wr_ammo_1_flash.png"), 14, 21)
+            new Graphic(utm.key("textures/gui/hud/wr_ammo_1_arrow.png"), 12, 17),
+            new Graphic(utm.key("textures/gui/hud/wr_ammo_1_flash.png"), 12, 17)
     );
 
     public static final Arrow WR_ARROW_2 = new Arrow(
-            new Graphic(utm.key("textures/gui/hud/wr_ammo_2_arrow.png"), 20, 31),
-            new Graphic(utm.key("textures/gui/hud/wr_ammo_2_bg.png"), 20, 31),
-            new Graphic(utm.key("textures/gui/hud/wr_ammo_2_flash.png"), 20, 31)
+            new Graphic(utm.key("textures/gui/hud/wr_ammo_2_arrow.png"), 14, 21),
+            new Graphic(utm.key("textures/gui/hud/wr_ammo_2_flash.png"), 14, 21)
     );
 
     public static void layeredAmmo(GuiGraphics guiGraphics) {
@@ -151,15 +148,15 @@ public class HUD {
 
             float flashAlpha = 1 - flashTransparency;
 
-            WR_ARROW_1.draw(guiGraphics, true, wallrun.active(), flashAlpha, centerX + 59, momentumBarHeight, false, false);
-            WR_ARROW_1.draw(guiGraphics, true, wallrun.active(), flashAlpha, centerX - 59, momentumBarHeight, true, false);
+            WR_ARROW_1.draw(guiGraphics, true, wallrun.active(), flashAlpha, centerX + 57, momentumBarHeight, false, false);
+            WR_ARROW_1.draw(guiGraphics, true, wallrun.active(), flashAlpha, centerX - 57, momentumBarHeight, true, false);
 
-            WR_ARROW_2.draw(guiGraphics, Actor.ammoWallrun <= 0, wallrun.active(), flashAlpha, centerX + 67, momentumBarHeight, false, false);
-            WR_ARROW_2.draw(guiGraphics, Actor.ammoWallrun <= 0, wallrun.active(), flashAlpha, centerX - 67, momentumBarHeight, true, false);
+            WR_ARROW_2.draw(guiGraphics, Actor.ammoWallrun <= 0, wallrun.active(), flashAlpha, centerX + 65, momentumBarHeight, false, false);
+            WR_ARROW_2.draw(guiGraphics, Actor.ammoWallrun <= 0, wallrun.active(), flashAlpha, centerX - 65, momentumBarHeight, true, false);
         }
 
         if (Actor.ammoWallclimb < 1) {
-            WC_ARROW_1.draw(guiGraphics, true, false, 1, centerX, momentumBarHeight - 21, false, false);
+            WC_ARROW_1.draw(guiGraphics, true, false, 1, centerX, momentumBarHeight - 18, false, false);
             //WC_ARROW_2.draw(guiGraphics, false, false, 1, centerX, momentumBarHeight - 29, false, false);
         }
 

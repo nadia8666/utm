@@ -15,12 +15,10 @@ public final class Jump {
     public static final double HELD_BUFFER_TIME = 0.2;
 
     public static boolean canJump() {
-        double now = Sim.time;
 
         if (dropdown.active() && !Actor.landed) return true;
 
-        return (Actor.landed || Actor.canCoyoteJump())
-                && (!Actor.sliding || now - Actor.lastSlideJump > 1);
+        return (Actor.landed || Actor.canCoyoteJump());
     }
 
     private static Vec3 clampWithinCone(Vec3 a, Vec3 b) {
@@ -40,6 +38,13 @@ public final class Jump {
     public static void jump(LocalPlayer p) {
         if (Actor.frozen()) return;
 
+        if ((powerslide.active() || Crouch.crawling) && Powerslide.blockedAbove(p)) {
+            Crouch.crawling = true;
+            powerslide.end();
+            Binds.clearSticky(Binds.Bind.UPMOVE);
+            return;
+        }
+
         double now = Sim.time;
         Dropdown.lastDropdown = 0;
         Actor.swapJumpPhase();
@@ -47,7 +52,6 @@ public final class Jump {
         AnimationList.ROLL.stop();
         AnimationList.safeStopType(AnimationDef.AnimType.GROUND);
 
-        boolean wasSliding = Actor.sliding;
 
         Actor.state = Actor.State.JUMPING;
         Physics.grounded = false;
@@ -67,7 +71,6 @@ public final class Jump {
                 || now - Dash.lastRelease < 0.2
                 || (!down.hit() && Dash.afterboosted && Actor.bonusMomentum > 0 && Dash.overcharge);
 
-        if (wasSliding) Actor.lastSlideJump = now;
 
         Vec3 entryVelocity = Actor.velocity;
         Vec3 horizontalVelocity = Actor.flat(entryVelocity);

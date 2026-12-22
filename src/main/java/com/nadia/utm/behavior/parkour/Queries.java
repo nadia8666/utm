@@ -248,7 +248,8 @@ public final class Queries {
                 Climb.Args args = Climb.attemptClimb(d.p, hips.pos(), d.dir.scale(-1), climbType, d.dir);
                 if (args != null) return new Response(Kind.MANTLE, hips, false, args, d.dir, vaultSpeed);
             } else if (!head.hit() && Actor.speed() >= minVaultSpeed
-                    && Cast.passableAhead(d.root.subtract(0, Actor.rootHeight(d.p), 0), d.dir)) {
+                    && Cast.passableAhead(d.root.subtract(0, Actor.rootHeight(d.p), 0).add(d.dir.scale(hips.length())), d.dir)
+                    && Cast.openOver(d.p, d.dir, hips.length() + d.p.getBbWidth() / 2)) {
                 return new Response(Kind.VAULT, hips, false, null, d.dir, vaultSpeed);
             }
         }

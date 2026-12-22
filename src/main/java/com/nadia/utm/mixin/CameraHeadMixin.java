@@ -68,7 +68,10 @@ public abstract class CameraHeadMixin {
 
         Vec3 base = getPosition();
         if (duck > 0) {
-            double ceiling = player.getPosition(partialTick).y + UTM_DUCK_HEIGHT;
+            // Dont Go Into The Ceiling
+            Vec3 feet = player.getPosition(partialTick);
+            HitResult above = level.clip(new ClipContext(feet.add(0, UTM_MIN_HEIGHT, 0), feet.add(0, UTM_DUCK_HEIGHT + UTM_PROBE_SPREAD, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
+            double ceiling = above.getType() == HitResult.Type.MISS ? feet.y + UTM_DUCK_HEIGHT : above.getLocation().y - UTM_PROBE_SPREAD;
             Vec3 target = base.add(offset);
             double targetY = target.y + (Math.min(target.y, ceiling) - target.y) * duck;
             base = new Vec3(base.x, base.y + (Math.min(base.y, ceiling) - base.y) * duck, base.z);

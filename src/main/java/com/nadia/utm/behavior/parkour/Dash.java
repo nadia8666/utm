@@ -103,9 +103,6 @@ public final class Dash {
                 afterboosted = false;
                 active = true;
                 lastUse = now;
-
-                if (Actor.sliding)
-                    Sounds.play("roll");
             }
         } else {
             if (now - lastAirUse < currentAirCooldown && held) return;

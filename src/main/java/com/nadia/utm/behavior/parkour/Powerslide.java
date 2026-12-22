@@ -153,6 +153,8 @@ public final class Powerslide extends MovementState {
         boolean past = now - last > 0.5;
         boolean shouldExpire = !Actor.withinCoyote() && past;
 
+        if (now - last > FRICTIONLESS_WINDOW) velocity = velocity.scale(1 / (1 + FRICTION_FACTOR * delta));
+
         boolean ending = (!Actor.ground && shouldExpire)
                 || (!Binds.isDown(Binds.Bind.DOWNMOVE) && past)
                 || Actor.frozen()
@@ -163,7 +165,6 @@ public final class Powerslide extends MovementState {
             return;
         }
 
-        if (now - last > FRICTIONLESS_WINDOW) velocity = velocity.scale(1 / (1 + FRICTION_FACTOR * delta));
         if (velocity.length() < MIN_SPEED)
             velocity = (velocity.lengthSqr() > 1.0E-6 ? velocity.normalize() : Actor.rootLook(p)).scale(MIN_SPEED);
 

@@ -24,7 +24,7 @@ import static com.nadia.utm.behavior.parkour.States.*;
 @ForceLoad(dist = Dist.CLIENT)
 @OnlyIn(Dist.CLIENT)
 public final class Actor {
-    public enum State {NO_PHYSICS, IDLE, RUNNING, WALKING, JUMPING, FALLING, SLIDING}
+    public enum State {NO_PHYSICS, IDLE, RUNNING, WALKING, JUMPING, FALLING,}
 
     public static final double SCALE = 0.28;
     public static final double ROOT_HEIGHT = 3 * SCALE;
@@ -93,7 +93,6 @@ public final class Actor {
     public static boolean air = true;
     public static boolean landed = false;
     public static boolean lastAir = true;
-    public static boolean sliding = false;
     public static boolean coiling = false;
     public static boolean rolling = false;
     public static boolean inFalseCoyote = false;
@@ -109,7 +108,6 @@ public final class Actor {
     public static double lastAirTick = 0;
     public static double lastUngroundedTick = 0;
     public static double lastVaultJump = 0;
-    public static double lastSlideJump = 0;
     public static double lastSlideEnd = 0;
     public static double spoofAirborneLast = 0;
     public static double airTime = 0;
@@ -303,7 +301,7 @@ public final class Actor {
 
     private static boolean groundState(State state) {
         return state == State.IDLE || state == State.RUNNING
-                || state == State.WALKING || state == State.SLIDING;
+                || state == State.WALKING;
     }
 
     public static boolean physicsDisabled() {
@@ -361,7 +359,6 @@ public final class Actor {
         lastAir = air;
         ground = groundState(state);
         air = !(ground || climb.active());
-        sliding = state == State.SLIDING;
         inputVector = moveInput;
         if (air) airVelocity = velocity;
         timeFalling = air && velocity.y < 0 ? timeFalling + delta : 0;
@@ -431,7 +428,7 @@ public final class Actor {
         if (Dash.afterboostTrying && now - Dash.lastRelease > Dash.afterboostTargetWindow)
             Dash.afterboostTrying = false;
 
-        boolean slide = powerslide.active() || sliding;
+        boolean slide = powerslide.active();
         if (lastSlide != slide) {
             lastSlide = slide;
             if (!slide) lastSlideEnd = now;
@@ -441,7 +438,7 @@ public final class Actor {
             if (Dash.active || (now - Dash.lastRelease < Dash.AFTERBOOST_WINDOW && !Dash.afterboosted) || Dash.holdForLanding) {
                 double lastUse = now - Dash.lastUse;
                 bonusMomentum = (Dash.afterboosted ? 4 : lastUse < Dash.CHARGE_TIME ? lastUse / Dash.CHARGE_TIME : 2) * SCALE;
-            } else if (!powerslide.active() && !sliding && (!Settings.newGroundingKeepChain || shouldBoostExpire())) {
+            } else if (!powerslide.active() && (!Settings.newGroundingKeepChain || shouldBoostExpire())) {
                 bonusMomentum = 0;
             }
 

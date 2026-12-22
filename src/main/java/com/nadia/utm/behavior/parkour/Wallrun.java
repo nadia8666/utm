@@ -7,7 +7,8 @@ import com.nadia.utm.config.utmClientConfig;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
-import static com.nadia.utm.behavior.parkour.States.*;
+import static com.nadia.utm.behavior.parkour.States.climb;
+import static com.nadia.utm.behavior.parkour.States.wallrun;
 
 public final class Wallrun extends MovementState {
     public static final double S = Actor.SCALE;
@@ -236,8 +237,7 @@ public final class Wallrun extends MovementState {
     private static void restoreGroundedState(LocalPlayer p) {
         p.setOnGround(true);
         Physics.grounded = true;
-        if (powerslide.active()) Actor.state = Actor.State.SLIDING;
-        else Actor.state = Actor.flat(Actor.velocity).lengthSqr() > 1.0E-6
+        Actor.state = Actor.flat(Actor.velocity).lengthSqr() > 1.0E-6
                 ? Actor.State.RUNNING
                 : Actor.State.IDLE;
     }
@@ -327,8 +327,8 @@ public final class Wallrun extends MovementState {
     }
 
     private static double bodyClearance(LocalPlayer p, Vec3 rayPos, double marginBack, double fullMargin, double rise) {
-        double feet = -Actor.rootHeight(p);
-        double head = feet + p.getBbHeight();
+        double head = p.getBbHeight() - Actor.rootHeight(p);
+        double feet = p.maxUpStep() - Actor.rootHeight(p);
         double halfDepth = HALF_WIDTH * (Math.abs(normal.x) + Math.abs(normal.z));
         double clearance = 0;
 
