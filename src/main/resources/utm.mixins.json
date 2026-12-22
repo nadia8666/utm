@@ -59,6 +59,7 @@
     "compat.create.GoggleOverlayRendererMixin",
     "compat.create.AirCurrentMixin",
     "compat.veil.LightRendererMixin",
+    "compat.veil.DynamicBufferManagerMixin",
     "compat.create.ContraptionColliderMixin",
     "compat.create.BeltMovementHandlerMixin",
     "compat.aeronautics.PropellerActorBehaviourMixin",

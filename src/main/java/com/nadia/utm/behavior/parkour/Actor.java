@@ -19,6 +19,8 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import java.util.HashSet;
 import java.util.Set;
 
+import static com.nadia.utm.behavior.parkour.States.powerslide;
+
 @ForceLoad(dist = Dist.CLIENT)
 @OnlyIn(Dist.CLIENT)
 public final class Actor {
@@ -240,7 +242,7 @@ public final class Actor {
     }
 
     public static boolean withinCoyote() {
-        return inFalseCoyote || Sim.time - lastLandedTick <= COYOTE_TIME || Powerslide.active;
+        return inFalseCoyote || Sim.time - lastLandedTick <= COYOTE_TIME || powerslide.active();
     }
 
     public static boolean shouldBoostExpire() {
@@ -429,7 +431,7 @@ public final class Actor {
         if (Dash.afterboostTrying && now - Dash.lastRelease > Dash.afterboostTargetWindow)
             Dash.afterboostTrying = false;
 
-        boolean slide = Powerslide.active || sliding;
+        boolean slide = powerslide.active() || sliding;
         if (lastSlide != slide) {
             lastSlide = slide;
             if (!slide) lastSlideEnd = now;
@@ -439,7 +441,7 @@ public final class Actor {
             if (Dash.active || (now - Dash.lastRelease < Dash.AFTERBOOST_WINDOW && !Dash.afterboosted) || Dash.holdForLanding) {
                 double lastUse = now - Dash.lastUse;
                 bonusMomentum = (Dash.afterboosted ? 4 : lastUse < Dash.CHARGE_TIME ? lastUse / Dash.CHARGE_TIME : 2) * SCALE;
-            } else if (!Powerslide.active && !sliding && (!Settings.newGroundingKeepChain || shouldBoostExpire())) {
+            } else if (!powerslide.active() && !sliding && (!Settings.newGroundingKeepChain || shouldBoostExpire())) {
                 bonusMomentum = 0;
             }
 
@@ -474,7 +476,7 @@ public final class Actor {
             moveInput = rootLook;
         } else if (Dropdown.active) {
             moveInput = Dropdown.dir;
-        } else if (Powerslide.active && Powerslide.velocity.lengthSqr() > 0) {
+        } else if (powerslide.active() && Powerslide.velocity.lengthSqr() > 0) {
             moveInput = unit(Powerslide.velocity);
         }
     }
@@ -516,7 +518,7 @@ public final class Actor {
 
         updateMomentum();
 
-        walkSpeed = frozen() ? 0 : Powerslide.active ? Powerslide.velocity.length() : speed();
+        walkSpeed = frozen() ? 0 : powerslide.active() ? Powerslide.velocity.length() : speed();
         maxSpeed = MAX_MOMENTUM;
     }
 
@@ -567,7 +569,7 @@ public final class Actor {
 
     public static void onRender(RenderFrameEvent.Pre event) {
         if (!utmServerConfig.parkourEnabled()) {
-            if (lastEnabled && Powerslide.active) Powerslide.reset();
+            if (lastEnabled && powerslide.active()) powerslide.reset();
             if (lastRiding) {
                 AnimationList.SIT.stop(0);
                 AnimationSystem.onFrame(event);
@@ -591,7 +593,7 @@ public final class Actor {
         if (player != bound) bind(player);
 
         if (player.isPassenger()) {
-            if (Powerslide.active) Powerslide.reset();
+            if (powerslide.active()) powerslide.reset();
             if (!lastRiding) {
                 Visual.restoreSim(player);
                 Visual.reset(player);

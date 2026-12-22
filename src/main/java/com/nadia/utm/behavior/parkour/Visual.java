@@ -7,6 +7,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import static com.nadia.utm.behavior.parkour.States.powerslide;
+
 public final class Visual {
     private static final float BOB_LERP = 0.5f;
 
@@ -76,7 +78,7 @@ public final class Visual {
         player.setOldPosAndRot();
 
         float yaw = bodyLocked() ? player.getYRot() : Mth.rotLerp(alpha, previousBodyYaw, simBodyYaw);
-        if (Powerslide.active) {
+        if (powerslide.active()) {
             player.setYHeadRot(yaw);
             player.yRotO = yaw;
         } else {
@@ -97,12 +99,12 @@ public final class Visual {
 
     private static boolean bodyLocked() {
         return Minecraft.getInstance().options.getCameraType().isFirstPerson()
-                && !Powerslide.active
+                && !powerslide.active()
                 && !Wallrun.active;
     }
 
     private static boolean lowGapAhead(LocalPlayer player) {
-        if (!Powerslide.active) return false;
+        if (!powerslide.active()) return false;
 
         Vec3 direction = Actor.flat(Powerslide.velocity);
         if (direction.lengthSqr() <= 1.0E-6) return false;
@@ -123,7 +125,7 @@ public final class Visual {
 
     private static float targetBodyYaw(LocalPlayer player) {
         Vec3 direction = null;
-        if (Powerslide.active) direction = Powerslide.velocity;
+        if (powerslide.active()) direction = Powerslide.velocity;
         else if (Wallrun.active) direction = Wallrun.facing();
 
         if (direction == null) return player.getYRot();

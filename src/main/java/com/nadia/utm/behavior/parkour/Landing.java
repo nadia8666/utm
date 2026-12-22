@@ -10,6 +10,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.function.Consumer;
 
+import static com.nadia.utm.behavior.parkour.States.powerslide;
+
 public final class Landing {
     public static final double S = Actor.SCALE;
     public static final double DEBOUNCE = 0.5;
@@ -145,7 +147,7 @@ public final class Landing {
             if ("slide".equals(type)
                     || (Actor.coiling && Binds.isDown(Binds.Bind.DOWNMOVE) && utmClientConfig.COIL_LAND_POWERSLIDE.get()
                     && Actor.flat(Actor.velocity).length() > 0.25 * S)) {
-                Powerslide.start(p);
+                powerslide.start(p);
             }
 
             if (prepMs < MS_PRECISE && studsFallen > MIN_LANDING_HEIGHT && !"hard".equals(type)) {

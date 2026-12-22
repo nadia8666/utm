@@ -21,6 +21,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.nadia.utm.behavior.parkour.States.powerslide;
+
 public final class Physics {
     public interface BounceListener {
         void bounced(Vec3 previous, Vec3 normal, Vec3 current);
@@ -288,10 +290,10 @@ public final class Physics {
         boolean canSnap = !disableGrounding && !jumping && verticalSpeed <= GROUND_SNAP_SPEED;
 
         if (canSnap && blockedHorizontally(intended, collided)) {
-            Vec3 stepped = stepUp(player, box, intended, collided, Powerslide.active ? POWERSLIDE_STEP_HEIGHT : wasGrounded ? GROUNDED_STEP_HEIGHT : AIRBORNE_STEP_HEIGHT);
+            Vec3 stepped = stepUp(player, box, intended, collided, powerslide.active() ? POWERSLIDE_STEP_HEIGHT : wasGrounded ? GROUNDED_STEP_HEIGHT : AIRBORNE_STEP_HEIGHT);
             if (stepped != null) {
                 collided = stepped;
-                rise = wasGrounded && (!fast || Powerslide.active) ? stepped.y : 0;
+                rise = wasGrounded && (!fast || powerslide.active()) ? stepped.y : 0;
             }
         }
 

@@ -5,6 +5,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidType;
 
+import static com.nadia.utm.behavior.parkour.States.powerslide;
+
 public final class Swim {
     public static final double SPEED = 24 * Actor.SCALE;
     private static final double RESPONSE = 2;
@@ -22,7 +24,7 @@ public final class Swim {
         active = !fluid.isAir()
                 && !player.isPassenger()
                 && !Actor.physicsDisabled()
-                && !Powerslide.active
+                && !powerslide.active()
                 && !Gear.GRAPPLER.swinging();
 
         if (active) {

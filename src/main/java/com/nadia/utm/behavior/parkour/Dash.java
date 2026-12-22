@@ -2,6 +2,8 @@ package com.nadia.utm.behavior.parkour;
 
 import net.minecraft.client.Minecraft;
 
+import static com.nadia.utm.behavior.parkour.States.powerslide;
+
 public final class Dash {
     public static final double LENGTH = 2;
     public static final double CHARGE_TIME = 0.5;
@@ -68,7 +70,7 @@ public final class Dash {
                 || Climb.active
                 || Climb.vaultActive
                 || Swim.active
-                || Powerslide.active
+                || powerslide.active()
                 || Dropdown.did;
 
         if (groundish && (Swim.active || Actor.localInputVector.length() > 0) && !active) {
@@ -168,7 +170,7 @@ public final class Dash {
         Actor.setVelocity(Actor.velocity.scale(Settings.afterboostMultiplier));
         if (Swim.active) Swim.push(Minecraft.getInstance().player);
 
-        if (Powerslide.active && Settings.powerslideDashEnabled) {
+        if (powerslide.active() && Settings.powerslideDashEnabled) {
             Powerslide.velocity = Powerslide.velocity.scale(Settings.afterboostMultiplier);
             Powerslide.entrySpeed *= Settings.afterboostMultiplier;
         }

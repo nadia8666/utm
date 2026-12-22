@@ -4,6 +4,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import static com.nadia.utm.behavior.parkour.States.powerslide;
+
 public final class Crouch {
     public static final double LOW_CEILING_CRAWL_TIME = 2;
     private static final double FALL_EPSILON = 1.0E-7;
@@ -25,22 +27,22 @@ public final class Crouch {
                 || player.isPassenger();
         boolean cramped = !canStand(player);
 
-        lowCeilingTime = Powerslide.active && cramped ? lowCeilingTime + Sim.TICK_DELTA : 0;
+        lowCeilingTime = powerslide.active() && cramped ? lowCeilingTime + Sim.TICK_DELTA : 0;
 
         boolean gapAhead = gapAhead(player);
-        boolean slideCrawl = Powerslide.active && (down || lowCeilingTime > LOW_CEILING_CRAWL_TIME);
+        boolean slideCrawl = powerslide.active() && (down || lowCeilingTime > LOW_CEILING_CRAWL_TIME);
         boolean gapCrawl = active && !crawling && gapAhead;
         boolean starting = !blocked && (slideCrawl || gapCrawl);
 
         if (starting) {
-            if (Powerslide.active) Powerslide.endForCrawl();
+            if (powerslide.active()) powerslide.end();
             autoCrawl = gapCrawl && !slideCrawl;
         }
 
         boolean returnToCrouch = autoCrawl && !gapAhead && fits(player, player.position(), Stance.CROUCH_HEIGHT);
         boolean keep = crawling && (down || cramped) && !returnToCrouch;
         crawling = !blocked && (starting || keep);
-        active = !blocked && !crawling && !Powerslide.active && (down || active && cramped);
+        active = !blocked && !crawling && !powerslide.active() && (down || active && cramped);
 
         player.input.shiftKeyDown = edgeProtected();
         player.setShiftKeyDown(edgeProtected());

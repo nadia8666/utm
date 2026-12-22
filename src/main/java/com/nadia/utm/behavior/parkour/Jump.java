@@ -5,6 +5,8 @@ import com.nadia.utm.client.animation.AnimationList;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
+import static com.nadia.utm.behavior.parkour.States.powerslide;
+
 public final class Jump {
     public static final double S = Actor.SCALE;
     public static final double LEAP_MULTIPLIER = 1 / 0.725;
@@ -123,14 +125,14 @@ public final class Jump {
         double targetMagnitude = Math.max(newSpeed * horizMultiplier, horizontalSpeed);
         target = Actor.unit(target).scale(targetMagnitude);
 
-        if (Powerslide.active) {
+        if (powerslide.active()) {
             Vec3 slideVelocity = Powerslide.velocity;
             Vec3 slideDir = Actor.unit(slideVelocity);
             Vec3 targetDir = inputting ? clampWithinCone(Actor.unit(Actor.inputVector), slideDir) : slideDir;
             if (targetDir.lengthSqr() == 0) targetDir = slideDir;
 
             target = targetDir.scale((false && isLongJump) ? Math.max(target.length(), Powerslide.entrySpeed) : Powerslide.entrySpeed);
-            Powerslide.stop();
+            powerslide.stop();
         }
 
         if (Dropdown.active) {

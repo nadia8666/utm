@@ -4,6 +4,8 @@ import com.nadia.utm.config.utmClientConfig;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
+import static com.nadia.utm.behavior.parkour.States.powerslide;
+
 public final class Queries {
     public static final double S = Actor.SCALE;
 
@@ -322,8 +324,8 @@ public final class Queries {
             case MANTLE -> Climb.startMantle(p, r.dir(), r.speed(), r.args(), r.hit());
             case VAULT -> Climb.startVault(p, r.speed(), r.hit(), r.dir());
             case POWERSLIDE -> {
-                boolean started = Powerslide.start(p);
-                if (!started && r.flag() && !Powerslide.active && !Actor.coiling && !Actor.parkourIs()) Coil.coil();
+                boolean started = powerslide.start(p);
+                if (!started && r.flag() && !powerslide.active() && !Actor.coiling && !Actor.parkourIs()) Coil.coil();
             }
             case COIL -> Coil.coil();
             case WALLKICK -> Wallkick.perform(r.dir());

@@ -7,6 +7,8 @@ import com.nadia.utm.config.utmClientConfig;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
+import static com.nadia.utm.behavior.parkour.States.powerslide;
+
 public final class Wallrun {
     public static final double S = Actor.SCALE;
     public static final double FPS = 120;
@@ -230,7 +232,7 @@ public final class Wallrun {
     private static void restoreGroundedState(LocalPlayer p) {
         p.setOnGround(true);
         Physics.grounded = true;
-        if (Powerslide.active) Actor.state = Actor.State.SLIDING;
+        if (powerslide.active()) Actor.state = Actor.State.SLIDING;
         else Actor.state = Actor.flat(Actor.velocity).lengthSqr() > 1.0E-6
                 ? Actor.State.RUNNING
                 : Actor.State.IDLE;

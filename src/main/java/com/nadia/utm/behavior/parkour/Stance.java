@@ -8,6 +8,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import static com.nadia.utm.behavior.parkour.States.powerslide;
+
 public final class Stance {
     public enum Kind {NONE, CROUCH, CRAWL, SWIM}
 
@@ -18,7 +20,7 @@ public final class Stance {
     private static double sent = 0;
 
     public static double height() {
-        if (Powerslide.active) return 0;
+        if (powerslide.active()) return 0;
         if (Crouch.crawling || Swim.active) return LOW_HEIGHT;
         return Crouch.active ? CROUCH_HEIGHT : 0;
     }

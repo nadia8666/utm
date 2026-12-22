@@ -7,23 +7,28 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public final class Powerslide {
+import static com.nadia.utm.behavior.parkour.States.powerslide;
+
+public final class Powerslide extends MovementState {
     public static final double S = Actor.SCALE;
     public static final double COOLDOWN = 1;
     public static final double FRICTION_FACTOR = 2;
     public static final double FRICTIONLESS_WINDOW = 0.2;
     public static final double MIN_SPEED = 8 * S;
 
-    public static boolean active = false;
     public static Vec3 velocity = Vec3.ZERO;
     public static double last = 0;
     public static double entrySpeed = 0;
 
     private static double lastPowerslide = 0;
 
-    public static void reset() {
-        boolean wasActive = active;
-        active = false;
+    Powerslide() {
+    }
+
+    @Override
+    public void reset() {
+        boolean wasActive = active();
+        discard();
         velocity = Vec3.ZERO;
         last = 0;
         entrySpeed = 0;
@@ -31,20 +36,14 @@ public final class Powerslide {
         refreshHitbox();
     }
 
-    public static void stop() {
-        stop(false);
+    @Override
+    protected boolean canExit() {
+        return Actor.bound == null || !blockedAbove(Actor.bound);
     }
 
-    public static void endForCrawl() {
-        stop(true);
-    }
-
-    private static void stop(boolean allowBlocked) {
-        if (!active) return;
-        if (!allowBlocked && Actor.bound != null && blockedAbove(Actor.bound)) return;
-
+    @Override
+    protected void exit() {
         last = Sim.time;
-        active = false;
         syncServerHitbox(false);
         refreshHitbox();
 
@@ -53,11 +52,14 @@ public final class Powerslide {
         AnimationList.POWERSLIDE.safeStop(0.15f);
     }
 
-    public static boolean start(LocalPlayer p) {
-        double now = Sim.time;
+    @Override
+    protected boolean canEnter(LocalPlayer p) {
+        return (Actor.ground || Actor.withinCoyote()) && !Actor.frozen() && !Crouch.crawling && Sim.time - last > COOLDOWN;
+    }
 
-        if (!((Actor.ground || Actor.withinCoyote()) && !Actor.frozen() && !active && !Crouch.crawling && now - last > COOLDOWN))
-            return false;
+    @Override
+    protected void enter(LocalPlayer p) {
+        double now = Sim.time;
 
         if (Actor.flat(Actor.velocity).length() <= 0) {
             Actor.setVelocity(Actor.velocity.add(Actor.rootLook(p)));
@@ -70,7 +72,6 @@ public final class Powerslide {
         vel = new Vec3(vel.x, Math.max(0, vel.y), vel.z);
 
         lastPowerslide = now;
-        active = true;
         p.refreshDimensions();
         syncServerHitbox(true);
         entrySpeed = vel.length();
@@ -78,8 +79,6 @@ public final class Powerslide {
         AnimationList.POWERSLIDE_IN.play(0.1f);
         Sounds.play("slide");
         last = now;
-
-        return true;
     }
 
     static boolean blockedAbove(LocalPlayer player) {
@@ -132,7 +131,7 @@ public final class Powerslide {
 
             Dropdown.powerslideEntry = true;
             Dropdown.powerslideSpeed = entrySpeed;
-            stop(true);
+            powerslide.end();
             Dropdown.start(p, dropPos, look);
             return true;
         }
@@ -140,14 +139,13 @@ public final class Powerslide {
         return false;
     }
 
-    public static void step(LocalPlayer p) {
-        if (!active) {
-            if (Actor.air && !Actor.withinCoyote())
-                last = 0;
-            return;
-        }
-        ;
+    @Override
+    protected void idle(LocalPlayer p) {
+        if (Actor.air && !Actor.withinCoyote()) last = 0;
+    }
 
+    @Override
+    protected void update(LocalPlayer p) {
         double delta = Sim.TICK_DELTA;
         double now = Sim.time;
 
