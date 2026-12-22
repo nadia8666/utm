@@ -54,6 +54,8 @@ public class utmItemModelProvider extends ItemModelProvider {
                     basicItem(c.ITEM().get());
                 if (tag.equals("handheld"))
                     handheldItem(c.ITEM().get());
+                if (tag.equals("handheld_swap"))
+                    handheld_swap(c.ITEM().get());
                 if (tag.equals("disc"))
                     musicDisc(c.ITEM().get());
                 if (tag.equals("trimmable"))
@@ -68,10 +70,22 @@ public class utmItemModelProvider extends ItemModelProvider {
                 .texture("layer0", ResourceLocation.fromNamespaceAndPath(item.getNamespace(), "item/" + item.getPath()));
     }
 
+
+
     public void musicDisc(Item item) {
         musicDisc(Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(item)));
     }
 
+
+    public void handheld_swap(ResourceLocation item) {
+        getBuilder(item.toString())
+                .parent(new ModelFile.UncheckedModelFile("utm:item/handheld_swap"))
+                .texture("layer0", ResourceLocation.fromNamespaceAndPath(item.getNamespace(), "item/" + item.getPath()));
+    }
+
+    public void handheld_swap(Item item) {
+        handheld_swap(Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(item)));
+    }
 
     private void trimmedArmorItem(DeferredItem<ArmorItem> itemDeferredItem) {
         final String MOD_ID = "utm"; // Change this to your mod id

@@ -97,6 +97,11 @@ public class utmItemContainer<I extends Item> {
         return this;
     }
 
+    public utmItemContainer<I> handheld_swap() {
+        getForDatagen().add("handheld_swap");
+        return this;
+    }
+
     /**
      * datagen to music disc shape
      *

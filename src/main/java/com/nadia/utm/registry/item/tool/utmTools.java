@@ -21,6 +21,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -236,7 +237,7 @@ public class utmTools {
     public static final utmItemContainer<AridSlingshotItem> ARID_SLINGSHOT = register("arid_slingshot", () -> {
                 return new AridSlingshotItem(new Item.Properties().rarity(Rarity.RARE).stacksTo(1).durability(5000));
             } //figure out why Shooting upwards is baad
-    ).tags(Tags.Items.ENCHANTABLES, utmTags.ITEM.ADD_MULTISHOT, utmTags.ITEM.ADD_POWER, utmTags.ITEM.ADD_FLAME).handheld();
+    ).tags(Tags.Items.ENCHANTABLES, utmTags.ITEM.ADD_MULTISHOT, utmTags.ITEM.ADD_POWER, utmTags.ITEM.ADD_FLAME).handheld_swap();
 
     public static final utmItemContainer<BatItem> ARID_BAT = register("arid_bat", () -> {
                 Tier tier = utmToolBuilder.buildTier(
@@ -325,34 +326,33 @@ public class utmTools {
     public static final utmItemContainer<StoneSlingshotItem> quint_sling = register("quint_sling", () -> {
                 return new StoneSlingshotItem(new Item.Properties().stacksTo(1).durability(5));
             } //figure out why Shooting upwards is baad
-    ).handheld();
+    ).handheld_swap();
     public static final utmItemContainer<StoneSlingshotItem> dec_sling = register("dec_sling", () -> {
                 return new StoneSlingshotItem(new Item.Properties().stacksTo(1).durability(10));
             } //figure out why Shooting upwards is baad
-    ).handheld();
+    ).handheld_swap();
     public static final utmItemContainer<StoneSlingshotItem> vigint_sling = register("vigint_sling", () -> {
                 return new StoneSlingshotItem(new Item.Properties().stacksTo(1).durability(20));
             } //figure out why Shooting upwards is baad
-    ).handheld();
+    ).handheld_swap();
     public static final utmItemContainer<StoneSlingshotItem> quadraginti_sling = register("quadraginti_sling", () -> {
                 return new StoneSlingshotItem(new Item.Properties().stacksTo(1).durability(40));
             } //figure out why Shooting upwards is baad
-    ).handheld();
+    ).handheld_swap();
     public static final utmItemContainer<StoneSlingshotItem> octoginti_sling = register("octoginti_sling", () -> {
                 return new StoneSlingshotItem(new Item.Properties().stacksTo(1).durability(80));
             } //figure out why Shooting upwards is baad
-    ).handheld().tags(utmTags.ITEM.ADD_POWER);
-
+    ).handheld_swap().tags(utmTags.ITEM.ADD_POWER);
 
     public static final utmItemContainer<StoneSlingshotItem> SLINGSHOT = register("slingshot", () -> {
                 return new StoneSlingshotItem(new Item.Properties().stacksTo(1).durability(256));
             } //figure out why Shooting upwards is baad
-    ).tags(Tags.Items.ENCHANTABLES, utmTags.ITEM.ADD_MULTISHOT, utmTags.ITEM.ADD_POWER, ItemTags.DURABILITY_ENCHANTABLE, utmTags.ITEM.ADD_FLAME).handheld();
+    ).tags(Tags.Items.ENCHANTABLES, utmTags.ITEM.ADD_MULTISHOT, utmTags.ITEM.ADD_POWER, ItemTags.DURABILITY_ENCHANTABLE, utmTags.ITEM.ADD_FLAME).handheld_swap();
 
     public static final utmItemContainer<AntiSlingshotItem> ANTI_SLINGSHOT = register("anti_slingshot", () -> {
                 return new AntiSlingshotItem(new Item.Properties().rarity(utmRarities.MYSTIC.getValue()).stacksTo(1).durability(512));
             } //figure out why Shooting upwards is baad
-    ).tags(Tags.Items.ENCHANTABLES, utmTags.ITEM.ADD_MULTISHOT, utmTags.ITEM.ADD_POWER, ItemTags.DURABILITY_ENCHANTABLE, utmTags.ITEM.ADD_FLAME).handheld();
+    ).tags(Tags.Items.ENCHANTABLES, utmTags.ITEM.ADD_MULTISHOT, utmTags.ITEM.ADD_POWER, ItemTags.DURABILITY_ENCHANTABLE, utmTags.ITEM.ADD_FLAME).handheld_swap();
 
 
 
@@ -460,7 +460,10 @@ public class utmTools {
     ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.SWORD_ENCHANTABLE).handheld();
 
     //armor
-
+    public static final utmItemContainer<ShieldItem> glass_shield = register("glass_shield", () -> {
+                return new ShieldItem(new Item.Properties().stacksTo(1).durability(169));
+            }
+    ).tags(ItemTags.DURABILITY_ENCHANTABLE);
     //ArmorItem.Type.HELMET.getDurability(factor)
     public static final utmItemContainer<ArmorItem> MEGA_HELMET = register("mega_helmet", () -> new ArmorItem(MEGA_ARMOR_MATERIAL, ArmorItem.Type.HELMET,
             new Item.Properties().durability(10).rarity(utmRarities.MYSTIC.getValue()))).tags(Tags.Items.ENCHANTABLES, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.ARMOR_ENCHANTABLE, ItemTags.HEAD_ARMOR, ItemTags.HEAD_ARMOR_ENCHANTABLE, ItemTags.TRIMMABLE_ARMOR).trimmable();
