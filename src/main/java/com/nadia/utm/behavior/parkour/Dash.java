@@ -10,7 +10,6 @@ public final class Dash {
     public static final double CHARGE_TIME = 0.5;
     public static final double COOLDOWN = 1;
     public static final double SWIM_CHARGE_TIME = 0.35;
-    public static final double SWIM_COOLDOWN = 0.15;
     public static final double AIR_COOLDOWN = 0.5;
     public static final double WALLBOOST_COOLDOWN = 0.5;
     public static final double WALLKICK_WINDOW = 0.2;
@@ -96,8 +95,8 @@ public final class Dash {
         double now = Sim.time;
         boolean held = Binds.isDown(Binds.Bind.DASH);
 
-        if (pending == Pending.GROUND) {
-            if (now - lastRelease < cooldown() && held) return;
+        if (pending == Pending.GROUND || swim.active()) {
+            if (!swim.active() && now - lastRelease < cooldown() && held) return;
 
             pending = Pending.NONE;
             if (epoch != pendingEpoch) return;
@@ -107,9 +106,8 @@ public final class Dash {
                 active = true;
                 lastUse = now;
 
-                if (Actor.sliding) {
+                if (Actor.sliding)
                     Sounds.play("roll");
-                }
             }
         } else {
             if (now - lastAirUse < currentAirCooldown && held) return;
@@ -141,6 +139,12 @@ public final class Dash {
     public static void release(boolean automatic) {
         double now = Sim.time;
 
+        if (active && automatic && swim.active() && afterboosted) {
+            active = false;
+            lastRelease = now;
+            return;
+        }
+
         if (active && (!afterboosted || automatic)) {
             active = false;
             lastRelease = now;
@@ -153,7 +157,7 @@ public final class Dash {
                 duration = Math.min(duration, charge);
                 double range = (duration - charge * AFTERBOOST_MIN_PERCENT) / (charge - charge * AFTERBOOST_MIN_PERCENT);
                 double eased = 1 - Math.cos(range * Math.PI / 2);
-                afterboostTargetWindow = MIN_AFTERBOOST_WINDOW + (AFTERBOOST_WINDOW - MIN_AFTERBOOST_WINDOW) * eased;
+                afterboostTargetWindow = swim.active() ? AFTERBOOST_WINDOW : MIN_AFTERBOOST_WINDOW + (AFTERBOOST_WINDOW - MIN_AFTERBOOST_WINDOW) * eased;
             }
         }
 
@@ -170,7 +174,8 @@ public final class Dash {
         lastUse = Sim.time;
 
         Actor.setVelocity(Actor.velocity.scale(Settings.afterboostMultiplier));
-        if (swim.active()) Swim.push(Minecraft.getInstance().player);
+        if (swim.active())
+            Swim.push(Minecraft.getInstance().player);
 
         if (powerslide.active() && Settings.powerslideDashEnabled) {
             Powerslide.velocity = Powerslide.velocity.scale(Settings.afterboostMultiplier);
@@ -183,6 +188,6 @@ public final class Dash {
     }
 
     public static double cooldown() {
-        return swim.active() ? SWIM_COOLDOWN : COOLDOWN;
+        return COOLDOWN;
     }
 }

@@ -202,21 +202,24 @@ public class HUD {
         }
 
         // dash
-        double dashRefillTime = !Dash.active ? Sim.time - Dash.lastRelease : 0;
+        double dashRefillTime = (!Dash.active && !swim.active()) ? Sim.time - Dash.lastRelease : 0;
         boolean drawDashFill = Dash.active || Dash.afterboostTrying;
         boolean drawDash = drawDashFill || (dashRefillTime > 0 && dashRefillTime < Dash.cooldown());
 
         int dashBarHeight = guiGraphics.guiHeight() - 22 - 35;
 
         if (Dash.afterboostTrying || (Dash.afterboosted && Dash.active)) {
-            int didnumber = (int) (Math.clamp(Dash.afterboostTrying ? 1 : (1 - (Sim.time - Dash.lastUse)/0.2f) ,0,1)*27);
+            int afterboostScale = (int) ((!Dash.active ? 1f : 1 - Math.clamp((Sim.now() - Dash.lastUse) / 0.2, 0, 1f)) * 27f);
             drawHalf(guiGraphics, AFTERBOOST_DASH_BAR, centerX, dashBarHeight, false);
-            drawHalfScaled(guiGraphics, AFTERBOOST_DASH_FILL, centerX, dashBarHeight, false, didnumber);
-            draw(guiGraphics, AFTERBOOST_DASH_CAP, centerX + didnumber, dashBarHeight - 1, false, false, 1, 1);
-            draw(guiGraphics, AFTERBOOST_DASH_CAP, centerX - didnumber - AFTERBOOST_DASH_CAP.width, dashBarHeight - 1, true, false, 1, 1);
+            drawHalfScaled(guiGraphics, AFTERBOOST_DASH_FILL, centerX, dashBarHeight, false, afterboostScale);
+
+            if (afterboostScale > 0) {
+                draw(guiGraphics, AFTERBOOST_DASH_CAP, centerX + afterboostScale, dashBarHeight - 1, false, false, 1, 1);
+                draw(guiGraphics, AFTERBOOST_DASH_CAP, centerX - afterboostScale - AFTERBOOST_DASH_CAP.width, dashBarHeight - 1, true, false, 1, 1);
+            }
         } else if (drawDash) {
             int dashWidth = (int) (30f * Dash.alpha()) - 3;
-            int dashRechargeWidth = (int) (30f * Math.clamp(dashRefillTime / Dash.cooldown(), 0, 1)) - 3;
+            int dashRechargeWidth = swim.active() ? 0 : (int) (30f * Math.clamp(dashRefillTime / Dash.cooldown(), 0, 1)) - 3;
             boolean dashRefilling = dashRechargeWidth > 0;
             boolean swimming = swim.active();
             drawHalf(guiGraphics, swimming ? WATER_DASH_BAR : DASH_BAR, centerX, dashBarHeight, false);
