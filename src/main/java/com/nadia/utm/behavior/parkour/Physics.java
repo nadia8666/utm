@@ -21,7 +21,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.nadia.utm.behavior.parkour.States.powerslide;
+import static com.nadia.utm.behavior.parkour.States.*;
 
 public final class Physics {
     public interface BounceListener {
@@ -283,7 +283,7 @@ public final class Physics {
 
         AABB box = player.getBoundingBox();
         Vec3 collided = collide(player, box, intended);
-        if (Climb.vaultActive && Cast.passableAhead(player.position(), intended)) {
+        if (vault.active() && Cast.passableAhead(player.position(), intended)) {
             collided = new Vec3(intended.x, collided.y, intended.z);
         }
         double rise = 0;
@@ -377,14 +377,14 @@ public final class Physics {
         boolean bubbled = column.is(Blocks.BUBBLE_COLUMN);
 
         boolean swinging = Gear.GRAPPLER.swinging();
-        if (!bubbled && !Swim.active)
+        if (!bubbled && !swim.active())
             working = working.subtract(0, Actor.gravity * (swinging ? Grappler.SWING_GRAVITY : 1) * delta, 0);
 
         // ground
         grounded = isGrounded(player);
         if (grounded) {
             lastGroundedTime = Sim.time;
-            if (working.y <= 0 && !bubbled && !Swim.active)
+            if (working.y <= 0 && !bubbled && !swim.active())
                 working = working.with(Axis.Y, contraptionSupported() ? 0 : -Actor.gravity * delta);
         } else {
             lastUngroundedTime = Sim.time;
@@ -401,10 +401,10 @@ public final class Physics {
             working = working.with(Axis.Y, y);
         }
 
-        if (Swim.active) working = Swim.modifyVelocity(player, working, delta);
+        if (swim.active()) working = Swim.modifyVelocity(player, working, delta);
 
         // drag
-        if (!Swim.active && working.length() > 0 && (!grounded || Sim.time - lastUngroundedTime > BUNNY_HOP_WINDOW)) {
+        if (!swim.active() && working.length() > 0 && (!grounded || Sim.time - lastUngroundedTime > BUNNY_HOP_WINDOW)) {
             double drag = grounded ? Actor.groundedDrag : Actor.airDrag;
             if (swinging) drag *= Grappler.SWING_DRAG;
 
@@ -421,7 +421,7 @@ public final class Physics {
         if (horizontal.length() > Actor.walkSpeed)
             angledInfluence = Math.min(1 - horizontal.normalize().dot(goal), 1);
 
-        if (goal.lengthSqr() > 0 && !swinging && !Swim.active) {
+        if (goal.lengthSqr() > 0 && !swinging && !swim.active()) {
             Vec3 dir = goal.normalize().scale(Actor.walkSpeed * Actor.inputScale);
             double speed = Math.min(delta * RAW_INFLUENCE_FACTOR * influence * angledInfluence, 1);
 
@@ -458,7 +458,7 @@ public final class Physics {
         moveGrounded = moved.onGround();
         Vec3 request = moved.onGround() && moved.displacement().y <= 0 ? moved.displacement().add(0, -STICK_PROBE, 0) : moved.displacement();
         try {
-            player.noPhysics = wasNoPhysics || Climb.vaultActive && Cast.passableAhead(player.position(), intended);
+            player.noPhysics = wasNoPhysics || vault.active() && Cast.passableAhead(player.position(), intended);
             player.move(MoverType.SELF, request);
         } finally {
             player.noPhysics = wasNoPhysics;

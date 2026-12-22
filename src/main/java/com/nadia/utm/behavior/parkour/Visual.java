@@ -8,6 +8,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import static com.nadia.utm.behavior.parkour.States.powerslide;
+import static com.nadia.utm.behavior.parkour.States.wallrun;
 
 public final class Visual {
     private static final float BOB_LERP = 0.5f;
@@ -100,7 +101,7 @@ public final class Visual {
     private static boolean bodyLocked() {
         return Minecraft.getInstance().options.getCameraType().isFirstPerson()
                 && !powerslide.active()
-                && !Wallrun.active;
+                && !wallrun.active();
     }
 
     private static boolean lowGapAhead(LocalPlayer player) {
@@ -126,7 +127,7 @@ public final class Visual {
     private static float targetBodyYaw(LocalPlayer player) {
         Vec3 direction = null;
         if (powerslide.active()) direction = Powerslide.velocity;
-        else if (Wallrun.active) direction = Wallrun.facing();
+        else if (wallrun.active()) direction = Wallrun.facing();
 
         if (direction == null) return player.getYRot();
         direction = Actor.flat(direction);

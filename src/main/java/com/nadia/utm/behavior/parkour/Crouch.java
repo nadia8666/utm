@@ -5,6 +5,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import static com.nadia.utm.behavior.parkour.States.powerslide;
+import static com.nadia.utm.behavior.parkour.States.swim;
 
 public final class Crouch {
     public static final double LOW_CEILING_CRAWL_TIME = 2;
@@ -21,7 +22,7 @@ public final class Crouch {
 
     public static void update(LocalPlayer player) {
         boolean down = Binds.isDown(Binds.Bind.CROUCH);
-        boolean blocked = Swim.active
+        boolean blocked = swim.active()
                 || Actor.physicsDisabled()
                 || Actor.frozen()
                 || player.isPassenger();

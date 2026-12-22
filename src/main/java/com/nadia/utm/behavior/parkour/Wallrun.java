@@ -7,9 +7,9 @@ import com.nadia.utm.config.utmClientConfig;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
-import static com.nadia.utm.behavior.parkour.States.powerslide;
+import static com.nadia.utm.behavior.parkour.States.*;
 
-public final class Wallrun {
+public final class Wallrun extends MovementState {
     public static final double S = Actor.SCALE;
     public static final double FPS = 120;
     public static final double HORIZONTAL_GRAVITY = 20 * S;
@@ -36,7 +36,6 @@ public final class Wallrun {
     public static final double WALL_SKIN = 0.03;
     public static final double BLOCK_EPSILON = 1.0E-4;
 
-    public static boolean active = false;
     public static boolean lateral = false;
     public static boolean vertical = false;
     public static boolean left = false;
@@ -76,8 +75,12 @@ public final class Wallrun {
     private static boolean stepLeft = false;
     private static int totalSteps = 0;
 
-    public static void reset() {
-        active = false;
+    Wallrun() {
+    }
+
+    @Override
+    public void reset() {
+        discard();
         pushBoosted = false;
         scheduledJumpAt = -1;
         stepLeft = false;
@@ -88,7 +91,7 @@ public final class Wallrun {
     }
 
     public static void resetNormal() {
-        if (active) return;
+        if (wallrun.active()) return;
 
         normal = Vec3.ZERO;
         lastRunNormal = Vec3.ZERO;
@@ -135,7 +138,9 @@ public final class Wallrun {
         return enoughAmmo && aboveFall && (Dash.airActive || withinGrace) && withinAngle && differentWall;
     }
 
-    public static void start(LocalPlayer p, boolean isLateral, Vec3 wallPos, Vec3 wallNormal, boolean isLeft) {
+    public void start(LocalPlayer p, boolean isLateral, Vec3 wallPos, Vec3 wallNormal, boolean isLeft) {
+        if (!claim()) return;
+
         double now = Sim.time;
         lastUngroundStart = now;
 
@@ -163,7 +168,6 @@ public final class Wallrun {
         startPos = Actor.rootPos(p);
         targetRoot = wallPos.add(wallNormal.scale(2 * S));
 
-        active = true;
         pos = wallPos;
         normal = wallNormal;
         start = now;
@@ -252,15 +256,15 @@ public final class Wallrun {
         anim.play(0.05f);
     }
 
-    public static void end(LocalPlayer p) {
+    @Override
+    protected void exit() {
         Vec3 rotated = fromLocal(normal, velX, velY);
         Actor.setVelocity(rotated);
-        active = false;
         stopWallrunAnimations();
     }
 
     public static void wallJump(LocalPlayer p, Vec3 jumpNormal, String jumpType, Double overrideSpeedAlpha, Vec3 toAdd) {
-        end(p);
+        wallrun.end();
         Sounds.jump(Actor.velocity.y);
         Actor.lastLandedTick = 0;
         Queries.lastMoveTick = Sim.time;
@@ -337,15 +341,24 @@ public final class Wallrun {
         return clearance;
     }
 
-    public static void step(LocalPlayer p) {
-        double now = Sim.time;
-
-        if (scheduledJumpAt >= 0 && now >= scheduledJumpAt) {
+    private static void runScheduledJump(LocalPlayer p) {
+        if (scheduledJumpAt >= 0 && Sim.time >= scheduledJumpAt) {
             scheduledJumpAt = -1;
             Jump.jump(p);
         }
+    }
 
-        if (!active || normal.lengthSqr() == 0) return;
+    @Override
+    protected void idle(LocalPlayer p) {
+        runScheduledJump(p);
+    }
+
+    @Override
+    protected void update(LocalPlayer p) {
+        double now = Sim.time;
+        runScheduledJump(p);
+
+        if (!active() || normal.lengthSqr() == 0) return;
 
         double delta = Sim.TICK_DELTA;
         double marginBack = 3 * S;
@@ -623,8 +636,8 @@ public final class Wallrun {
 
                 if (args != null) {
                     if (canAutoClimb) {
-                        end(p);
-                        Climb.start(p, args, null, null);
+                        wallrun.end();
+                        climb.start(p, args, null, null);
                         return;
                     }
 
@@ -635,7 +648,7 @@ public final class Wallrun {
 
             pos = pos.add(fromLocal(normal, nextX, nextY));
 
-            if (Binds.sticky(Binds.Bind.DOWNMOVE) && Binds.isDown(Binds.Bind.DOWNMOVE)) end(p);
+            if (Binds.sticky(Binds.Bind.DOWNMOVE) && Binds.isDown(Binds.Bind.DOWNMOVE)) wallrun.end();
         } else if (toWallboost) {
             boolean success = Settings.wallboostNoConcession
                     ? p.getLookAngle().y >= Settings.wallboostMinPitch
@@ -648,7 +661,7 @@ public final class Wallrun {
 
                 if (!Binds.isDown(Binds.Bind.DASH)) Dash.release(false);
             } else {
-                end(p);
+                wallrun.end();
                 Dash.release(true);
                 AnimationList.BOOSTFAIL.play(0.05f);
                 if (groundContact) restoreGroundedState(p);
@@ -661,7 +674,7 @@ public final class Wallrun {
             if (autoPogo || (!utmClientConfig.HOLD_TO_WALL_RUN.get() && Settings.autoPogoEnabled && fake))
                 scheduledJumpAt = now + 0.025;
         } else {
-            end(p);
+            wallrun.end();
             if (groundContact) restoreGroundedState(p);
         }
     }

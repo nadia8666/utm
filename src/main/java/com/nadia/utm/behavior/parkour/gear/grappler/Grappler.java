@@ -33,6 +33,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static com.nadia.utm.behavior.parkour.States.swing;
+
 public class Grappler extends Gear {
     private enum Phase {IDLE, THROWING, SWINGING, RECOVERING}
 
@@ -202,7 +204,7 @@ public class Grappler extends Gear {
             }
             case SWINGING -> {
                 swingTime += delta;
-                if (target.removed() || !Binds.isDown(Binds.Bind.GEAR) || Binds.sticky(Binds.Bind.UPMOVE) || Actor.parkourIs() || !isEquipped())
+                if (target.removed() || !Binds.isDown(Binds.Bind.GEAR) || Binds.sticky(Binds.Bind.UPMOVE) || Actor.parkourIs() || !isEquipped() || !swing.active())
                     release(bound);
             }
             case RECOVERING -> {
@@ -222,6 +224,7 @@ public class Grappler extends Gear {
         sync(RopePayload.State.SWING, 0);
         AnimationList.GRAPPLE_SWING.safePlay();
         AnimationList.GRAPPLE_PULL_SWING.safePlay();
+        if (!swing.start()) release(player);
     }
 
     private void release(LivingEntity player) {

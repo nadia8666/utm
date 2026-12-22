@@ -4,7 +4,7 @@ import com.nadia.utm.client.animation.AnimationList;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
-public final class Dropdown {
+public final class Dropdown extends MovementState {
     public static final double S = Actor.SCALE;
     public static final boolean ENABLED = true;
     public static final double DURATION = 0.5;
@@ -12,7 +12,6 @@ public final class Dropdown {
 
     private enum Phase {SLIDE, FALL}
 
-    public static boolean active = false;
     public static boolean did = false;
     public static boolean powerslideEntry = false;
     public static double powerslideSpeed = 0;
@@ -26,27 +25,33 @@ public final class Dropdown {
     private static double start = 0;
     private static double fallStart = 0;
 
-    public static void reset() {
-        active = false;
+    Dropdown() {
+    }
+
+    @Override
+    public void reset() {
+        discard();
         did = false;
         powerslideEntry = false;
         Physics.disableGrounding = false;
     }
 
-    public static void stop(boolean stopAnim) {
+    public void stop(boolean stopAnim) {
         if (stopAnim) AnimationList.DROPDOWN.safeStop();
+        end();
+    }
 
+    @Override
+    protected void exit() {
         Physics.disableGrounding = false;
-        active = false;
         did = false;
         powerslideEntry = false;
     }
 
-    public static void start(LocalPlayer p, Vec3 pos, Vec3 look) {
-        if (!ENABLED) return;
+    public void start(LocalPlayer p, Vec3 pos, Vec3 look) {
+        if (!ENABLED || !claim()) return;
 
         entryHSpeed = Actor.flat(Actor.velocity);
-        active = true;
         dir = look;
         dropPos = pos;
         start = Sim.time;
@@ -60,9 +65,8 @@ public final class Dropdown {
         did = true;
     }
 
-    public static void step(LocalPlayer p) {
-        if (!active) return;
-
+    @Override
+    protected void update(LocalPlayer p) {
         double now = Sim.time;
 
         if (Actor.velocity.y > 10 * S) {

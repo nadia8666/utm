@@ -19,7 +19,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import java.util.HashSet;
 import java.util.Set;
 
-import static com.nadia.utm.behavior.parkour.States.powerslide;
+import static com.nadia.utm.behavior.parkour.States.*;
 
 @ForceLoad(dist = Dist.CLIENT)
 @OnlyIn(Dist.CLIENT)
@@ -254,7 +254,7 @@ public final class Actor {
     }
 
     public static boolean parkourIs() {
-        return Wallrun.active || Climb.active || Climb.vaultActive;
+        return wallrun.active() || climb.active() || vault.active();
     }
 
     public static void resetAmmo() {
@@ -307,7 +307,7 @@ public final class Actor {
     }
 
     public static boolean physicsDisabled() {
-        return Wallrun.active || Climb.active || Climb.barrierVault;
+        return wallrun.active() || climb.active() || Climb.barrierVault;
     }
 
     private static boolean falseGround(LocalPlayer p, Vec3 previous, Vec3 current, Vec3 look) {
@@ -346,7 +346,7 @@ public final class Actor {
 
         lastVelocity = velocity;
         velocity = bodyVelocity;
-        Swim.update(p);
+        swim.refresh(p);
         Crouch.update(p);
         Stance.update(p);
 
@@ -360,7 +360,7 @@ public final class Actor {
 
         lastAir = air;
         ground = groundState(state);
-        air = !(ground || Climb.active);
+        air = !(ground || climb.active());
         sliding = state == State.SLIDING;
         inputVector = moveInput;
         if (air) airVelocity = velocity;
@@ -461,7 +461,7 @@ public final class Actor {
             if (wallkickDid && Dash.afterboosted && Dash.active) Dash.lastUse = now;
         }
 
-        boolean clutching = Wallrun.active && Wallrun.vertical && Wallrun.wallboostAttempt;
+        boolean clutching = wallrun.active() && Wallrun.vertical && Wallrun.wallboostAttempt;
         if (Dash.active) {
             if (now - Dash.lastUse > Dash.LENGTH || (Dash.afterboosted && now - Dash.lastUse > Dash.AFTERBOOST_DURATION))
                 Dash.release(true);
@@ -470,11 +470,11 @@ public final class Actor {
         }
 
         Vec3 rootLook = rootLook(p);
-        if (frozen() || Climb.active || Wallrun.active || AnimationList.LANDSTRAIGHT.isPlaying()) {
+        if (frozen() || climb.active() || wallrun.active() || AnimationList.LANDSTRAIGHT.isPlaying()) {
             moveInput = Vec3.ZERO;
         } else if (rolling && inputVector.length() < INPUT_ZERO_THRESHOLD) {
             moveInput = rootLook;
-        } else if (Dropdown.active) {
+        } else if (dropdown.active()) {
             moveInput = Dropdown.dir;
         } else if (powerslide.active() && Powerslide.velocity.lengthSqr() > 0) {
             moveInput = unit(Powerslide.velocity);

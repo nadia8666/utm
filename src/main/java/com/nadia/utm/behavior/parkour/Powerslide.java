@@ -7,6 +7,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import static com.nadia.utm.behavior.parkour.States.dropdown;
 import static com.nadia.utm.behavior.parkour.States.powerslide;
 
 public final class Powerslide extends MovementState {
@@ -52,13 +53,10 @@ public final class Powerslide extends MovementState {
         AnimationList.POWERSLIDE.safeStop(0.15f);
     }
 
-    @Override
-    protected boolean canEnter(LocalPlayer p) {
-        return (Actor.ground || Actor.withinCoyote()) && !Actor.frozen() && !Crouch.crawling && Sim.time - last > COOLDOWN;
-    }
+    public boolean start(LocalPlayer p) {
+        if (active() || !((Actor.ground || Actor.withinCoyote()) && !Actor.frozen() && !Crouch.crawling && Sim.time - last > COOLDOWN) || !claim())
+            return false;
 
-    @Override
-    protected void enter(LocalPlayer p) {
         double now = Sim.time;
 
         if (Actor.flat(Actor.velocity).length() <= 0) {
@@ -79,6 +77,7 @@ public final class Powerslide extends MovementState {
         AnimationList.POWERSLIDE_IN.play(0.1f);
         Sounds.play("slide");
         last = now;
+        return true;
     }
 
     static boolean blockedAbove(LocalPlayer player) {
@@ -132,7 +131,7 @@ public final class Powerslide extends MovementState {
             Dropdown.powerslideEntry = true;
             Dropdown.powerslideSpeed = entrySpeed;
             powerslide.end();
-            Dropdown.start(p, dropPos, look);
+            dropdown.start(p, dropPos, look);
             return true;
         }
 

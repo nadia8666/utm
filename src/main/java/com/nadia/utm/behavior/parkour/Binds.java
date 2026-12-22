@@ -11,6 +11,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.EnumMap;
 import java.util.EnumSet;
 
+import static com.nadia.utm.behavior.parkour.States.wallrun;
+
 public final class Binds {
     public enum Bind {UPMOVE, DOWNMOVE, DASH, GEAR, CROUCH, TOGGLE_LANTERN}
 
@@ -114,7 +116,7 @@ public final class Binds {
                 Actor.preparingClearAt = now + 0.1;
             }
             case DASH -> {
-                if (!(Wallrun.active && Wallrun.wallboostAttempt)) Dash.release(false);
+                if (!(wallrun.active() && Wallrun.wallboostAttempt)) Dash.release(false);
             }
             default -> {
             }

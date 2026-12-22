@@ -24,6 +24,9 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
+import static com.nadia.utm.behavior.parkour.States.swim;
+import static com.nadia.utm.behavior.parkour.States.wallrun;
+
 @ForceLoad(dist = Dist.CLIENT, deps = {utmNetworking.class})
 public class HUD {
     public record Graphic(ResourceLocation key, int width, int height) {
@@ -146,11 +149,11 @@ public class HUD {
 
             float flashAlpha = 1 - flashTransparency;
 
-            WR_ARROW_1.draw(guiGraphics, true, Wallrun.active, flashAlpha, centerX + 59, momentumBarHeight, false, false);
-            WR_ARROW_1.draw(guiGraphics, true, Wallrun.active, flashAlpha, centerX - 59, momentumBarHeight, true, false);
+            WR_ARROW_1.draw(guiGraphics, true, wallrun.active(), flashAlpha, centerX + 59, momentumBarHeight, false, false);
+            WR_ARROW_1.draw(guiGraphics, true, wallrun.active(), flashAlpha, centerX - 59, momentumBarHeight, true, false);
 
-            WR_ARROW_2.draw(guiGraphics, Actor.ammoWallrun <= 0, Wallrun.active, flashAlpha, centerX + 67, momentumBarHeight, false, false);
-            WR_ARROW_2.draw(guiGraphics, Actor.ammoWallrun <= 0, Wallrun.active, flashAlpha, centerX - 67, momentumBarHeight, true, false);
+            WR_ARROW_2.draw(guiGraphics, Actor.ammoWallrun <= 0, wallrun.active(), flashAlpha, centerX + 67, momentumBarHeight, false, false);
+            WR_ARROW_2.draw(guiGraphics, Actor.ammoWallrun <= 0, wallrun.active(), flashAlpha, centerX - 67, momentumBarHeight, true, false);
         }
 
         if (Actor.ammoWallclimb < 1) {
@@ -212,24 +215,24 @@ public class HUD {
             int dashWidth = (int) (30f * Dash.alpha()) - 3;
             int dashRechargeWidth = (int) (30f * Math.clamp(dashRefillTime / Dash.cooldown(), 0, 1)) - 3;
             boolean dashRefilling = dashRechargeWidth > 0;
-            boolean swim = Swim.active;
-            drawHalf(guiGraphics, swim ? WATER_DASH_BAR : DASH_BAR, centerX, dashBarHeight, false);
+            boolean swimming = swim.active();
+            drawHalf(guiGraphics, swimming ? WATER_DASH_BAR : DASH_BAR, centerX, dashBarHeight, false);
 
             if (dashRefilling) dashWidth = dashRechargeWidth;
 
             if (dashWidth > 0) {
                 if (dashRefilling) guiGraphics.setColor(1, 1, 1, 0.75f);
 
-                drawHalfScaled(guiGraphics, swim ? WATER_DASH_FILL : DASH_FILL, centerX, dashBarHeight, false, dashRefilling ? dashRechargeWidth : dashWidth);
-                draw(guiGraphics, swim ? WATER_DASH_CAP : DASH_CAP, centerX + dashWidth, dashBarHeight - 1, false, false, 1, 1);
-                draw(guiGraphics, swim ? WATER_DASH_CAP : DASH_CAP, centerX - dashWidth - DASH_CAP.width, dashBarHeight - 1, true, false, 1, 1);
+                drawHalfScaled(guiGraphics, swimming ? WATER_DASH_FILL : DASH_FILL, centerX, dashBarHeight, false, dashRefilling ? dashRechargeWidth : dashWidth);
+                draw(guiGraphics, swimming ? WATER_DASH_CAP : DASH_CAP, centerX + dashWidth, dashBarHeight - 1, false, false, 1, 1);
+                draw(guiGraphics, swimming ? WATER_DASH_CAP : DASH_CAP, centerX - dashWidth - DASH_CAP.width, dashBarHeight - 1, true, false, 1, 1);
 
                 if (dashRefilling) guiGraphics.setColor(1, 1, 1, 1);
             }
 
             if (!dashRefilling && Dash.alpha() >= 1) {
                 guiGraphics.setColor(1, 1, 1, (float) Math.clamp(1 - (Sim.time - Dash.lastUse) / Dash.LENGTH, 0, 1));
-                drawHalf(guiGraphics, swim ? WATER_DASH_GLOW : DASH_GLOW, centerX, dashBarHeight, false);
+                drawHalf(guiGraphics, swimming ? WATER_DASH_GLOW : DASH_GLOW, centerX, dashBarHeight, false);
                 guiGraphics.setColor(1, 1, 1, 1f);
             }
         }
@@ -263,7 +266,7 @@ public class HUD {
 
     public static void drawCursor(GuiGraphics guiGraphics) {
         boolean grayOut = (Actor.timeFalling > Actor.MAX_TIME_FALLING_TO_WALLCLIMB || Actor.ammoWallclimb == 0)
-                && !(Wallrun.active && !Wallrun.lateral);
+                && !(wallrun.active() && !Wallrun.lateral);
         if (grayOut) guiGraphics.setColor(0.35f, 0.35f, 0.35f, 1);
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(guiGraphics.guiWidth() / 2f, guiGraphics.guiHeight() / 2f, 0);

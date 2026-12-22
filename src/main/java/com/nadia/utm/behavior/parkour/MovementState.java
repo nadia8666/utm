@@ -9,12 +9,11 @@ public abstract class MovementState implements ActorFunction {
         return current == this;
     }
 
-    public final boolean start(LocalPlayer player) {
-        if (active() || !canEnter(player)) return false;
+    protected final boolean claim() {
+        if (active()) return true;
         if (current != null && !current.stop()) return false;
 
         current = this;
-        enter(player);
         return true;
     }
 
@@ -42,10 +41,6 @@ public abstract class MovementState implements ActorFunction {
         if (active()) update(player);
         else idle(player);
     }
-
-    protected abstract boolean canEnter(LocalPlayer player);
-
-    protected abstract void enter(LocalPlayer player);
 
     protected abstract void update(LocalPlayer player);
 

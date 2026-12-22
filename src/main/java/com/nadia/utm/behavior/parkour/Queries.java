@@ -4,7 +4,7 @@ import com.nadia.utm.config.utmClientConfig;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
-import static com.nadia.utm.behavior.parkour.States.powerslide;
+import static com.nadia.utm.behavior.parkour.States.*;
 
 public final class Queries {
     public static final double S = Actor.SCALE;
@@ -300,7 +300,7 @@ public final class Queries {
 
             if (!(!Actor.parkourIs() && Actor.velocity.y <= -15 * S)
                     && !Actor.coiling
-                    && !Actor.parkourIs() && !Swim.active) {
+                    && !Actor.parkourIs() && !swim.active()) {
                 return Response.of(Kind.COIL);
             }
         } else if (Actor.velocity.length() > Powerslide.MIN_SPEED) {
@@ -318,16 +318,16 @@ public final class Queries {
 
         switch (r.kind()) {
             case JUMP -> Jump.jump(p);
-            case WALLCLIMB -> Wallrun.start(p, false, r.hit().pos(), r.hit().normal(), false);
-            case WALLRUN -> Wallrun.start(p, true, r.hit().pos(), r.hit().normal(), r.flag());
-            case CLIMB -> Climb.start(p, r.args(), null, null);
-            case MANTLE -> Climb.startMantle(p, r.dir(), r.speed(), r.args(), r.hit());
-            case VAULT -> Climb.startVault(p, r.speed(), r.hit(), r.dir());
+            case WALLCLIMB -> wallrun.start(p, false, r.hit().pos(), r.hit().normal(), false);
+            case WALLRUN -> wallrun.start(p, true, r.hit().pos(), r.hit().normal(), r.flag());
+            case CLIMB -> climb.start(p, r.args(), null, null);
+            case MANTLE -> climb.startMantle(p, r.dir(), r.speed(), r.args(), r.hit());
+            case VAULT -> vault.start(r.speed(), r.hit(), r.dir());
             case POWERSLIDE -> {
                 boolean started = powerslide.start(p);
-                if (!started && r.flag() && !powerslide.active() && !Actor.coiling && !Actor.parkourIs()) Coil.coil();
+                if (!started && r.flag() && !powerslide.active() && !Actor.coiling && !Actor.parkourIs()) coil.start();
             }
-            case COIL -> Coil.coil();
+            case COIL -> coil.start();
             case WALLKICK -> Wallkick.perform(r.dir());
         }
     }
@@ -358,7 +358,7 @@ public final class Queries {
 
     // Auto Parkour. we all love auto parkour
     private static void iterate(LocalPlayer p) {
-        if (Climb.active || Climb.vaultActive) {
+        if (climb.active() || vault.active()) {
             autoActive = false;
             autoResponse = null;
             return;

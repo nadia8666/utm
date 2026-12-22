@@ -2,7 +2,7 @@ package com.nadia.utm.behavior.parkour;
 
 import net.minecraft.client.Minecraft;
 
-import static com.nadia.utm.behavior.parkour.States.powerslide;
+import static com.nadia.utm.behavior.parkour.States.*;
 
 public final class Dash {
     public static final double LENGTH = 2;
@@ -67,13 +67,13 @@ public final class Dash {
         boolean groundish = Actor.ground
                 || (now - Actor.lastLandedTick < 0.1 && !Actor.isJumping())
                 || afterboostTrying
-                || Climb.active
-                || Climb.vaultActive
-                || Swim.active
+                || climb.active()
+                || vault.active()
+                || swim.active()
                 || powerslide.active()
                 || Dropdown.did;
 
-        if (groundish && (Swim.active || Actor.localInputVector.length() > 0) && !active) {
+        if (groundish && (swim.active() || Actor.localInputVector.length() > 0) && !active) {
             if (afterboostTrying && !afterboosted) {
                 afterboost();
                 return;
@@ -168,7 +168,7 @@ public final class Dash {
         lastUse = Sim.time;
 
         Actor.setVelocity(Actor.velocity.scale(Settings.afterboostMultiplier));
-        if (Swim.active) Swim.push(Minecraft.getInstance().player);
+        if (swim.active()) Swim.push(Minecraft.getInstance().player);
 
         if (powerslide.active() && Settings.powerslideDashEnabled) {
             Powerslide.velocity = Powerslide.velocity.scale(Settings.afterboostMultiplier);
@@ -177,10 +177,10 @@ public final class Dash {
     }
 
     public static double chargeTime() {
-        return Swim.active ? SWIM_CHARGE_TIME : CHARGE_TIME;
+        return swim.active() ? SWIM_CHARGE_TIME : CHARGE_TIME;
     }
 
     public static double cooldown() {
-        return Swim.active ? SWIM_COOLDOWN : COOLDOWN;
+        return swim.active() ? SWIM_COOLDOWN : COOLDOWN;
     }
 }

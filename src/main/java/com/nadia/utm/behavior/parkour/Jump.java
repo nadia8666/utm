@@ -5,6 +5,7 @@ import com.nadia.utm.client.animation.AnimationList;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
+import static com.nadia.utm.behavior.parkour.States.dropdown;
 import static com.nadia.utm.behavior.parkour.States.powerslide;
 
 public final class Jump {
@@ -16,7 +17,7 @@ public final class Jump {
     public static boolean canJump() {
         double now = Sim.time;
 
-        if (Dropdown.active && !Actor.landed) return true;
+        if (dropdown.active() && !Actor.landed) return true;
 
         return (Actor.landed || Actor.canCoyoteJump())
                 && (!Actor.sliding || now - Actor.lastSlideJump > 1);
@@ -135,13 +136,13 @@ public final class Jump {
             powerslide.stop();
         }
 
-        if (Dropdown.active) {
+        if (dropdown.active()) {
             if (Dropdown.powerslideEntry) {
                 target = Actor.unit(target).scale(Math.max(Dropdown.powerslideSpeed, target.length()));
                 Dropdown.powerslideEntry = false;
             }
 
-            Dropdown.stop(true);
+            dropdown.stop(true);
         }
 
         double jumpStrength = Math.max(0, entryVelocity.y) + Actor.jumpPower() + verticalAdd;

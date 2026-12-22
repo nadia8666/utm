@@ -8,16 +8,15 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public final class Climb {
+import static com.nadia.utm.behavior.parkour.States.vault;
+
+public final class Climb extends MovementState {
     public static final double S = Actor.SCALE;
     public static final double STEP = 0.25 * S;
     public static final double MAX_CEILING = 5 * S;
     public static final double MIN_CEILING = 4 * S;
     public static final double MAX_HOLE_DEPTH = 64 * S;
     public static final double HIP_HEIGHT = 3 * S;
-    public static final double VAULT_STALLING = 0.75;
-    public static final double MAX_VAULT_GRACE = 1.5;
-    public static final double VAULT_SNAP = 0.05 * S;
     private static final double VAULT_MAX_THICKNESS = 0.3;
     private static final int LANDING_LIFTS = 4;
     private static final double LANDING_LIFT = 0.1;
@@ -32,9 +31,7 @@ public final class Climb {
 
     private enum Phase {NONE, TWEEN, WAIT}
 
-    public static boolean active = false;
     public static boolean barrierVault = false;
-    public static boolean vaultActive = false;
 
     private static Phase phase = Phase.NONE;
     private static Actor.State endState = Actor.State.RUNNING;
@@ -55,18 +52,13 @@ public final class Climb {
     private static double animEndAt = 0;
     private static double waitStart = 0;
 
-    private static Vec3 vaultDir = Vec3.ZERO;
-    private static double vaultSpeed = 0;
-    private static Cast.Hit vaultHips = null;
-    private static double vaultStart = 0;
-    private static double vaultBest = Double.NEGATIVE_INFINITY;
-    private static double vaultLastProgress = 0;
-    private static boolean vaultPassed = false;
+    Climb() {
+    }
 
-    public static void reset() {
-        active = false;
+    @Override
+    public void reset() {
+        discard();
         barrierVault = false;
-        vaultActive = false;
         phase = Phase.NONE;
         followup = null;
     }
@@ -250,21 +242,18 @@ public final class Climb {
         return null;
     }
 
-    public static void start(LocalPlayer p, Args args, Cast.Hit result, Runnable after) {
+    public void start(LocalPlayer p, Args args, Cast.Hit result, Runnable after) {
         start(p, args.pos(), args.normal(), args.type(), args.originDir(), result, after);
     }
 
-    public static void start(LocalPlayer p, Vec3 pos, Vec3 normal, String type, Vec3 originDir, Cast.Hit result, Runnable after) {
-        if (active || vaultActive) return;
+    public void start(LocalPlayer p, Vec3 pos, Vec3 normal, String type, Vec3 originDir, Cast.Hit result, Runnable after) {
+        if (active() || vault.active()) return;
 
         Plan plan = plan(p, pos, normal, type);
-        if (plan == null) return;
+        if (plan == null || !claim()) return;
 
         double now = Sim.time;
 
-        if (Wallrun.active) Wallrun.end(p);
-
-        active = true;
         startTime = now;
         followup = after;
         Actor.freeze("climb", false);
@@ -365,9 +354,22 @@ public final class Climb {
         Actor.resetAmmo();
     }
 
+    @Override
+    protected boolean canExit() {
+        return false;
+    }
+
+    @Override
+    protected void exit() {
+        phase = Phase.NONE;
+        animFinished = true;
+        barrierVault = false;
+    }
+
     // for now only for climb ends
-    private static void stepAnimation() {
-        if (pendingAnim == null || !animFinished || active) return;
+    @Override
+    protected void idle(LocalPlayer p) {
+        if (pendingAnim == null || !animFinished) return;
         if (stopOnlyOnLand && Actor.air && !Actor.parkourIs()) return;
         if (pendingAnim.time() < minAnimTime) return;
 
@@ -375,11 +377,8 @@ public final class Climb {
         pendingAnim = null;
     }
 
-    public static void step(LocalPlayer p) {
-        stepAnimation();
-        stepVault(p);
-        if (!active) return;
-
+    @Override
+    protected void update(LocalPlayer p) {
         double now = Sim.time;
 
         if (phase == Phase.TWEEN) {
@@ -423,14 +422,10 @@ public final class Climb {
                 && now - startTime > 0.175
                 && Actor.localInputVector.lengthSqr() == 0;
 
-        if (toSpringboard || now >= animEndAt || now - waitStart > 2) finish(p);
-    }
+        if (!toSpringboard && now < animEndAt && now - waitStart <= 2) return;
 
-    private static void finish(LocalPlayer p) {
-        phase = Phase.NONE;
-        animFinished = true;
-        barrierVault = false;
-        active = false;
+        // move on to whatever else There is to do.
+        end();
 
         Actor.unfreeze("climb", true);
         Actor.state = endState;
@@ -445,87 +440,13 @@ public final class Climb {
         if (after != null) after.run();
     }
 
-    // springboard
-    public static void vaultJump(LocalPlayer p, Vec3 dir, double speed) {
-        Vec3 longVel = dir.scale(Math.max(Actor.speed() * Jump.LEAP_MULTIPLIER, speed)).add(0, 32 * S, 0);
-        Vec3 upVel = dir.scale(Math.max(10 * S, speed / 3.2)).add(0, 45 * S, 0);
-
-        Actor.setVelocity(Actor.inputVector.length() > Actor.INPUT_ZERO_THRESHOLD ? longVel : upVel);
-
-        Actor.state = Actor.State.JUMPING;
-        Physics.grounded = false;
-        p.setOnGround(false);
-        Actor.jumpingTime = Sim.time;
-        Actor.lastVaultJump = Sim.time;
-        Sounds.jump(Actor.velocity.y);
-        AnimationList.MONKEYVAULT.stop(0.35f);
-        AnimationList.SPRINGBOARD.play(0.2f);
-        Actor.speedBoost();
-        Actor.lastLandedTick = 0;
-    }
-
-    public static void startMantle(LocalPlayer p, Vec3 dir, double speed, Args args, Cast.Hit hips) {
+    public void startMantle(LocalPlayer p, Vec3 dir, double speed, Args args, Cast.Hit hips) {
         start(p, args, hips, () -> {
             if (Binds.isDown(Binds.Bind.UPMOVE) && Actor.inputVector.length() <= Actor.INPUT_ZERO_THRESHOLD) {
-                vaultJump(p, dir, speed);
+                Vault.vaultJump(p, dir, speed);
             } else {
                 Binds.forceUp(Binds.Bind.UPMOVE);
             }
         });
-    }
-
-    // monkey vault (why is it called that?). wait. i just ifgured it out.
-    public static void startVault(LocalPlayer p, double speed, Cast.Hit hips, Vec3 dir) {
-        if (active || vaultActive) return;
-
-        vaultActive = true;
-        AnimationList.MONKEYVAULT.play(0.1f, 1, 2);
-        vaultDir = dir;
-        vaultSpeed = speed;
-        vaultHips = hips;
-        vaultStart = Sim.time;
-        vaultBest = Double.NEGATIVE_INFINITY;
-        vaultLastProgress = vaultStart;
-        vaultPassed = false;
-
-        Actor.state = Actor.State.JUMPING;
-        Actor.ammoJump = false;
-        Actor.speedBoost();
-        Actor.resetAmmo();
-        Sounds.play("grab2");
-        Sounds.play("cloth", 0.5f, Sounds.vary(1, 0.1));
-    }
-
-    private static void stepVault(LocalPlayer p) {
-        if (!vaultActive) return;
-
-        double now = Sim.time;
-        boolean going = (now - vaultStart < 0.175 || !vaultPassed)
-                && now - vaultLastProgress < VAULT_STALLING
-                && now - vaultStart < MAX_VAULT_GRACE;
-
-        if (!going) {
-            if (!vaultPassed) Actor.setVelocity(Vec3.ZERO);
-
-            vaultActive = false;
-            Actor.jumpingTime = -1;
-            Sounds.play("cloth", 0.5f, Sounds.vary(1, 0.1));
-
-            if (Binds.isDown(Binds.Bind.UPMOVE) && vaultHips != null && vaultHips.hit())
-                vaultJump(p, vaultDir, vaultSpeed);
-            else AnimationList.MONKEYVAULT.stop(0.2f);
-            return;
-        }
-
-        Actor.state = Actor.State.JUMPING;
-        Actor.setVelocity(new Vec3(0, 7 * S, 0).add(vaultDir.scale(vaultSpeed)));
-
-        double offset = Actor.rootPos(p).subtract(vaultHips.pos()).dot(vaultDir);
-        vaultPassed = offset > 0.5 * S && Cast.spaceFree(p.position());
-
-        if (offset > vaultBest + VAULT_SNAP) {
-            vaultBest = offset;
-            vaultLastProgress = now;
-        }
     }
 }

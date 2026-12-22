@@ -7,7 +7,7 @@ import net.neoforged.neoforge.fluids.FluidType;
 
 import static com.nadia.utm.behavior.parkour.States.powerslide;
 
-public final class Swim {
+public final class Swim extends MovementState {
     public static final double SPEED = 24 * Actor.SCALE;
     private static final double RESPONSE = 2;
     private static final double SINK_SPEED = 5 * Actor.SCALE;
@@ -16,22 +16,41 @@ public final class Swim {
     private static final double PUSH = 28 * Actor.SCALE;
     private static final double INPUT_THRESHOLD = 1.0E-4;
 
-    public static boolean active = false;
     public static double viscosity = 1;
 
-    public static void update(LocalPlayer player) {
+    Swim() {
+    }
+
+    @Override
+    public void reset() {
+        discard();
+    }
+
+    @Override
+    protected void update(LocalPlayer player) {
+    }
+
+    @Override
+    protected void exit() {
+    }
+
+    public void refresh(LocalPlayer player) {
         FluidType fluid = player.getEyeInFluidType();
-        active = !fluid.isAir()
+        boolean submerged = !fluid.isAir()
                 && !player.isPassenger()
                 && !Actor.physicsDisabled()
                 && !powerslide.active()
+                && !Actor.parkourIs()
                 && !Gear.GRAPPLER.swinging();
 
-        if (active) {
-            viscosity = Math.max(fluid.getViscosity() / REFERENCE_VISCOSITY, MIN_VISCOSITY);
-            Gear.GRAPPLER.refillAmmo();
-            Actor.resetAmmo();
+        if (!submerged || !claim()) {
+            end();
+            return;
         }
+
+        viscosity = Math.max(fluid.getViscosity() / REFERENCE_VISCOSITY, MIN_VISCOSITY);
+        Gear.GRAPPLER.refillAmmo();
+        Actor.resetAmmo();
     }
 
     public static Vec3 modifyVelocity(LocalPlayer player, Vec3 velocity, double delta) {

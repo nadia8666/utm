@@ -1,7 +1,6 @@
 package com.nadia.utm.behavior.parkour.gear.bounce;
 
 import com.nadia.utm.behavior.parkour.Actor;
-import com.nadia.utm.behavior.parkour.Wallrun;
 import com.nadia.utm.behavior.parkour.gear.Gear;
 import com.nadia.utm.behavior.parkour.gear.GearItem;
 import com.nadia.utm.behavior.parkour.gear.GearModel;
@@ -16,6 +15,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import static com.nadia.utm.behavior.parkour.States.wallrun;
 
 public class BounceRail extends Gear {
     private static final double RANGE = 6 * Actor.SCALE;
@@ -52,11 +53,11 @@ public class BounceRail extends Gear {
 
     @Override
     public void step(LivingEntity bound, double delta) {
-        boolean wallrunEnded = lastWallrun && !Wallrun.active;
+        boolean wallrunEnded = lastWallrun && !wallrun.active();
         boolean wallkicked = !lastWallkick && Actor.wallkickDid;
         if (level >= 1 && (wallrunEnded || wallkicked)) armed = true;
 
-        lastWallrun = Wallrun.active;
+        lastWallrun = wallrun.active();
         lastWallkick = Actor.wallkickDid;
 
         stopEarly(AnimationList.MAG_BOUNCE_LEFT);
@@ -70,7 +71,7 @@ public class BounceRail extends Gear {
     @Override
     public boolean use(LivingEntity player) {
         Vec3 velocity = Actor.bodyVelocity;
-        if (!armed || !canActivate() || Wallrun.active || velocity.y < MAX_FALL_SPEED) return false;
+        if (!armed || !canActivate() || wallrun.active() || velocity.y < MAX_FALL_SPEED) return false;
         if (Actor.ground && velocity.y <= 0) return false;
         Vec3 root = Actor.rootPos(player);
         Vec3 surface = nearestSurface(player, root);

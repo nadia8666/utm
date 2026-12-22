@@ -9,6 +9,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import static com.nadia.utm.behavior.parkour.States.powerslide;
+import static com.nadia.utm.behavior.parkour.States.swim;
 
 public final class Stance {
     public enum Kind {NONE, CROUCH, CRAWL, SWIM}
@@ -21,13 +22,13 @@ public final class Stance {
 
     public static double height() {
         if (powerslide.active()) return 0;
-        if (Crouch.crawling || Swim.active) return LOW_HEIGHT;
+        if (Crouch.crawling || swim.active()) return LOW_HEIGHT;
         return Crouch.active ? CROUCH_HEIGHT : 0;
     }
 
     public static Kind kind(AbstractClientPlayer player) {
         if (player == Minecraft.getInstance().player) {
-            if (Swim.active) return Kind.SWIM;
+            if (swim.active()) return Kind.SWIM;
             if (Crouch.crawling) return Kind.CRAWL;
             return Crouch.active ? Kind.CROUCH : Kind.NONE;
         }

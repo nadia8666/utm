@@ -11,6 +11,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.Random;
 
+import static com.nadia.utm.behavior.parkour.States.swim;
+
 public final class Animation {
     private static final double SCALE = Actor.SCALE;
     private static final double WALK_THRESHOLD = 0.2;
@@ -96,7 +98,7 @@ public final class Animation {
     }
 
     private static void swimAnimation(double speedStuds) {
-        if (!Swim.active) {
+        if (!swim.active()) {
             AnimationList.SWIM.safeStop(SWIM_FADE);
             return;
         }
@@ -112,11 +114,11 @@ public final class Animation {
         boolean grounded = Actor.ground;
         double speedStuds = grounded ? (Actor.velocity.with(Direction.Axis.Y, 0).length() / SCALE) : Actor.velocity.length() / SCALE;
 
-        boolean fallCandidate = !grounded && !Actor.rolling && !Actor.parkourIs() && !Swim.active;
+        boolean fallCandidate = !grounded && !Actor.rolling && !Actor.parkourIs() && !swim.active();
         boolean wasFalling = airborneTime >= 0;
         airborneTime = fallCandidate ? airborneTime + delta : 0;
 
-        if (airborneTime >= 0 && !Swim.active) {
+        if (airborneTime >= 0 && !swim.active()) {
             AnimationList.FALL.safePlay(.25f);
             if (!wasFalling && Actor.velocity.y <= 0) AnimationList.DROP.safePlay();
         } else if (!fallCandidate) {

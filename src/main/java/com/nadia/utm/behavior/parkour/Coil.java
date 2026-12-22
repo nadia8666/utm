@@ -3,7 +3,10 @@ package com.nadia.utm.behavior.parkour;
 import com.nadia.utm.client.animation.AnimationList;
 import net.minecraft.client.player.LocalPlayer;
 
-public final class Coil {
+import static com.nadia.utm.behavior.parkour.States.dropdown;
+import static com.nadia.utm.behavior.parkour.States.swing;
+
+public final class Coil extends MovementState {
     public static final double SCALE = Actor.SCALE;
     public static final double LIFT = 1.5 * SCALE;
     public static final double LIFT_LENGTH = 0.1;
@@ -15,7 +18,12 @@ public final class Coil {
     private static double lifted = 0;
     private static double lowered = 0;
 
-    public static void reset() {
+    Coil() {
+    }
+
+    @Override
+    public void reset() {
+        discard();
         Actor.coiling = false;
         phase = Phase.NONE;
         added = 0;
@@ -23,8 +31,8 @@ public final class Coil {
         lowered = 0;
     }
 
-    public static void coil() {
-        if (Actor.coiling) return;
+    public void start() {
+        if (Actor.coiling || swing.active() || dropdown.active() || !claim()) return;
 
         Actor.coiling = true;
         AnimationList.COIL.play(0.1f);
@@ -39,9 +47,14 @@ public final class Coil {
         return player.getY() - before;
     }
 
-    public static void step(LocalPlayer p) {
-        if (phase == Phase.NONE) return;
+    @Override
+    protected void exit() {
+        Actor.coiling = false;
+        phase = Phase.NONE;
+    }
 
+    @Override
+    protected void update(LocalPlayer p) {
         double delta = Sim.TICK_DELTA;
         double now = Sim.time;
         double perStep = delta / LIFT_LENGTH * SCALE;
@@ -63,7 +76,7 @@ public final class Coil {
                         phase = Phase.LOWER;
                         lowered = 0;
                     } else
-                        phase = Phase.NONE;
+                        end();
                 }
             }
             case LOWER -> {
@@ -71,7 +84,7 @@ public final class Coil {
                 lowered += sub;
                 moveUp(p, -sub);
 
-                if (lowered >= lifted - 1.0E-9) phase = Phase.NONE;
+                if (lowered >= lifted - 1.0E-9) end();
             }
             default -> {
             }
