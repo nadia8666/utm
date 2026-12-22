@@ -327,7 +327,7 @@ public class HUD {
         if (Gear.GRAPPLER.crosshairSwingable()) guiGraphics.setColor(0.5f, 1f, 0.5f, 1);
 
         double windupProgress = Math.clamp((Sim.now() - Gear.GRAPPLER.throwStart) / Grappler.WINDUP, 0, 1);
-        float recoveryProgress = (float) Math.clamp((Sim.now() - Gear.GRAPPLER.throwStart - Grappler.WINDUP) / (Gear.GRAPPLER.phaseEnd - Grappler.WINDUP - Gear.GRAPPLER.throwStart) - .1, 0, 1);
+        float recoveryProgress = (float) Math.clamp((Sim.now() - Gear.GRAPPLER.throwStart - Grappler.WINDUP) / (Gear.GRAPPLER.phaseEnd - Grappler.WINDUP - Gear.GRAPPLER.throwStart), 0, 1);
         float delta = deltaTracker.getRealtimeDeltaTicks() / 20f;
         if (Gear.GRAPPLER.phase == Grappler.Phase.THROWING)
             if (windupProgress < 1)
@@ -337,14 +337,16 @@ public class HUD {
         else
             grapplerOffset = Mth.lerp(delta * 8, grapplerOffset, 0);
 
-        boolean ammoFull = Gear.GRAPPLER.renderAmmo == Gear.GRAPPLER.maxAmmo[Gear.GRAPPLER.level];
-        for (float i = 0; i < 3; i++) {
-            float rot = (360f / 3f) * (i);
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(rot + 180));
-            guiGraphics.pose().translate(-0.5f, (ammoFull ? -9 : -7) - grapplerOffset, 0);
-            draw(guiGraphics, ammoFull ? GRAPPLER_CURSOR : GRAPPLER_CURSOR_SMALL, 0, 0, false, false, 1, 1);
-            guiGraphics.pose().popPose();
+        if (recoveryProgress < 1) {
+            boolean ammoFull = Gear.GRAPPLER.renderAmmo == Gear.GRAPPLER.maxAmmo[Gear.GRAPPLER.level];
+            for (float i = 0; i < 3; i++) {
+                float rot = (360f / 3f) * (i);
+                guiGraphics.pose().pushPose();
+                guiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(rot + 180));
+                guiGraphics.pose().translate(-0.5f, (ammoFull ? -9 : -7) - grapplerOffset, 0);
+                draw(guiGraphics, ammoFull ? GRAPPLER_CURSOR : GRAPPLER_CURSOR_SMALL, 0, 0, false, false, 1, 1);
+                guiGraphics.pose().popPose();
+            }
         }
 
         guiGraphics.setColor(1, 1, 1, 1);
