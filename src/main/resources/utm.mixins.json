@@ -33,7 +33,8 @@
     "compat.sable.RopeStrandHolderBlockEntityMixin",
     "compat.sable.SpringBlockEntityMixin",
     "compat.sable.SwivelBearingBlockEntityMixin",
-    "compat.sable.SwivelBearingPlateBlockEntityMixin"],
+    "compat.sable.SwivelBearingPlateBlockEntityMixin",
+    "EnderChestBlockMixin"],
   "client": [
     "AnvilScreenMixin",
     "BlockItemClientMixin",

@@ -34,6 +34,10 @@ public class utmPlanets {
         }
     }
 
+    public static boolean isEarth(ResourceKey<Level> level) {
+        return level.equals(Level.OVERWORLD) || level.equals(Level.NETHER) || level.equals(Level.END);
+    }
+
     public static Planet SPACE = new Planet(utmDimensions.SPACE_KEY, "space", 0, new Orbit.Static(new Vector3d(Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY), 0), false);
     public static Planet SUN = new Planet(utmDimensions.SUN_KEY, "sun", 0, new Orbit.Static(new Vector3d(), Double.POSITIVE_INFINITY), false);
     public static final Planet EARTH = new Planet(Level.OVERWORLD, "earth", 0.08, new Orbit.Circular(
