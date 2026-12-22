@@ -54,7 +54,7 @@ public final class Crouch {
     }
 
     public static boolean edgeProtected() {
-        return active || crawling;
+        return active;
     }
 
     public static Vec3 backOffFromEdge(LocalPlayer player, Vec3 intended) {

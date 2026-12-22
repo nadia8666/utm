@@ -102,6 +102,7 @@ public final class Actor {
     public static int ammoWallkick = 1;
     public static boolean wallkickDid = false;
 
+    private static final double VAULT_GROUND_GRACE = 0.2;
     public static double jumpingTime = -1;
     public static double lastJumpBuffer = 0;
     public static double lastLandedTick = 0;
@@ -174,6 +175,10 @@ public final class Actor {
 
         p.setPos(p.position().add(got));
         return wanted.subtract(got);
+    }
+
+    public static boolean vaultLaunching() {
+        return vault.active() || Sim.time - lastVaultJump < VAULT_GROUND_GRACE;
     }
 
     public static boolean isJumping() {
@@ -357,7 +362,7 @@ public final class Actor {
         }
 
         lastAir = air;
-        ground = groundState(state);
+        ground = groundState(state) && !vaultLaunching();
         air = !(ground || climb.active());
         inputVector = moveInput;
         if (air) airVelocity = velocity;
@@ -390,7 +395,7 @@ public final class Actor {
         physicsPaused = physicsDisabled();
 
         Vec3 rootNow = rootPos(p);
-        if (air && lastRoot != null && !lastRoot.equals(rootNow) && velocity.y > 30 * SCALE && !parkourIs()) {
+        if (air && lastRoot != null && !lastRoot.equals(rootNow) && velocity.y > 30 * SCALE && !parkourIs() && !vaultLaunching()) {
             if (falseGround(p, lastRoot, rootNow, rootLook(p))) {
                 air = false;
                 ground = true;

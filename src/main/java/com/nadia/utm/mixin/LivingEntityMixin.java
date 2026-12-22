@@ -2,6 +2,7 @@ package com.nadia.utm.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.registry.attribute.utmAttributes;
@@ -49,13 +50,18 @@ public abstract class LivingEntityMixin extends Entity {
             com.nadia.utm.client.animation.ItemAnimation.tryReleaseUse((LivingEntity) (Object) this);
     }
 
-    @ModifyReturnValue(method = "getMaxHealth", at = @At("RETURN"))
-    private float utm$modifyMaxHealth(float maxHealth) {
-        if ((Object) this instanceof Player player) {
+    @ModifyReturnValue(method = "getAttributeValue", at = @At("RETURN"))
+    private double utm$modifyMaxHealth(double value, Holder<Attribute> attribute) {
+        if (attribute.is(Attributes.MAX_HEALTH) && (Object) this instanceof Player player) {
             var scale = player.getAttribute(utmAttributes.MAX_HEALTH_SCALE);
-            if (scale != null) return (float) (maxHealth * scale.getValue());
+            if (scale != null) return value * scale.getValue();
         }
-        return maxHealth;
+        return value;
+    }
+
+    @WrapWithCondition(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;markHurt()V"))
+    private boolean utm$dontBreakMyLegs(LivingEntity entity, @Local(argsOnly = true) DamageSource source) {
+        return !(entity instanceof Player) || source.getSourcePosition() != null;
     }
 
     @Inject(method = "onAttributeUpdated", at = @At("HEAD"))

@@ -207,6 +207,7 @@ public class Grappler extends Gear {
             }
             case SWINGING -> {
                 swingTime += delta;
+                if (Actor.air) AnimationList.GRAPPLE_SWING.safePlay();
                 if (target.removed() || !Binds.isDown(Binds.Bind.GEAR) || Binds.sticky(Binds.Bind.UPMOVE) || Actor.parkourIs() || !isEquipped() || !swing.active())
                     release(bound);
             }

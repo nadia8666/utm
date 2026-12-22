@@ -159,7 +159,7 @@ public final class AnimationList {
     public static final AnimHandle GRAPPLE_THROW = add("grapple_throw", AnimType.NONE, ACTION, false);
     public static final AnimHandle GRAPPLE_PULL = add("grapple_pull", AnimType.AIR, ACTION, false);
     public static final AnimHandle GRAPPLE_PULL_SWING = add("grapple_pull_swing", AnimType.AIR, ACTION, false);
-    public static final AnimHandle GRAPPLE_SWING = add("grapple_swing", AnimType.AIR, ACTION, true);
+    public static final AnimHandle GRAPPLE_SWING = add("grapple_swing", AnimType.AIR, ACTION3, true);
 
     // bounce rail
     public static final AnimHandle MAG_BOUNCE_LEFT = add("mag_bounce_left", AnimType.AIR, ACTION3, false);

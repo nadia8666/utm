@@ -154,7 +154,7 @@ public final class Physics {
     }
 
     public static boolean isGrounded(LocalPlayer player) {
-        return (player.onGround() || contraptionSupported()) && Actor.state != Actor.State.JUMPING && !disableGrounding;
+        return (player.onGround() || contraptionSupported()) && Actor.state != Actor.State.JUMPING && !disableGrounding && !Actor.vaultLaunching();
     }
 
     public static boolean hasGroundSupport(LocalPlayer player) {
@@ -194,8 +194,11 @@ public final class Physics {
     }
 
     public static void adoptPacketVelocity(LocalPlayer player, Vec3 perTick) {
-        Actor.bodyVelocity = perTick.scale(TPS);
-        publish(player, Actor.bodyVelocity);
+        Vec3 velocity = perTick.scale(TPS);
+        // server velocity is Stale its annoying
+        if (velocity.y < 0) velocity = velocity.with(Axis.Y, Math.clamp(Actor.bodyVelocity.y, velocity.y, 0));
+        Actor.bodyVelocity = velocity;
+        publish(player, velocity);
     }
 
     // helpers
@@ -471,7 +474,7 @@ public final class Physics {
             target = working;
         }
 
-        boolean onGround = !disableGrounding && (moved.onGround() || player.onGround() || contraptionSupported());
+        boolean onGround = !disableGrounding && !Actor.vaultLaunching() && (moved.onGround() || player.onGround() || contraptionSupported());
         player.setOnGround(onGround);
         stepOffset += moved.rise();
 
