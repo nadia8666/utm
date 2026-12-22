@@ -1,6 +1,5 @@
 package com.nadia.utm.behavior.parkour;
 
-import com.nadia.utm.utm;
 import net.minecraft.client.Minecraft;
 
 import static com.nadia.utm.behavior.parkour.States.*;
@@ -76,7 +75,6 @@ public final class Dash {
         if (groundish && (swim.active() || Actor.localInputVector.length() > 0) && !active) {
             if (afterboostTrying && !afterboosted) {
                 afterboost();
-                utm.LOGGER.info("i'm afterboost");
                 return;
             }
 
