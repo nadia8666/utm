@@ -3,11 +3,12 @@ package com.nadia.utm.client.animation;
 import com.nadia.utm.behavior.parkour.Actor;
 import com.nadia.utm.behavior.parkour.Sim;
 import com.nadia.utm.client.animation.AnimationDef.AnimType;
+import com.nadia.utm.client.animation.AnimationDef.AnimationPriority;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.nadia.utm.client.animation.AnimationPriority.*;
+import static com.nadia.utm.client.animation.AnimationDef.AnimationPriority.*;
 
 public final class AnimationList {
     private static final List<AnimHandle> ALL = new ArrayList<>();

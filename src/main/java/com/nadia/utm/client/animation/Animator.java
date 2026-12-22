@@ -1,5 +1,6 @@
 package com.nadia.utm.client.animation;
 
+import com.nadia.utm.client.animation.AnimationDef.AnimationPriority;
 import com.nadia.utm.networking.payloads.AnimationPayload;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Quaternionf;
@@ -156,7 +157,8 @@ public final class Animator {
 
                 if (sum > 0) {
                     float influence = Math.min(1, sum) * remaining;
-                    Quaternionf groupReference = new Quaternionf(rotationReference);
+                    Quaternionf first = null;
+                    Quaternionf group = new Quaternionf(0, 0, 0, 0);
 
                     for (int k = i; k < end; k++) {
                         AnimationTrack track = sorted.get(k);
@@ -170,15 +172,22 @@ public final class Animator {
                         sy += (scale[1] - 1) * share;
                         sz += (scale[2] - 1) * share;
 
-                        float flip = groupReference.dot(rotation) < 0 ? -1 : 1;
-                        qx += rotation.x * flip * share;
-                        qy += rotation.y * flip * share;
-                        qz += rotation.z * flip * share;
-                        qw += rotation.w * flip * share;
+                        if (first == null) first = new Quaternionf(rotation);
+                        float flip = first.dot(rotation) < 0 ? -1 : 1;
+                        group.x += rotation.x * flip * share;
+                        group.y += rotation.y * flip * share;
+                        group.z += rotation.z * flip * share;
+                        group.w += rotation.w * flip * share;
                         if (track.def.global()) globalSum += share;
                         any = true;
                     }
 
+                    // axis flipping
+                    float side = rotationReference.dot(group) < 0 ? -1 : 1;
+                    qx += group.x * side;
+                    qy += group.y * side;
+                    qz += group.z * side;
+                    qw += group.w * side;
                     remaining -= influence;
                     rotationReference.set(qx, qy, qz, qw + remaining);
                     if (rotationReference.lengthSquared() > 1.0E-8f) rotationReference.normalize();

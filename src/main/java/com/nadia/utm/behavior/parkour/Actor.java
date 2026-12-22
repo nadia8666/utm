@@ -1,8 +1,8 @@
 package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.behavior.parkour.gear.Gear;
+import com.nadia.utm.client.animation.AnimationController;
 import com.nadia.utm.client.animation.AnimationList;
-import com.nadia.utm.client.animation.AnimationSystem;
 import com.nadia.utm.client.renderer.gear.LanternLights;
 import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.event.ForceLoad;
@@ -569,7 +569,7 @@ public final class Actor {
             if (lastEnabled && powerslide.active()) powerslide.reset();
             if (lastRiding) {
                 AnimationList.SIT.stop(0);
-                AnimationSystem.onFrame(event);
+                AnimationController.onFrame(event);
                 lastRiding = false;
             }
             if (lastEnabled) lastEnabled = false;
@@ -601,7 +601,7 @@ public final class Actor {
             }
 
             AnimationList.SIT.safePlay();
-            AnimationSystem.onFrame(event);
+            AnimationController.onFrame(event);
             return;
         }
 
@@ -612,7 +612,7 @@ public final class Actor {
         }
 
         Sim.update(mc.isPaused(), Actor::step);
-        AnimationSystem.onFrame(event);
+        AnimationController.onFrame(event);
 
     }
 

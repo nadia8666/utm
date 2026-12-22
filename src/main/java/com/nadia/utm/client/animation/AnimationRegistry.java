@@ -23,6 +23,14 @@ public final class AnimationRegistry implements ResourceManagerReloadListener {
     private static final Map<ResourceLocation, AnimationDef> animations = new HashMap<>();
     private static volatile Map<ResourceLocation, Keyframes> keyframes = Map.of();
 
+    public record Keyframes(ResourceLocation id, float length, Map<Bone, BoneChannels> bones, List<Marker> markers) {
+        public record BoneChannels(Channel position, Channel rotation, Channel scale) {
+        }
+
+        public record Marker(float time, String name) {
+        }
+    }
+
     static void register(AnimationDef def) {
         if (animations.put(def.id(), def) != null) throw new IllegalStateException("duplicate animation " + def.id());
     }
@@ -35,17 +43,14 @@ public final class AnimationRegistry implements ResourceManagerReloadListener {
         return keyframes.get(id);
     }
 
-    public static Iterable<ResourceLocation> animationIds() {
-        return animations.keySet();
-    }
-
     @Override
     public void onResourceManagerReload(ResourceManager manager) {
         Map<ResourceLocation, Keyframes> loaded = new HashMap<>();
         Map<ResourceLocation, Keyframes> previous = keyframes;
 
         for (Map.Entry<ResourceLocation, Resource> entry : manager.listResources(KEYFRAME_DIR, id -> id.getPath().endsWith(".json")).entrySet()) {
-            ResourceLocation id = idOf(entry.getKey());
+            String path = entry.getKey().getPath();
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(entry.getKey().getNamespace(), path.substring(KEYFRAME_DIR.length() + 1, path.length() - ".json".length()));
 
             try (BufferedReader reader = entry.getValue().openAsReader()) {
                 loaded.put(id, parseKeyframes(id, JsonParser.parseReader(reader).getAsJsonObject()));
@@ -71,11 +76,6 @@ public final class AnimationRegistry implements ResourceManagerReloadListener {
         }
 
         LOGGER.info("[UTM] loaded {} sets, {}/{} animations have no keyframes", loaded.size(), missing, animations.size());
-    }
-
-    private static ResourceLocation idOf(ResourceLocation file) {
-        String path = file.getPath();
-        return ResourceLocation.fromNamespaceAndPath(file.getNamespace(), path.substring(KEYFRAME_DIR.length() + 1, path.length() - ".json".length()));
     }
 
     private static Keyframes parseKeyframes(ResourceLocation id, JsonObject json) {

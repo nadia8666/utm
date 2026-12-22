@@ -20,7 +20,7 @@ public abstract class PlayerModelMixin {
 
         Animator animator = AnimationController.get(player);
         boolean active = animator != null && animator.hasActive();
-        float crouch = CrouchBlend.amount(player);
+        float crouch = CrouchPose.amount(player);
 
         if (!active && crouch <= 0) return;
 

@@ -1,10 +1,17 @@
 package com.nadia.utm.client.animation;
 
+import com.nadia.utm.event.ForceLoad;
+import com.nadia.utm.event.utmEventHost;
 import com.nadia.utm.networking.payloads.AnimationPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -14,7 +21,32 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+@ForceLoad(dist = Dist.CLIENT)
 public final class AnimationController {
+    private static final float MAX_FRAME_DELTA = 0.1f;
+
+    private static long lastNanos = 0;
+
+    public static void onFrame(RenderFrameEvent.Pre event) {
+        long now = System.nanoTime();
+        float delta = lastNanos == 0 ? 0 : Math.min(MAX_FRAME_DELTA, (now - lastNanos) / 1.0E9f);
+        lastNanos = now; // ipod
+
+        Minecraft mc = Minecraft.getInstance();
+        boolean paused = mc.isPaused();
+        if (paused) delta = 0;
+        if (!paused && mc.player != null) ItemAnimation.updateUse(mc.player);
+
+        AnimationController.update(delta);
+    }
+
+    static {
+        AnimationList.init();
+        utmEventHost.register(RegisterClientReloadListenersEvent.class, event -> event.registerReloadListener(AnimationRegistry.INSTANCE));
+        utmEventHost.register(RenderLevelStageEvent.class, FirstPersonBody::render);
+        utmEventHost.register(ClientPlayerNetworkEvent.LoggingOut.class, event -> AnimationController.clear());
+    }
+
     private static final float EYE_Y = -1.904f;
     private static final float PURGE_INTERVAL = 2f;
     private static final float CAMERA_SMOOTH_TIME = 0.03f;
@@ -87,7 +119,7 @@ public final class AnimationController {
     }
 
     private static void updateCamera(Animator local, float dt) {
-        float crouch = CrouchBlend.amount(Minecraft.getInstance().player);
+        float crouch = CrouchPose.amount(Minecraft.getInstance().player);
         if (!local.hasActive() && crouch <= 0) {
             cameraValid = false;
             return;

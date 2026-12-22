@@ -68,8 +68,7 @@ public final class PoseApplier {
             part.zRot = (float) Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z));
         } else {
             part.xRot = 0;
-            float numerator = 2 * (y * z - x * w);
-            part.zRot = (float) Math.atan2(sinY > 0 ? numerator : -numerator, 1 - 2 * (x * x + z * z));
+            part.zRot = (float) Math.atan2(2 * (w * z - x * y), 1 - 2 * (x * x + z * z));
         }
     }
 

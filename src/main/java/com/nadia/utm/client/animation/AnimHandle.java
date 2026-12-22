@@ -1,5 +1,6 @@
 package com.nadia.utm.client.animation;
 
+import com.nadia.utm.client.animation.AnimationRegistry.Keyframes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;

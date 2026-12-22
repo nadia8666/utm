@@ -1,5 +1,6 @@
 package com.nadia.utm.client.animation;
 
+import com.nadia.utm.client.animation.AnimationRegistry.Keyframes;
 import com.nadia.utm.networking.payloads.AnimationPayload;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
@@ -152,7 +153,7 @@ public final class AnimationTrack {
         time += dt * speed;
 
         if (length <= 0) {
-            if (!stopping) beginStop(def.fadeOut());
+            if (!stopping) stop();
             return;
         }
 
@@ -163,7 +164,7 @@ public final class AnimationTrack {
             time = looped;
         } else if (time >= length && !stopping) {
             time = length;
-            beginStop(def.fadeOut());
+            stop();
         }
 
         fireMarkers(previous, time, wrapped);
