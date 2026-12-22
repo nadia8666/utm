@@ -123,7 +123,7 @@ public class Grappler extends Gear {
     public Phase phase = Phase.IDLE;
     private Anchor target;
     public double throwStart = 0;
-    private double phaseEnd = 0;
+    public double phaseEnd = 0;
     private double swingTime = 0;
     public double offsetScale = 0;
     private double length = 0;
@@ -182,7 +182,7 @@ public class Grappler extends Gear {
         phase = Phase.THROWING;
         throwStart = Sim.time;
         phaseEnd = throwStart + WINDUP + Actor.rootPos(player).distanceTo(target.position()) / THROW_SPEED;
-        offsetScale = (Actor.rootPos(player).distanceTo(target.position()) / (90 * Actor.SCALE)) * (96 * Actor.SCALE);
+        offsetScale = (Actor.rootPos(player).distanceTo(target.position()) / (90 * Actor.SCALE)) * (80 * Actor.SCALE);
         AnimationList.GRAPPLE_THROW.safePlay();
         sync(RopePayload.State.THROW, (float) (phaseEnd - throwStart));
         // Sounds.play("grapple_throw");
