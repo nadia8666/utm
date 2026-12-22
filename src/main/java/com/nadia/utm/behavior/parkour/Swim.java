@@ -1,7 +1,10 @@
 package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.behavior.parkour.gear.Gear;
+import com.simibubi.create.AllItems;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidType;
 
@@ -35,13 +38,16 @@ public final class Swim extends MovementState {
     }
 
     public void refresh(LocalPlayer player) {
+        ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
+
         FluidType fluid = player.getEyeInFluidType();
         boolean submerged = !fluid.isAir()
                 && !player.isPassenger()
                 && !Actor.physicsDisabled()
                 && !powerslide.active()
                 && !Actor.parkourIs()
-                && !Gear.GRAPPLER.swinging();
+                && !Gear.GRAPPLER.swinging()
+                && !(boots.is(AllItems.NETHERITE_DIVING_BOOTS) || boots.is(AllItems.COPPER_DIVING_BOOTS));
 
         if (!submerged || !claim()) {
             end();
