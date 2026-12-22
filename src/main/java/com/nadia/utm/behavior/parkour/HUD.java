@@ -337,7 +337,7 @@ public class HUD {
         else
             grapplerOffset = Mth.lerp(delta * 8, grapplerOffset, 0);
 
-        if (recoveryProgress < 1) {
+        if (Gear.GRAPPLER.phase == Grappler.Phase.IDLE || recoveryProgress < 1) {
             boolean ammoFull = Gear.GRAPPLER.renderAmmo == Gear.GRAPPLER.maxAmmo[Gear.GRAPPLER.level];
             for (float i = 0; i < 3; i++) {
                 float rot = (360f / 3f) * (i);
