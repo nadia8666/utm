@@ -300,19 +300,19 @@ public class HUD {
         Gear.GRAPPLER.updateAim(mc.player, cameraPosition, look);
     }
 
-    private static float grapplerOffset = 1f;
+    private static float grapplerOffset = 0f;
 
     private static void drawGrapplerCursor(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         Vec3 target = Gear.GRAPPLER.crosshair();
         if (target == null) {
-            grapplerOffset = 1f;
+            grapplerOffset = 0f;
             return;
         }
 
         Vec3 relative = target.subtract(cameraPosition);
         Vector4f clip = viewProjection.transform(new Vector4f((float) relative.x, (float) relative.y, (float) relative.z, 1));
         if (clip.w <= 0) {
-            grapplerOffset = 1f;
+            grapplerOffset = 0f;
             return;
         }
 
@@ -334,7 +334,7 @@ public class HUD {
             else
                 grapplerOffset = Mth.lerp(delta * 7, grapplerOffset, -9f);
         else
-            grapplerOffset = Mth.lerp(delta * 8, grapplerOffset, 1);
+            grapplerOffset = Mth.lerp(delta * 8, grapplerOffset, 0);
 
         boolean ammoFull = Gear.GRAPPLER.renderAmmo == Gear.GRAPPLER.maxAmmo[Gear.GRAPPLER.level];
         for (float i = 0; i < 3; i++) {
