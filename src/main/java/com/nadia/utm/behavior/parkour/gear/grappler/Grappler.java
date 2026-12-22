@@ -9,6 +9,7 @@ import com.nadia.utm.behavior.parkour.gear.GearItem;
 import com.nadia.utm.behavior.parkour.gear.GearModel;
 import com.nadia.utm.client.animation.AnimationList;
 import com.nadia.utm.client.renderer.gear.GrappleRopes;
+import com.nadia.utm.config.utmClientConfig;
 import com.nadia.utm.networking.payloads.EntityPullPayload;
 import com.nadia.utm.networking.payloads.RopePayload;
 import com.nadia.utm.registry.item.utmItems;
@@ -36,7 +37,7 @@ import java.util.Optional;
 import static com.nadia.utm.behavior.parkour.States.swing;
 
 public class Grappler extends Gear {
-    private enum Phase {IDLE, THROWING, SWINGING, RECOVERING}
+    public enum Phase {IDLE, THROWING, SWINGING, RECOVERING}
 
     @Override
     public GearItem item() {
@@ -101,7 +102,7 @@ public class Grappler extends Gear {
     private static final double RESCAN_DISTANCE = 8;
     private static final double RESCAN_INTERVAL = 1;
     private static final double THROW_SPEED = 300 * Actor.SCALE;
-    private static final double WINDUP = 0.2;
+    public static final double WINDUP = 0.2;
     private static final double RECOVERY = 0.3;
     private static final double PULL_FORCE = 35 * Actor.SCALE;
     private static final double LEVEL_ONE_PULL = 1.25;
@@ -119,11 +120,12 @@ public class Grappler extends Gear {
 
     public int renderAmmo = 0;
 
-    private Phase phase = Phase.IDLE;
+    public Phase phase = Phase.IDLE;
     private Anchor target;
-    private double throwStart = 0;
+    public double throwStart = 0;
     private double phaseEnd = 0;
     private double swingTime = 0;
+    public double offsetScale = 0;
     private double length = 0;
     private double applied = 0;
 
@@ -159,7 +161,6 @@ public class Grappler extends Gear {
             super.refillAmmo();
             renderAmmo = ammo;
         }
-        ;
     }
 
     @Override
@@ -181,6 +182,7 @@ public class Grappler extends Gear {
         phase = Phase.THROWING;
         throwStart = Sim.time;
         phaseEnd = throwStart + WINDUP + Actor.rootPos(player).distanceTo(target.position()) / THROW_SPEED;
+        offsetScale = (Actor.rootPos(player).distanceTo(target.position()) / (90 * Actor.SCALE)) * (96 * Actor.SCALE);
         AnimationList.GRAPPLE_THROW.safePlay();
         sync(RopePayload.State.THROW, (float) (phaseEnd - throwStart));
         // Sounds.play("grapple_throw");
@@ -199,7 +201,8 @@ public class Grappler extends Gear {
 
                 AnimationList.GRAPPLE_THROW.safeStop();
                 // Sounds.play("grapple_impact");
-                if ((target.swingable() || level >= 2) && Binds.isDown(Binds.Bind.GEAR) && !Actor.parkourIs()) attach(bound);
+                if ((target.swingable() || level >= 2) && Binds.isDown(Binds.Bind.GEAR) && !Actor.parkourIs())
+                    attach(bound);
                 else release(bound);
             }
             case SWINGING -> {
@@ -296,7 +299,12 @@ public class Grappler extends Gear {
 
         Vec3 eye = player.getEyePosition(Sim.alpha());
         Vec3 origin = camera.add(cameraLook.scale(Math.max(0, eye.subtract(camera).dot(cameraLook))));
-        target = aim(player, origin, cameraLook);
+        Anchor newAim = aim(player, origin, cameraLook);
+        if (newAim != null) target = newAim;
+        else if (target != null) {
+            Vec3 look = target.position().subtract(origin).normalize();
+            if (look.dot(cameraLook) <= 0.8 || !utmClientConfig.grapplerBabyAimEnabled()) target = null;
+        }
     }
 
     private Anchor aim(LivingEntity player, Vec3 origin, Vec3 look) {
@@ -331,8 +339,7 @@ public class Grappler extends Gear {
         LivingEntity best = null;
         double bestDistance = range * range;
 
-        for (LivingEntity entity : player.level().getEntitiesOfClass(LivingEntity.class, new AABB(origin, end).inflate(ENTITY_AIM_MARGIN),
-                candidate -> candidate != player && candidate != player.getVehicle() && candidate.isAlive() && !candidate.isSpectator())) {
+        for (LivingEntity entity : player.level().getEntitiesOfClass(LivingEntity.class, new AABB(origin, end).inflate(ENTITY_AIM_MARGIN), candidate -> candidate != player && candidate != player.getVehicle() && candidate.isAlive() && !candidate.isSpectator())) {
             Optional<Vec3> hit = entity.getBoundingBox().inflate(ENTITY_AIM_MARGIN).clip(origin, end);
             if (hit.isEmpty() || origin.distanceToSqr(hit.get()) >= bestDistance) continue;
 

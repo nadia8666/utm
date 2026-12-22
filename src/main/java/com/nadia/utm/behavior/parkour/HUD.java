@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
 import com.nadia.utm.behavior.parkour.gear.Gear;
+import com.nadia.utm.behavior.parkour.gear.grappler.Grappler;
 import com.nadia.utm.client.renderer.NestedRender;
 import com.nadia.utm.config.utmClientConfig;
 import com.nadia.utm.config.utmServerConfig;
@@ -15,6 +16,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -259,7 +261,7 @@ public class HUD {
             }
         }
 
-        if (Gear.GRAPPLER.isEquipped()) drawGrapplerCursor(guiGraphics);
+        if (Gear.GRAPPLER.isEquipped()) drawGrapplerCursor(guiGraphics, deltaTracker);
 
         layeredAmmo(guiGraphics);
     }
@@ -298,13 +300,21 @@ public class HUD {
         Gear.GRAPPLER.updateAim(mc.player, cameraPosition, look);
     }
 
-    private static void drawGrapplerCursor(GuiGraphics guiGraphics) {
+    private static float grapplerOffset = 1f;
+
+    private static void drawGrapplerCursor(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         Vec3 target = Gear.GRAPPLER.crosshair();
-        if (target == null) return;
+        if (target == null) {
+            grapplerOffset = 1f;
+            return;
+        }
 
         Vec3 relative = target.subtract(cameraPosition);
         Vector4f clip = viewProjection.transform(new Vector4f((float) relative.x, (float) relative.y, (float) relative.z, 1));
-        if (clip.w <= 0) return;
+        if (clip.w <= 0) {
+            grapplerOffset = 1f;
+            return;
+        }
 
         float x = (clip.x / clip.w + 1) / 2 * guiGraphics.guiWidth();
         float y = (1 - clip.y / clip.w) / 2 * guiGraphics.guiHeight();
@@ -316,13 +326,23 @@ public class HUD {
 
         if (Gear.GRAPPLER.crosshairSwingable()) guiGraphics.setColor(0.5f, 1f, 0.5f, 1);
 
+        double windupProgress = Math.clamp((Sim.now() - Gear.GRAPPLER.throwStart) / Grappler.WINDUP, 0, 1);
+        float delta = deltaTracker.getRealtimeDeltaTicks() / 20f;
+        if (Gear.GRAPPLER.phase == Grappler.Phase.THROWING)
+            if (windupProgress < 1)
+                grapplerOffset = Mth.lerp(delta * 8, grapplerOffset, (float) Gear.GRAPPLER.offsetScale);
+            else
+                grapplerOffset = Mth.lerp(delta * 7, grapplerOffset, -9f);
+        else
+            grapplerOffset = Mth.lerp(delta * 8, grapplerOffset, 1);
+
         boolean ammoFull = Gear.GRAPPLER.renderAmmo == Gear.GRAPPLER.maxAmmo[Gear.GRAPPLER.level];
         for (float i = 0; i < 3; i++) {
             float rot = (360f / 3f) * (i);
             guiGraphics.pose().pushPose();
             guiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(rot + 180));
-            guiGraphics.pose().translate(-0.5f, ammoFull ? -7 : -5, 0);
-            draw(guiGraphics, ammoFull ? GRAPPLER_CURSOR : GRAPPLER_CURSOR_SMALL, 0, 0, false, false, 1, 1);
+            guiGraphics.pose().translate(-0.5f, (ammoFull ? -9 : -7) - grapplerOffset, 0);
+            draw(guiGraphics, ammoFull ? GRAPPLER_CURSOR : GRAPPLER_CURSOR_SMALL, 0, 0, false, Gear.GRAPPLER.crosshairSwingable(), 1, 1);
             guiGraphics.pose().popPose();
         }
 

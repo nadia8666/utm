@@ -16,6 +16,7 @@ public class utmClientConfig {
     public static final ModConfigSpec.BooleanValue HOLD_TO_WALL_CLIMB;
     public static final ModConfigSpec.BooleanValue HOLD_TO_WALL_RUN;
     public static final ModConfigSpec.BooleanValue COIL_LAND_POWERSLIDE;
+    public static final ModConfigSpec.BooleanValue GRAPPLER_BABY_AIM;
     public static final ModConfigSpec SPEC;
 
     static {
@@ -24,6 +25,7 @@ public class utmClientConfig {
         HOLD_TO_WALL_CLIMB = BUILDER.define("holdToWallClimb", true);
         HOLD_TO_WALL_RUN = BUILDER.define("holdToWallRun", true);
         COIL_LAND_POWERSLIDE = BUILDER.define("coilLandPowerslide", true);
+        GRAPPLER_BABY_AIM = BUILDER.define("grapplerBabyAim", true);
         BUILDER.pop();
 
         BUILDER.push("client_ui");
@@ -56,5 +58,9 @@ public class utmClientConfig {
 
     public static boolean ammoEnabled() {
         return SPEC.isLoaded() && AMMO_HUD_ENABLED.getAsBoolean();
+    }
+
+    public static boolean grapplerBabyAimEnabled() {
+        return SPEC.isLoaded() && GRAPPLER_BABY_AIM.getAsBoolean();
     }
 }

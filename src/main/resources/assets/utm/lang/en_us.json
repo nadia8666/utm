@@ -69,6 +69,8 @@
   "utm.configuration.holdToWallRun.tooltip": "Should jump be held to keep wallrunning?",
   "utm.configuration.coilLandPowerslide": "Coil Landing Powerslide",
   "utm.configuration.coilLandPowerslide.tooltip": "Should landing while coiled start a powerslide?",
+  "utm.configuration.grapplerBabyAim": "Grappler Aim Assist",
+  "utm.configuration.grapplerBabyAim.tooltip": "Should the grappler store the last valid position for 20ish degrees? This will invalidate your competitive spirit",
 
   "block.utm.heavy_metal_anvil": "Heavy-Metal Anvil",
   "block.utm.grate": "Grating",
