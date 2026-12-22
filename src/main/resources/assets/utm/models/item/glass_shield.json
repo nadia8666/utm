@@ -126,14 +126,7 @@
 			}
 		}
 	],
-	"overrides": [
-		{
-			"predicate": {
-				"blocking": 1
-			},
-			"model": "utm:item/glass_shield_blocking"
-		}
-	],
+
 	"display": {
 		"thirdperson_righthand": {
 			"rotation": [0, 90, 0],

@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-21T19:53:13.86809087	Tags for minecraft:item mod id utm
+// 1.21.1	2026-12-22T00:51:32.284570123	Tags for minecraft:item mod id utm
 96838609d2e28c88dcd55c76096fa0c6cab38f56 data/c/tags/item/buckets.json
 7dfbf642abdcbdec79c098af2fa34d641640952a data/c/tags/item/enchantables.json
 869fc27cba192921704fb867148e1b1ddbc10b6c data/c/tags/item/music_discs.json
@@ -8,7 +8,7 @@ c0deb5e075f3767f4d126778320fefc3168e0711 data/minecraft/tags/item/axes.json
 e2c163d5da7217bb492c944caf7c171da6b0d289 data/minecraft/tags/item/chest_armor.json
 88faf69da4999059c00ab05b58941720889fcb44 data/minecraft/tags/item/enchantable/armor.json
 cc9939dba696aa25fc33dba536ebb9627fca1dfe data/minecraft/tags/item/enchantable/chest_armor.json
-23bf33c51d323c9262777f2c9b1ecf2a10d98251 data/minecraft/tags/item/enchantable/durability.json
+3d90aa77da8c761ae3a79048fbc5901d9f612cd4 data/minecraft/tags/item/enchantable/durability.json
 f4c3db116b1c88abe3f5aec2a85614e85916409a data/minecraft/tags/item/enchantable/equippable.json
 759518f4b4bef6299210f174e3ac12f5ed3c0964 data/minecraft/tags/item/enchantable/fire_aspect.json
 629d671c50d237f7b2cde7ba81253d6738de831c data/minecraft/tags/item/enchantable/foot_armor.json

@@ -430,7 +430,7 @@ public class utmTools {
                         BlockTags.INCORRECT_FOR_WOODEN_TOOL, 600, 4f, 0f, 25, () -> Ingredient.EMPTY
                 );
                 return new ScytheItem(tier, new Item.Properties().attributes(
-                        ScytheItem.createAttributes(tier, 24f, -3.f,2.5f)).rarity(utmRarities.MYSTIC.getValue()).stacksTo(1));
+                        ScytheItem.createAttributes(tier, 24f, -3.8f,2.5f)).rarity(utmRarities.MYSTIC.getValue()).stacksTo(1));
             }
     ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.SWORD_ENCHANTABLE).handheld();
     public static final utmItemContainer<BatItem> GOLD_BAT = register("gold_bat", () -> {
@@ -461,6 +461,10 @@ public class utmTools {
 
     //armor
     public static final utmItemContainer<ShieldItem> glass_shield = register("glass_shield", () -> {
+                return new ShieldItem(new Item.Properties().stacksTo(1).durability(169));
+            }
+    ).tags(ItemTags.DURABILITY_ENCHANTABLE);
+    public static final utmItemContainer<ShieldItem> glass_shield_privacy = register("glass_shield_privacy", () -> {
                 return new ShieldItem(new Item.Properties().stacksTo(1).durability(169));
             }
     ).tags(ItemTags.DURABILITY_ENCHANTABLE);
