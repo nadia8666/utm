@@ -468,6 +468,10 @@ public class utmTools {
                 return new ShieldItem(new Item.Properties().stacksTo(1).durability(169));
             }
     ).tags(ItemTags.DURABILITY_ENCHANTABLE);
+    public static final utmItemContainer<BulwarkItem> bulwark = register("bulwark", () -> {
+                return new BulwarkItem(new Item.Properties().stacksTo(1).durability(1500));
+            }
+    ).tags(ItemTags.DURABILITY_ENCHANTABLE);
     //ArmorItem.Type.HELMET.getDurability(factor)
     public static final utmItemContainer<ArmorItem> MEGA_HELMET = register("mega_helmet", () -> new ArmorItem(MEGA_ARMOR_MATERIAL, ArmorItem.Type.HELMET,
             new Item.Properties().durability(10).rarity(utmRarities.MYSTIC.getValue()))).tags(Tags.Items.ENCHANTABLES, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.ARMOR_ENCHANTABLE, ItemTags.HEAD_ARMOR, ItemTags.HEAD_ARMOR_ENCHANTABLE, ItemTags.TRIMMABLE_ARMOR).trimmable();
