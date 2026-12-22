@@ -8,7 +8,7 @@ import static com.nadia.utm.behavior.parkour.States.powerslide;
 import static com.nadia.utm.behavior.parkour.States.swim;
 
 public final class Crouch {
-    public static final double LOW_CEILING_CRAWL_TIME = 2;
+    public static final double LOW_CEILING_CRAWL_TIME = .85;
     private static final double FALL_EPSILON = 1.0E-7;
     private static final double GAP_LOOKAHEAD = 0.4;
     private static final double FLOOR_CLEARANCE = 0.05;
