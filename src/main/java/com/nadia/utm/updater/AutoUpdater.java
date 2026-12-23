@@ -4,10 +4,11 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.nadia.utm.config.utmCommonConfig;
 import com.nadia.utm.utm;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
-import org.jetbrains.annotations.Nullable;
+import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 
 import java.io.IOException;
 import java.net.URI;
@@ -17,206 +18,26 @@ import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.concurrent.CompletableFuture;
+import java.nio.file.StandardOpenOption;
+import java.time.Duration;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
-
+import java.util.zip.ZipFile;
 
 public class AutoUpdater {
-    private record Release(String tag, String version, String downloadUrl) {
-    }
-
     public static String CURRENT_VERSION = "0.0.0-INTERNAL";
-
-    private static final String MANIFEST_URL = "https://raw.githubusercontent.com/nadia8666/utm/update-manifest/manifests/";
-
-    private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
-
-
-    private static CompletableFuture<@Nullable Release> getLatestRelease() {
-        String branch = VersionInfo.branch();
-
-        if (branch.equals("unknown") || branch.isBlank()) {
-            return CompletableFuture.completedFuture(null);
-        }
-
-        HttpRequest request = HttpRequest.newBuilder(URI.create(MANIFEST_URL + branch + ".json")).header("User-Agent", "utm-update").header("Accept", "application/json").GET().build();
-
-        return HTTP_CLIENT.sendAsync(request, HttpResponse.BodyHandlers.ofString()).thenApply(response -> {
-            if (response.statusCode() == 404) {
-                return null;
-            }
-
-            if (response.statusCode() != 200) {
-                throw new RuntimeException("[UTM] Manifest query failed: " + response.statusCode());
-            }
-
-            JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
-
-            String manifestBranch = json.get("branch").getAsString();
-            String version = json.get("version").getAsString();
-            String tag = json.get("tag").getAsString();
-            String downloadUrl = json.get((utm.isServer() ? "server" : "client") + "DownloadUrl").getAsString();
-
-            if (!branch.equals(manifestBranch)) {
-                throw new RuntimeException("[UTM] Manifest branch mismatch");
-            }
-
-            if (!version.matches("\\d+\\.\\d+\\.\\d+")) {
-                throw new RuntimeException("[UTM] Invalid manifest version: " + version);
-            }
-
-            if (!tag.equals("v" + version + "-" + branch)) {
-                throw new RuntimeException("[UTM] Manifest tag mismatch?? " + version + " " + branch);
-            }
-
-            return new Release(tag, version, downloadUrl);
-        });
-    }
-
-
-    private static int compareVersions(String a, String b) {
-        String[] partsA = a.split("\\.");
-        String[] partsB = b.split("\\.");
-
-        for (int i = 0; i < 3; i++) {
-            int versionA = Integer.parseInt(partsA[i]);
-            int versionB = Integer.parseInt(partsB[i]);
-
-            int comparison = Integer.compare(versionA, versionB);
-
-            if (comparison != 0) return comparison;
-        }
-
-        return 0;
-    }
-
-    public static void checkForUpdate() {
-        checkForUpdate(null);
-    }
-
-    public static void checkForUpdate(@Nullable Boolean forceUpdate) {
-        getLatestRelease().thenAccept(release -> {
-            if (release == null) {
-                utm.LOGGER.warn("[UTM] No valid release found for branch {}", VersionInfo.branch());
-                return;
-            }
-
-            try {
-                tryMigrateVersion();
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
-
-            boolean forced = Boolean.TRUE.equals(forceUpdate);
-
-            if (!forced && CURRENT_VERSION.matches("\\d+\\.\\d+\\.\\d+") && compareVersions(release.version(), CURRENT_VERSION) <= 0) {
-                return;
-            }
-
-            startUpdate(release.downloadUrl(), release.tag(), release.version());
-        }).exceptionally(e -> {
-            utm.LOGGER.warn("[UTM] Version check failed: {}", e.getMessage());
-            return null;
-        });
-    }
-
-    private static CompletableFuture<Path> downloadUpdate(String downloadUrl, Path targetPath) {
-        URI uri = URI.create(downloadUrl);
-
-        HttpRequest request = HttpRequest.newBuilder().uri(uri).header("User-Agent", "utm-updater").GET().build();
-
-        return HTTP_CLIENT.sendAsync(request, HttpResponse.BodyHandlers.ofFile(targetPath)).thenApply(response -> {
-            if (response.statusCode() == 200) {
-                return response.body();
-            }
-
-            try {
-                Files.deleteIfExists(targetPath);
-            } catch (IOException ignored) {
-            }
-
-            throw new RuntimeException("[UTM] HTTP Error: " + response.statusCode());
-        });
-    }
-
     public static boolean ToastReady = false;
     public static boolean ToastTarget = false;
     public static String VersionTarget = "unchecked";
 
-    private static void startUpdate(String downloadUrl, String latestTag, String latestVersion) {
-        Path modsFolder = FMLPaths.MODSDIR.get();
-
-        String jarName = utm.isServer() ? "utm_server.jar" : "utm.jar";
-        Path installPath = modsFolder.resolve(jarName + ".utm_update");
-        Path currentPath = modsFolder.resolve(jarName);
-        CompletableFuture.runAsync(() -> {
-            try {
-                downloadUpdate(downloadUrl, installPath).get();
-            } catch (Exception e) {
-                utm.LOGGER.warn("[UTM] Failed to install update! {}", e.getMessage());
-                return;
-            }
-
-            try {
-                Files.move(currentPath, modsFolder.resolve(jarName + ".utm_update.old"), StandardCopyOption.REPLACE_EXISTING);
-                Files.move(installPath, currentPath, StandardCopyOption.REPLACE_EXISTING);
-            } catch (Exception e) {
-                utm.LOGGER.warn("[UTM] Failed to override utm jar! {}", e.getMessage());
-                try {
-                    Files.move(modsFolder.resolve(jarName + ".utm_update.old"), currentPath, StandardCopyOption.REPLACE_EXISTING);
-                } catch (Exception ignored) {
-                }
-
-                if (utm.isClient()) {
-                    VersionTarget = "FAILED";
-                    ToastTarget = true;
-
-                    NeoForge.EVENT_BUS.post(new ToastDisplaySignal());
-                }
-
-                return;
-            }
-
-            utm.LOGGER.info("[UTM] Update installed, please restart Minecraft!");
-            CURRENT_VERSION = latestVersion;
-            VersionTarget = latestTag;
-
-            if (utm.isClient()) {
-                ToastTarget = true;
-
-                NeoForge.EVENT_BUS.post(new ToastDisplaySignal());
-            }
-        });
-    }
-
-    private static void tryMigrateVersion() throws IOException {
-        Path modsFolder = FMLPaths.MODSDIR.get();
-        AtomicReference<Path> oldFile = new AtomicReference<>();
-
-        try (Stream<Path> entries = Files.list(modsFolder)) {
-            entries.forEach(file -> {
-                if (file.toString().contains(".utm_update.old")) {
-                    oldFile.set(file);
-                }
-            });
-        }
-
-        if (oldFile.get() != null) {
-            try {
-                Files.deleteIfExists(oldFile.get());
-
-            } catch (Exception ignored) {
-            }
-        }
-
-    }
+    private static final String MANIFEST_URL = "https://raw.githubusercontent.com/nadia8666/utm/update-manifest/manifests/";
+    private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(10)).build();
+    private static boolean swapped = false;
 
     public static final ScheduledExecutorService SCHEDULER = Executors.newSingleThreadScheduledExecutor(r -> {
-        Thread thread = new Thread(r, "utm-AutoUpdater");
+        Thread thread = new Thread(r, "utmAutoUpdater");
         thread.setDaemon(true);
         return thread;
     });
@@ -224,13 +45,93 @@ public class AutoUpdater {
     public static void startAutoUpdateLoop() {
         if (!FMLEnvironment.production) return;
 
-        SCHEDULER.scheduleAtFixedRate(() -> {
-            try {
-                if (!utmCommonConfig.AUTO_UPDATE_ENABLED.get()) return;
-                AutoUpdater.checkForUpdate();
-            } catch (Exception e) {
-                utm.LOGGER.info("[UTM] Auto update failed: {}", e.getMessage());
+        SCHEDULER.execute(() -> {
+            try (Stream<Path> entries = Files.list(FMLPaths.MODSDIR.get())) {
+                entries.filter(file -> file.getFileName().toString().contains(".utm_update")).forEach(file -> file.toFile().delete());
+            } catch (IOException e) {
+                utm.LOGGER.warn("[UTM] Failed to clean up old updates", e);
             }
+        });
+
+        SCHEDULER.scheduleWithFixedDelay(() -> {
+            if (utmCommonConfig.AUTO_UPDATE_ENABLED.get()) checkForUpdate();
         }, 0, 30, TimeUnit.MINUTES);
+    }
+
+    public static void checkForUpdate() {
+        checkForUpdate(false);
+    }
+
+    public static void checkForUpdate(boolean forced) {
+        SCHEDULER.execute(() -> {
+            boolean updating = false;
+
+            try {
+                String branch = VersionInfo.branch();
+                HttpRequest manifestRequest = HttpRequest.newBuilder(URI.create(MANIFEST_URL + branch + ".json")).timeout(Duration.ofSeconds(30)).header("User-Agent", "utm-updater").build();
+                HttpResponse<String> manifest = HTTP_CLIENT.send(manifestRequest, HttpResponse.BodyHandlers.ofString());
+
+                if (manifest.statusCode() == 404) {
+                    utm.LOGGER.warn("[UTM] No release found for branch {}", branch);
+                    return;
+                }
+                if (manifest.statusCode() != 200)
+                    throw new IOException("manifest query failed: " + manifest.statusCode());
+
+                JsonObject json = JsonParser.parseString(manifest.body()).getAsJsonObject();
+                String version = json.get("version").getAsString();
+                String tag = json.get("tag").getAsString();
+
+                if (!branch.equals(json.get("branch").getAsString()) || !version.matches("\\d+\\.\\d+\\.\\d+") || !tag.equals("v" + version + "-" + branch))
+                    throw new IOException("invalid manifest: " + json);
+
+                if (!forced && CURRENT_VERSION.matches("\\d+\\.\\d+\\.\\d+") && new DefaultArtifactVersion(version).compareTo(new DefaultArtifactVersion(CURRENT_VERSION)) <= 0)
+                    return;
+
+                updating = true;
+
+                Path jar = ModList.get().getModFileById(utm.MODID).getFile().getFilePath();
+                if (!Files.isRegularFile(jar)) throw new IOException("loaded mod is not a jar file: " + jar);
+
+                Path download = jar.resolveSibling(jar.getFileName() + ".utm_update");
+                Path backup = jar.resolveSibling(jar.getFileName() + ".utm_update.old");
+
+                String downloadUrl = json.get((utm.isServer() ? "server" : "client") + "DownloadUrl").getAsString();
+                HttpRequest downloadRequest = HttpRequest.newBuilder(URI.create(downloadUrl)).timeout(Duration.ofSeconds(30)).header("User-Agent", "utm-updater").build();
+                HttpResponse<Path> response = HTTP_CLIENT.send(downloadRequest, HttpResponse.BodyHandlers.ofFile(download, StandardOpenOption.CREATE, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING));
+                if (response.statusCode() != 200) throw new IOException("download failed: " + response.statusCode());
+
+                try (ZipFile zip = new ZipFile(download.toFile())) {
+                    if (zip.getEntry("META-INF/neoforge.mods.toml") == null)
+                        throw new IOException("download is not a mod jar");
+                }
+
+                if (swapped) {
+                    Files.move(download, jar, StandardCopyOption.REPLACE_EXISTING);
+                } else {
+                    Files.move(jar, backup, StandardCopyOption.REPLACE_EXISTING);
+                    try {
+                        Files.move(download, jar);
+                    } catch (IOException e) {
+                        Files.move(backup, jar);
+                        throw e;
+                    }
+                    swapped = true;
+                }
+
+                CURRENT_VERSION = version;
+                VersionTarget = tag;
+                utm.LOGGER.info("[UTM] Update installed to {}, please restart Minecraft!", jar);
+            } catch (Exception e) {
+                utm.LOGGER.warn("[UTM] Update failed", e);
+                if (!updating) return;
+                VersionTarget = "FAILED";
+            }
+
+            if (utm.isClient()) {
+                ToastTarget = true;
+                NeoForge.EVENT_BUS.post(new ToastDisplaySignal());
+            }
+        });
     }
 }

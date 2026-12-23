@@ -14,8 +14,9 @@ public class UpdateToast implements Toast {
     private final Component description;
 
     public UpdateToast(String version) {
-        this.title = Component.literal("UTM "+version+" Installed");
-        this.description = Component.literal("Restart Minecraft!");
+        boolean failed = version.equals("FAILED");
+        this.title = Component.literal(failed ? "utm Update Failed" : "utm " + version + " Installed");
+        this.description = Component.literal(failed ? "check latest.log :(" : "Restart Minecraft!");
     }
 
     @Override
