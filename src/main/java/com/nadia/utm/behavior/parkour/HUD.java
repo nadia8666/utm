@@ -2,6 +2,7 @@ package com.nadia.utm.behavior.parkour;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import com.nadia.utm.behavior.parkour.gear.Gear;
 import com.nadia.utm.behavior.parkour.gear.grappler.Grappler;
@@ -12,6 +13,7 @@ import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.utmEventHost;
 import com.nadia.utm.networking.utmNetworking;
 import com.nadia.utm.utm;
+import foundry.veil.api.client.render.VeilRenderSystem;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -93,19 +95,41 @@ public class HUD {
     public static final Graphic GRAPPLER_CURSOR_SMALL = new Graphic(utm.key("textures/gui/hud/grappler_cursor_small.png"), 1, 2);
 
     public record Arrow(Graphic arrow, Graphic flash) {
+        private static final ResourceLocation SHADER = utm.key("gui/wall_ammo");
+
         public void draw(GuiGraphics guiGraphics, boolean consumed, boolean flashing, float flashAlpha, int x, int y, boolean mX, boolean mY) {
             guiGraphics.setColor(0.8f, 0.8f, 0.8f, 0.35f);
-            HUD.draw(guiGraphics, arrow, x - arrow.width / 2, y - arrow.height / 2, mX, mY, 1, 1);
+            drawEvil(guiGraphics, arrow, x - arrow.width / 2, y - arrow.height / 2, mX, mY);
             guiGraphics.setColor(1, 1, 1, 1);
 
             if (consumed)
-                HUD.draw(guiGraphics, arrow, x - arrow.width / 2, y - arrow.height / 2, mX, mY, 1, 1);
+                drawEvil(guiGraphics, arrow, x - arrow.width / 2, y - arrow.height / 2, mX, mY);
 
             if (flashing) {
                 guiGraphics.setColor(1, 1, 1, flashAlpha);
-                HUD.draw(guiGraphics, flash, x - arrow.width / 2, y - arrow.height / 2, mX, mY, 1, 1);
+                drawEvil(guiGraphics, flash, x - arrow.width / 2, y - arrow.height / 2, mX, mY);
                 guiGraphics.setColor(1, 1, 1, 1);
             }
+        }
+
+        private static void drawEvil(GuiGraphics guiGraphics, Graphic graphic, int x, int y, boolean mirrorX, boolean mirrorY) {
+            if (VeilRenderSystem.setShader(SHADER) == null) return;
+
+            float left = mirrorX ? 1 : 0;
+            float top = mirrorY ? 1 : 0;
+            float right = 1 - left;
+            float bottom = 1 - top;
+            Matrix4f pose = guiGraphics.pose().last().pose();
+
+            RenderSystem.setShaderTexture(0, graphic.key());
+            RenderSystem.enableBlend();
+            BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+            buffer.addVertex(pose, x, y, 0).setUv(left, top);
+            buffer.addVertex(pose, x, y + graphic.height(), 0).setUv(left, bottom);
+            buffer.addVertex(pose, x + graphic.width(), y + graphic.height(), 0).setUv(right, bottom);
+            buffer.addVertex(pose, x + graphic.width(), y, 0).setUv(right, top);
+            BufferUploader.drawWithShader(buffer.buildOrThrow());
+            RenderSystem.disableBlend();
         }
     }
 

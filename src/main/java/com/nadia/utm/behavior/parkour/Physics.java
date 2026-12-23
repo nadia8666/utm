@@ -3,7 +3,15 @@ package com.nadia.utm.behavior.parkour;
 import com.nadia.utm.behavior.parkour.gear.Gear;
 import com.nadia.utm.behavior.parkour.gear.grappler.Grappler;
 import com.nadia.utm.config.utmServerConfig;
+import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
+import com.simibubi.create.content.contraptions.ContraptionCollider;
+import com.simibubi.create.foundation.collision.CollisionList;
+import com.simibubi.create.foundation.collision.ContinuousOBBCollider;
+import com.simibubi.create.foundation.collision.OrientedBB;
 import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.mixinterface.EntityExtension;
+import dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension;
+import net.createmod.catnip.math.VecHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
@@ -50,13 +58,15 @@ public final class Physics {
     private static final double STAIR_SNAP_MARGIN = 0.6;
     private static final double GROUND_PROBE = 1.0E-3;
     private static final double STAIR_INFLUENCE = 20;
-    private static final double TPS = 20;
+    static final double TPS = 20;
     private static final double STICK_PROBE = 0.01;
     private static final double VANILLA_GRAVITY = 32;
     private static final double FAN_CATCH_UP = 8;
     private static final double WIND_HOLD = 0.15;
     private static final double PLATFORM_HOLD = 0.075;
-    private static final double ADOPT_EPSILON = 1.0E-8;
+    private static final double CONTRAPTION_REACH = 2;
+    private static final double CONTRAPTION_REST_SPEED = 0.0784 * TPS;
+    private static final double CONTRAPTION_HEAD_TRIM = 0.125;
 
     private record MoveResult(Vec3 displacement, Vec3 collided, boolean onGround, double rise) {
     }
@@ -86,7 +96,7 @@ public final class Physics {
     private static double supportUntil = -1;
     private static Vec3 carryMotion = Vec3.ZERO;
     private static long carryTick = -1;
-    private static Vec3 adopted = null;
+    private static Vec3 shipVelocity = Vec3.ZERO;
 
     // api
     public static void nudge(Vec3 impulse) {
@@ -132,12 +142,6 @@ public final class Physics {
         return Sim.time < supportUntil;
     }
 
-    public static void contraptionContact(Vec3 perTick) {
-        platform = perTick.scale(TPS);
-        platformUntil = Sim.time + PLATFORM_HOLD;
-        supportUntil = platformUntil;
-    }
-
     public static void carry(Vec3 perTick) {
         long tick = Actor.bound.level().getGameTime();
         if (tick != carryTick) {
@@ -147,10 +151,6 @@ public final class Physics {
         carryMotion = carryMotion.add(perTick);
         platform = carryMotion.scale(TPS);
         platformUntil = Sim.time + PLATFORM_HOLD;
-    }
-
-    public static void adoptVelocity(Vec3 perTick) {
-        adopted = perTick.distanceToSqr(perTickVelocity()) > ADOPT_EPSILON ? perTick.scale(TPS) : null;
     }
 
     public static boolean isGrounded(LocalPlayer player) {
@@ -180,7 +180,7 @@ public final class Physics {
         platform = Vec3.ZERO;
         platformUntil = -1;
         supportUntil = -1;
-        adopted = null;
+        shipVelocity = Vec3.ZERO;
     }
 
     public static void adoptExternalVelocity(LocalPlayer player) {
@@ -446,8 +446,46 @@ public final class Physics {
         // move
         Vec3 target = working;
         Vec3 intended = working.scale(delta);
+
+        // contraptions
+        Vec3 push = Vec3.ZERO;
+        AABB reach = player.getBoundingBox().expandTowards(intended).inflate(CONTRAPTION_REACH);
+        for (AbstractContraptionEntity contraption : player.level().getEntitiesOfClass(AbstractContraptionEntity.class, reach)) {
+            var body = contraption.getContraption();
+            if (player.noPhysics || body == null || body.getSimplifiedEntityColliders() == null) continue;
+
+            var rotation = contraption.getRotationState();
+            var matrix = rotation.asMatrix();
+            float yaw = rotation.getYawOffset();
+            Vec3 drift = contraption.position().subtract(contraption.getPrevPositionVec()).scale(TPS * delta);
+            Vec3 ride = Sim.time < platformUntil ? platform.scale(delta) : Vec3.ZERO;
+            Vec3 relative = intended.add(ride).subtract(drift);
+            Vec3 local = matrix.transform(relative.with(Axis.Y, Math.min(relative.y, -CONTRAPTION_REST_SPEED * delta)));
+
+            OrientedBB bounds = new OrientedBB(player.getBoundingBox()
+                    .contract(0, CONTRAPTION_HEAD_TRIM, 0)
+                    .move(ContraptionCollider.getWorldToLocalTranslation(player, contraption.getAnchorVec(), matrix, yaw))
+                    .inflate(COLLISION_EPSILON));
+            bounds.setRotation(matrix);
+            var response = ContinuousOBBCollider.collideMany(body.getSimplifiedEntityColliders(), new CollisionList(), bounds, local,
+                    (float) GROUNDED_STEP_HEIGHT, !rotation.hasVerticalRotation());
+
+            if (response.temporalResponse != 1) {
+                double allowed = matrix.transformTransposed(local.scale(response.temporalResponse)).y;
+                intended = intended.with(Axis.Y, allowed + drift.y - ride.y);
+            }
+            push = push.add(VecHelper.rotate(matrix.transformTransposed(response.collisionResponse), yaw, Axis.Y));
+
+            if (response.surfaceCollision) {
+                platform = contraption.getContactPointMotion(player.position()).scale(TPS);
+                platformUntil = supportUntil = Sim.time + PLATFORM_HOLD;
+                contraption.registerColliding(player);
+            }
+        }
+
         if (Sim.time < platformUntil) intended = intended.add(platform.scale(delta));
         if (grounded && !jumping && Crouch.edgeProtected()) intended = Crouch.backOffFromEdge(player, intended);
+        intended = intended.add(push);
 
         MoveResult moved = moveBody(player, intended, working.y, grounded, jumping || bubbled, working.length() > Actor.walkSpeed * 2);
 
@@ -468,13 +506,22 @@ public final class Physics {
             ownCollision = false;
         }
         Vec3 actualMovement = player.position().subtract(positionBeforeMove);
-        boolean plotKicked = trackedSubLevel != null && Sable.HELPER.getTrackingSubLevel(player) == null;
+        boolean plotKicked = trackedSubLevel != null && trackedSubLevel.getPlot().contains(positionBeforeMove);
         if (plotKicked) {
             working = player.getDeltaMovement();
             target = working;
         }
 
         boolean onGround = !disableGrounding && !Actor.vaultLaunching() && (moved.onGround() || player.onGround() || contraptionSupported());
+
+        var collision = ((EntityMovementExtension) player).sable$getCollisionInfo();
+        boolean tracking = Sable.HELPER.getTrackingSubLevel(player) != null;
+        if (tracking && !player.noPhysics && collision != null) {
+            Vec3 carry = collision.inheritedMotion == null ? Vec3.ZERO : collision.inheritedMotion;
+            player.setPos(player.position().add(((EntityExtension) player).sable$vanillaCollide(carry)));
+            shipVelocity = carry.scale(1 / delta);
+        }
+        boolean leftShip = trackedSubLevel != null && !tracking && !onGround;
         player.setOnGround(onGround);
         stepOffset += moved.rise();
 
@@ -485,11 +532,12 @@ public final class Physics {
             actual = actualMovement;
         Vec3 shipNormal = plotKicked ? null : Cast.shipNormal(player, boxBeforeMove, intended);
         boolean shipWall = shipNormal != null && Math.abs(shipNormal.y) < WALL_NORMAL_LIMIT;
-        boolean shipSlide = shipNormal != null && !shipWall && Math.abs(shipNormal.y) < 1 - BIAS;
+        boolean shipFloor = shipNormal != null && shipNormal.y >= Cast.MIN_FLOOR_NORMAL;
+        boolean shipSlide = shipNormal != null && !shipWall && !shipFloor && Math.abs(shipNormal.y) < 1 - BIAS;
         headBlocked = !plotKicked && !shipWall && !shipSlide && intended.y > 0 && intended.y - actual.y > COLLISION_EPSILON;
 
         // collision response
-        Vec3 normal = plotKicked || shipSlide ? null : shipWall ? shipNormal : collisionNormal(intended, actual);
+        Vec3 normal = plotKicked || shipSlide || shipFloor ? null : shipWall ? shipNormal : collisionNormal(intended, actual);
         boolean wallContact = false;
 
         if (normal != null) {
@@ -548,11 +596,16 @@ public final class Physics {
             target = target.subtract(shipNormal.scale(Math.min(0, target.dot(shipNormal))));
         }
 
+        if (push.lengthSqr() > COLLISION_EPSILON) {
+            Vec3 away = push.normalize();
+            working = working.subtract(away.scale(Math.min(0, working.dot(away))));
+            target = target.subtract(away.scale(Math.min(0, target.dot(away))));
+        }
+
         // late override
-        if (adopted != null) {
-            working = adopted;
-            target = adopted;
-            adopted = null;
+        if (leftShip) {
+            working = working.add(shipVelocity);
+            target = target.add(shipVelocity);
         }
         if (velocityOverride != null) {
             working = velocityOverride;

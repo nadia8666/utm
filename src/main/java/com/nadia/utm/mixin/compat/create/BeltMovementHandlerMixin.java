@@ -19,8 +19,12 @@ public abstract class BeltMovementHandlerMixin {
     }
 
     @WrapOperation(method = "transportEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V"))
-    private static void utm$adoptVelocity(Entity entity, Vec3 motion, Operation<Void> original) {
-        if (Physics.controls(entity)) Physics.adoptVelocity(motion);
-        else original.call(entity, motion);
+    private static void utm$keepVelocity(Entity entity, Vec3 motion, Operation<Void> original) {
+        if (!Physics.controls(entity)) original.call(entity, motion);
+    }
+
+    @WrapOperation(method = "transportEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;setPos(DDD)V"))
+    private static void utm$skipSlopeLift(Entity entity, double x, double y, double z, Operation<Void> original) {
+        if (!Physics.controls(entity)) original.call(entity, x, y, z);
     }
 }

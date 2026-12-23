@@ -1,13 +1,13 @@
 package com.nadia.utm.mixin.renderer.glint;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexMultiConsumer;
-import com.nadia.utm.client.renderer.utmShaders;
 import com.nadia.utm.client.renderer.utmRenderTypes;
+import com.nadia.utm.client.renderer.utmShaders;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -29,9 +29,17 @@ import static com.nadia.utm.client.renderer.glint.utmGlintContainer.*;
 @Mixin(value = ItemRenderer.class, remap = false)
 public abstract class ItemRendererMixin {
     @Unique
-    private float utm$time = 0f;
+    private static final double utm$SCROLL_RATE = 5.0 / 3;
     @Unique
-    private float utm$lastDraw = RenderSystem.getShaderGameTime();
+    private static final double utm$SCROLL_X_PERIOD = 110_000;
+    @Unique
+    private static final double utm$SCROLL_Y_PERIOD = 30_000;
+    @Unique
+    private static final double utm$SCROLL_LOOP = 3_300_000;
+    @Unique
+    private double utm$scroll = 0;
+    @Unique
+    private long utm$lastDraw = Util.getMillis();
 
     @Inject(
             method = "render",
@@ -51,14 +59,13 @@ public abstract class ItemRendererMixin {
         if (buffer instanceof MultiBufferSource.BufferSource bufferSource) {
             boolean timeUpdated = false;
 
-            float time = RenderSystem.getShaderGameTime();
+            long time = Util.getMillis();
             if (time != utm$lastDraw) {
-                utm$time = (utm$time + (time - utm$lastDraw) * 20 * Minecraft.getInstance().options.glintSpeed().get().floatValue()) % 1f;
+                utm$scroll = (utm$scroll + (time - utm$lastDraw) * utm$SCROLL_RATE * Minecraft.getInstance().options.glintSpeed().get()) % utm$SCROLL_LOOP;
                 utm$lastDraw = time;
 
-                float offset = utm$time * 100000;
-                float x = (offset % 110000) / 110000.0f;
-                float y = (offset % 30000) / 30000.0f;
+                float x = (float) (utm$scroll / utm$SCROLL_X_PERIOD);
+                float y = (float) (utm$scroll / utm$SCROLL_Y_PERIOD);
 
                 timeUpdated = true;
 

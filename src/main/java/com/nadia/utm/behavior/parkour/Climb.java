@@ -5,6 +5,7 @@ import com.nadia.utm.client.animation.AnimationDef;
 import com.nadia.utm.client.animation.AnimationList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -27,6 +28,7 @@ public final class Climb extends MovementState {
     private static final double HOLE_EXIT_MARGIN = 0.3;
     private static final int LANDING_LIFTS = 4;
     private static final double LANDING_LIFT = 0.1;
+    private static final double[] NUDGES = {0, 0.25, -0.25, 0.45, -0.45};
     public static final double VAULT_MIN_SPEED = 16 * S;
     public static final boolean ENABLED = true;
     public static final double PATH_SPEED = 30 * S;
@@ -143,7 +145,7 @@ public final class Climb extends MovementState {
         return best != null ? base.add(forward.scale(best)).add(0, targetHeight + bestLift, 0) : null;
     }
 
-    private record Plan(String type, Vec3 hole, Vec3 landing, boolean sweep) {
+    private record Plan(String type, Vec3 hole, Vec3 start, Vec3 landing, boolean sweep) {
     }
 
     private static Vec3 targetFor(LocalPlayer p, String resolved, Vec3 pos, Vec3 normal) {
@@ -158,6 +160,35 @@ public final class Climb extends MovementState {
     }
 
     private static Plan plan(LocalPlayer p, Vec3 pos, Vec3 normal, String type) {
+        Vec3[][] faces = {{pos, normal}, aligned(p, pos, normal)};
+        for (double nudge : NUDGES) {
+            for (Vec3[] face : faces) {
+                Vec3 side = new Vec3(-face[1].z, 0, face[1].x).normalize();
+                Plan plan = planAt(p, face[0].add(side.scale(nudge)), face[1], type);
+                if (plan != null) return plan;
+            }
+        }
+        return null;
+    }
+
+    private static Vec3[] aligned(LocalPlayer p, Vec3 pos, Vec3 normal) {
+        var ship = Cast.shipNear(p, pos);
+        var pose = ship == null ? null : Cast.pose(ship);
+        Vec3 local = pose == null ? pos : pose.transformPositionInverse(pos);
+        Vec3 facing = pose == null ? normal : pose.transformNormalInverse(normal);
+
+        Direction direction = Direction.getNearest(facing.x, 0, facing.z);
+        Vec3 cardinal = new Vec3(direction.getStepX(), 0, direction.getStepZ());
+        Vec3 centered = direction.getAxis() == Direction.Axis.X
+                ? new Vec3(local.x, local.y, Math.floor(local.z) + 0.5)
+                : new Vec3(Math.floor(local.x) + 0.5, local.y, local.z);
+
+        return pose == null
+                ? new Vec3[]{centered, cardinal}
+                : new Vec3[]{pose.transformPosition(centered), pose.transformNormal(cardinal)};
+    }
+
+    private static Plan planAt(LocalPlayer p, Vec3 pos, Vec3 normal, String type) {
         Vec3 up = new Vec3(0, 1, 0);
         double heightScale = Actor.heightScale(p);
 
@@ -200,15 +231,25 @@ public final class Climb extends MovementState {
         boolean ledge = "Wide".equals(resolved) || "Narrow".equals(resolved);
         if (ledge && landing.y - Actor.rootHeight(p) - p.getY() <= Actor.scaledHeight(p, SINGLE_BLOCK_RISE))
             return null;
-        if (sweep) {
-            int lift = 0;
-            while (!Cast.pathFree(p, Actor.rootPos(p), landing)) {
-                if (++lift > LANDING_LIFTS) return null;
-                landing = landing.add(0, LANDING_LIFT, 0);
+        Vec3 root = Actor.rootPos(p);
+        if (!sweep) return new Plan(resolved, hole, root, landing, false);
+
+        Vec3 into = Actor.flat(normal).normalize();
+        Vec3 side = new Vec3(-into.z, 0, into.x);
+        AABB body = p.getBoundingBox();
+        for (double nudge : NUDGES) {
+            Vec3[] shifts = {side.scale(nudge), into.scale(-Math.abs(nudge))};
+            for (Vec3 shift : shifts) {
+                if (nudge != 0 && !Cast.boxFree(p, body.expandTowards(shift))) continue;
+
+                for (int lift = 0; lift <= LANDING_LIFTS; lift++) {
+                    Vec3 raised = landing.add(0, lift * LANDING_LIFT, 0);
+                    if (Cast.pathFree(p, root.add(shift), raised))
+                        return new Plan(resolved, hole, root.add(shift), raised, true);
+                }
             }
         }
-
-        return new Plan(resolved, hole, landing, sweep);
+        return null;
     }
 
     public static boolean viable(Args args) {
@@ -233,6 +274,7 @@ public final class Climb extends MovementState {
         // check nearby walls for safe keeping :)
         List<Vec3[]> faces = new ArrayList<>();
         faces.add(new Vec3[]{pos, normal});
+        faces.add(aligned(p, pos, normal));
         for (int degrees : FACE_PROBE_ANGLES) {
             Vec3 probe = normal.yRot((float) Math.toRadians(degrees));
             Cast.Hit wall = Cast.ray(pos.add(probe.scale(marginBack)), probe.scale(-FACE_PROBE_REACH));
@@ -245,6 +287,8 @@ public final class Climb extends MovementState {
         // filter faces
         Args best = null;
         double bestDistance = Double.MAX_VALUE;
+        Args assisted = null;
+        double assistedDistance = Double.MAX_VALUE;
         for (Vec3[] face : faces) {
             Vec3 out = face[1];
             Vec3 back = face[0].add(out.scale(marginBack));
@@ -280,13 +324,16 @@ public final class Climb extends MovementState {
             String resolved = type != null ? type : (Actor.velocity.y > 0 ? "Narrow" : "Wide");
             Args args = new Args(down.pos().add(out.scale(minThickness)), out.scale(-1), resolved, originDir);
             double distance = args.pos().distanceToSqr(Actor.rootPos(p));
-            if (distance < bestDistance && viable(args)) {
+            if (distance < bestDistance && planAt(p, args.pos(), args.normal(), args.type()) != null) {
                 best = args;
                 bestDistance = distance;
+            } else if (best == null && distance < assistedDistance && viable(args)) {
+                assisted = args;
+                assistedDistance = distance;
             }
         }
 
-        return best;
+        return best != null ? best : assisted;
     }
 
     public void start(LocalPlayer p, Args args, Cast.Hit result, Runnable after) {
@@ -360,7 +407,7 @@ public final class Climb extends MovementState {
         }
 
         climbType = resolved;
-        tweenFrom = rootNow;
+        tweenFrom = plan.start();
         tweenTo = landing;
         tweenStart = now;
         animEndAt = now + Math.max(0, length - skipTime) / animSpeed;

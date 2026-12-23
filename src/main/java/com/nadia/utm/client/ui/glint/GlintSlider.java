@@ -7,6 +7,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -25,6 +26,7 @@ public class GlintSlider extends AbstractWidget {
     public boolean isDragging = false;
     private long lastUpdate = 0;
     private float lastValue;
+    private double lastMouseY;
 
     public GlintSlider(Font font, int x, int y, int height, float min, float max, float initialValue, Runnable onSync) {
         super(x, y, 4, height, Component.empty());
@@ -58,7 +60,8 @@ public class GlintSlider extends AbstractWidget {
                     SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1F)
             );
 
-            this.updateFromMouse(mouseY);
+            this.lastMouseY = (int) mouseY;
+            this.updateFromMouse((int) mouseY);
             isDragging = true;
 
             return true;
@@ -80,9 +83,18 @@ public class GlintSlider extends AbstractWidget {
         }
     }
 
-    private void updateFromMouse(double mouseY) {
+    private void updateFromMouse(int mouseY) {
+        boolean fine = Screen.hasShiftDown() || Screen.hasControlDown();
+        double moved = lastMouseY - mouseY;
+        if (moved == 0 && isDragging) return;
+        lastMouseY = mouseY;
+
+        float step = maxRange > 10 ? 1f : 0.1f;
         float pct = 1.0f - (float) ((mouseY - this.getY()) / (double) this.height);
-        float newValue = minRange + (Mth.clamp(pct, 0.0f, 1.0f) * (maxRange - minRange));
+        float target = fine
+                ? currentValue + (float) moved * step
+                : minRange + (Mth.clamp(pct, 0.0f, 1.0f) * (maxRange - minRange));
+        float newValue = Mth.clamp(Math.round(target / step) * step, minRange, maxRange); // TODO: a little jank
 
         if (this.currentValue != newValue) {
             this.currentValue = newValue;

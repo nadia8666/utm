@@ -78,8 +78,6 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
                 if (firstPerson && hiddenInFirstPerson(part.limb())) continue;
 
                 Matrix4f pivot = pivot(player, part);
-                ModelPart limb = limb(part.limb());
-                if (pivot == null && !limb.visible) continue;
 
                 PoseStack pose = ms;
                 if (pivot != null) {
@@ -89,7 +87,7 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
 
                 pose.pushPose();
                 if (pivot == null) {
-                    limb.translateAndRotate(pose);
+                    limb(part.limb()).translateAndRotate(pose);
                     pose.translate(part.offset().x / 16, part.offset().y / 16, part.offset().z / 16);
                     pose.mulPose(Axis.ZP.rotationDegrees(180));
                 }
