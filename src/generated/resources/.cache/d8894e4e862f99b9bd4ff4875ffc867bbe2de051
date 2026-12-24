@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-22T00:51:32.285377057	Item Models: utm
+// 1.21.1	2026-12-23T18:57:24.76082471	Item Models: utm
 6d60e0d2b0873e138bcfa8f5db0ca9cb6d7cd4fa assets/utm/models/item/adv_goggles.json
 0c35c7686bdc2e520fa2ede79bfa3e5855ad5ffc assets/utm/models/item/air_compressor.json
 9d13b4b18c25ee3c81b1cc65fd86954c95187339 assets/utm/models/item/aluminum_ingot.json
@@ -213,6 +213,7 @@ f6e89c96bbcd36c8b0c9e87db27373f931237486 assets/utm/models/item/spear_core.json
 02298da5d5083b46da450204877f456f687d2375 assets/utm/models/item/sturdy_torch.json
 aaa1cfeac869a5686bf9b25a4c9f5197c0338669 assets/utm/models/item/sturdy_wooden_cane.json
 e1ba66d20505138a6af97fb76fd16a7ea431e252 assets/utm/models/item/sword2.json
+73cc0d6b34dbc003d55dba4680048787aa37b2b3 assets/utm/models/item/sword_hax.json
 7f2b0c2e17bf3a1beaeccf91b4bee1ea1783a1ff assets/utm/models/item/sword_of_kirk.json
 eae1cb358b44edb4605c80f9460949d4afc2acbf assets/utm/models/item/thanos_blocks.json
 03ed226a2a2767348838534780e08787dcb54c57 assets/utm/models/item/thanos_blocks_eviles.json

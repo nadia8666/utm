@@ -6,6 +6,7 @@ import com.nadia.utm.behavior.parkour.Sim;
 import com.nadia.utm.behavior.parkour.gear.bounce.BounceRail;
 import com.nadia.utm.behavior.parkour.gear.grappler.Grappler;
 import com.nadia.utm.behavior.parkour.gear.lantern.Lantern;
+import com.nadia.utm.behavior.parkour.gear.swordhax.Sword_Hax;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.registry.data.utmDataComponents;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,6 +26,7 @@ public class Gear {
     public static Grappler GRAPPLER;
     public static BounceRail BOUNCE;
     public static Lantern LANTERN;
+    public static Sword_Hax SWORD_HAX;
     public static Gear[] ALL;
     private static final Set<Gear> EQUIPPED = new HashSet<>();
 
@@ -33,6 +35,7 @@ public class Gear {
             case GRAPPLER -> GRAPPLER;
             case BOUNCE -> BOUNCE;
             case LANTERN -> LANTERN;
+            case SWORD_HAX ->  SWORD_HAX;
         };
     }
 
@@ -152,7 +155,8 @@ public class Gear {
         GRAPPLER = new Grappler();
         BOUNCE = new BounceRail();
         LANTERN = new Lantern();
+        SWORD_HAX = new Sword_Hax();
 
-        ALL = new Gear[]{GRAPPLER, BOUNCE, LANTERN};
+        ALL = new Gear[]{GRAPPLER, BOUNCE, LANTERN, SWORD_HAX};
     }
 }

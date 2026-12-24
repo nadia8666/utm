@@ -7,16 +7,23 @@ import com.nadia.utm.registry.data.utmDataComponents;
 import com.nadia.utm.registry.fluid.utmFluids;
 import com.nadia.utm.registry.song.utmSongs;
 import com.nadia.utm.registry.tags.utmTags;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import top.theillusivec4.curios.Curios;
+import top.theillusivec4.curios.common.capability.CurioInventory;
 
 import java.util.function.Supplier;
 
@@ -183,5 +190,11 @@ public class utmItems {
     // gear
     public static final utmItemContainer<GearItem> GRAPPLER = registerGear("grappler", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.GRAPPLER)).generated(),
             BOUNCE_RAIL = registerGear("bounce_rail", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.BOUNCE)).generated(),
-            LANTERN = registerGear("lantern", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.LANTERN)).generated();
+            LANTERN = registerGear("lantern", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.LANTERN)).generated(),
+            SWORD_HAX = registerGear("sword_hax", () -> new GearItem(new Item.Properties().attributes(ItemAttributeModifiers.builder().add(
+                    Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(ResourceLocation.withDefaultNamespace("utility.sh"),
+                            0.50, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.BODY).build()
+            ).stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.SWORD_HAX)).generated()
+    ;
+
 }
