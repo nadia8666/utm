@@ -4,6 +4,7 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.utmEventHost;
+import com.nadia.utm.networking.payloads.ParkourTogglePayload;
 import com.nadia.utm.registry.dimension.utmDimensions;
 import com.nadia.utm.updater.AutoUpdater;
 import com.nadia.utm.updater.VersionInfo;
@@ -17,6 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import static com.nadia.utm.updater.AutoUpdater.VersionTarget;
 
@@ -50,6 +52,7 @@ public class utmCommands {
             boolean enabled = BoolArgumentType.getBool(context, "enabled");
             utmServerConfig.PARKOUR_ENABLED.set(enabled);
             utmServerConfig.PARKOUR_ENABLED.save();
+            PacketDistributor.sendToAllPlayers(new ParkourTogglePayload(enabled));
 
             context.getSource().sendSuccess(() -> Component.literal("[UTM] parkour " + (enabled ? "enabled" : "disabled")), true);
 

@@ -2,8 +2,10 @@ package com.nadia.utm.mixin;
 
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
+import com.nadia.utm.behavior.parkour.Physics;
 import com.nadia.utm.client.animation.ItemAnimation;
 import com.nadia.utm.config.utmServerConfig;
+import dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension;
 import net.minecraft.Util;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
@@ -37,7 +39,7 @@ public abstract class LocalPlayerMixin extends Player {
 
     @Inject(method = "aiStep", at = @At("HEAD"), cancellable = true)
     public void utm$parkourStep(CallbackInfo ci) {
-        if (!utmServerConfig.parkourEnabled() || this.isPassenger()) return;
+        if (!utmServerConfig.parkourEnabled() || this.isPassenger() || this.isSleeping()) return;
 
         ci.cancel();
 
@@ -123,6 +125,18 @@ public abstract class LocalPlayerMixin extends Player {
         this.playShoulderEntityAmbientSound(this.getShoulderEntityRight());
         if (!this.level().isClientSide && (this.fallDistance > 0.5F || this.isInWater()) || this.abilities.flying || this.isSleeping() || this.isInPowderSnow)
             this.removeEntitiesOnShoulder();
+    }
+
+    @Inject(method = "sendPosition", at = @At("HEAD"))
+    private void utm$sendShipLocal(CallbackInfo ci) {
+        if (utmServerConfig.parkourEnabled() && !this.isPassenger())
+            ((EntityMovementExtension) this).sable$setTrackingSubLevel(Physics.ship);
+    }
+
+    @Inject(method = "sendPosition", at = @At("RETURN"))
+    private void utm$clearShipTracking(CallbackInfo ci) {
+        if (utmServerConfig.parkourEnabled() && !this.isPassenger())
+            ((EntityMovementExtension) this).sable$setTrackingSubLevel(null);
     }
 
     @Inject(method = "swing", at = @At("HEAD"), cancellable = true)

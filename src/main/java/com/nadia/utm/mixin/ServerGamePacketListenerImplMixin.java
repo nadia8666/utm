@@ -10,6 +10,7 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,6 +18,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = ServerGamePacketListenerImpl.class, remap = false)
 public class ServerGamePacketListenerImplMixin {
+    @Shadow
+    private boolean clientIsFloating;
+
+    @Shadow
+    private boolean clientVehicleIsFloating;
+
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void utm$noFlyingKick(CallbackInfo ci) {
+        if (!utmServerConfig.parkourEnabled()) return;
+
+        clientIsFloating = false;
+        clientVehicleIsFloating = false;
+    }
+
     @Unique
     private static double utm$clampH(double value) {
         return Mth.clamp(value, -3.0E7, 3.0E7);

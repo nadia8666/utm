@@ -80,6 +80,17 @@ public final class Wallrun extends MovementState {
     }
 
     @Override
+    protected void carry(java.util.function.UnaryOperator<Vec3> point, java.util.function.UnaryOperator<Vec3> direction) {
+        pos = point.apply(pos);
+        startPos = point.apply(startPos);
+        targetRoot = point.apply(targetRoot);
+        normal = direction.apply(normal);
+        lastRunNormal = direction.apply(lastRunNormal);
+        lastClimbNormal = direction.apply(lastClimbNormal);
+        entryCharacterVelocity = direction.apply(entryCharacterVelocity);
+    }
+
+    @Override
     public void reset() {
         discard();
         pushBoosted = false;

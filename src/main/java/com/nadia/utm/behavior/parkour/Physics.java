@@ -9,14 +9,15 @@ import com.simibubi.create.foundation.collision.CollisionList;
 import com.simibubi.create.foundation.collision.ContinuousOBBCollider;
 import com.simibubi.create.foundation.collision.OrientedBB;
 import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.mixinterface.EntityExtension;
-import dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension;
+import dev.ryanhcode.sable.companion.math.Pose3d;
+import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.Axis;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.block.Blocks;
@@ -28,6 +29,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 import static com.nadia.utm.behavior.parkour.States.*;
 
@@ -67,6 +69,8 @@ public final class Physics {
     private static final double CONTRAPTION_REACH = 2;
     private static final double CONTRAPTION_REST_SPEED = 0.0784 * TPS;
     private static final double CONTRAPTION_HEAD_TRIM = 0.125;
+    private static final double DEFAULT_FRICTION = 0.6;
+    private static final double FLOOR_PROBE = 0.5000001;
 
     private record MoveResult(Vec3 displacement, Vec3 collided, boolean onGround, double rise) {
     }
@@ -81,6 +85,7 @@ public final class Physics {
     public static double lastGroundedTime = 0;
     public static double lastUngroundedTime = 0;
     public static double wallContactTime = 0;
+    public static SubLevel ship = null;
 
     private static boolean headBlocked = false;
     private static Vec3 published = Vec3.ZERO;
@@ -99,6 +104,50 @@ public final class Physics {
     private static Vec3 shipVelocity = Vec3.ZERO;
 
     // api
+    static void follow(LocalPlayer player) {
+        SubLevel plot = Sable.HELPER.getContaining(player.level(), player.position());
+        if (plot != null) {
+            ship = plot;
+            player.setPos(Cast.pose(plot).transformPosition(player.position()));
+            return;
+        }
+        if (ship != null && ship.isRemoved()) ship = null;
+        if (ship == null) return;
+
+        Pose3d from = Cast.previousPose(ship);
+        Pose3d to = Cast.pose(ship);
+        UnaryOperator<Vec3> point = v -> to.transformPosition(from.transformPositionInverse(v));
+        UnaryOperator<Vec3> direction = v -> to.transformNormal(from.transformNormalInverse(v));
+
+        shipVelocity = motion(ship, player.position());
+        player.setPos(point.apply(player.position()));
+        player.setPos(player.position().add(Cast.depenetration(player)));
+
+        Vec3 look = Actor.rootLook(player);
+        Vec3 turned = direction.apply(look);
+        float yaw = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-turned.x, turned.z) - Math.atan2(-look.x, look.z)));
+        player.setYRot(player.getYRot() + yaw);
+        player.yRotO += yaw;
+
+        Actor.carry(point, direction);
+        for (ActorFunction function : ActorFunction.ALL) {
+            if (function instanceof MovementState state) state.carry(point, direction);
+        }
+    }
+
+    static void attach(LocalPlayer player) {
+        if (climb.active()) return;
+
+        SubLevel next = wallrun.active() ? Cast.shipNear(player, Wallrun.pos) : grounded ? Cast.shipUnder(player) : null;
+        if (next == ship) return;
+
+        Vec3 gained = next == null ? shipVelocity : motion(next, player.position()).reverse();
+        shipVelocity = next == null ? Vec3.ZERO : gained.reverse();
+        ship = next;
+        Actor.bodyVelocity = Actor.bodyVelocity.add(gained);
+        publish(player, Actor.bodyVelocity);
+    }
+
     public static void nudge(Vec3 impulse) {
         nudges.add(impulse);
     }
@@ -120,7 +169,7 @@ public final class Physics {
     }
 
     public static boolean controls(Entity entity) {
-        return entity != null && entity == Actor.bound && utmServerConfig.parkourEnabled() && !Actor.bound.isPassenger();
+        return entity != null && entity == Actor.bound && utmServerConfig.parkourEnabled() && !Actor.bound.isPassenger() && !Actor.bound.isSleeping();
     }
 
     public static Vec3 perTickVelocity() {
@@ -135,7 +184,7 @@ public final class Physics {
     }
 
     public static boolean controlsAt(Vec3 position) {
-        return Actor.bound != null && utmServerConfig.parkourEnabled() && !Actor.bound.isPassenger() && Actor.bound.position().equals(position);
+        return Actor.bound != null && controls(Actor.bound) && Actor.bound.position().equals(position);
     }
 
     public static boolean contraptionSupported() {
@@ -181,6 +230,7 @@ public final class Physics {
         platformUntil = -1;
         supportUntil = -1;
         shipVelocity = Vec3.ZERO;
+        ship = null;
     }
 
     public static void adoptExternalVelocity(LocalPlayer player) {
@@ -202,6 +252,11 @@ public final class Physics {
     }
 
     // helpers
+    private static Vec3 motion(SubLevel subLevel, Vec3 at) {
+        Vec3 local = Cast.previousPose(subLevel).transformPositionInverse(at);
+        return Cast.pose(subLevel).transformPosition(local).subtract(at).scale(1 / Sim.TICK_DELTA);
+    }
+
     private static Vec3 flat(Vec3 v) {
         return new Vec3(v.x, 0, v.z);
     }
@@ -395,6 +450,15 @@ public final class Physics {
 
         if (headBlocked) working = working.with(Axis.Y, Math.min(0, working.y));
 
+        double grip = 1;
+        if (grounded) {
+            Vec3 below = player.position().subtract(0, FLOOR_PROBE, 0);
+            if (ship != null) below = Cast.pose(ship).transformPositionInverse(below);
+            BlockPos floor = BlockPos.containing(below);
+            double friction = player.level().getBlockState(floor).getFriction(player.level(), floor, player);
+            grip = Math.min(1, (1 - friction) / (1 - DEFAULT_FRICTION));
+        }
+
         if (bubbled) {
             boolean dragDown = column.getValue(BubbleColumnBlock.DRAG_DOWN);
             boolean surface = player.level().getBlockState(player.blockPosition().above()).isAir();
@@ -408,7 +472,7 @@ public final class Physics {
 
         // drag
         if (!swim.active() && working.length() > 0 && (!grounded || Sim.time - lastUngroundedTime > BUNNY_HOP_WINDOW)) {
-            double drag = grounded ? Actor.groundedDrag : Actor.airDrag;
+            double drag = grounded ? Actor.groundedDrag * grip : Actor.airDrag;
             if (swinging) drag *= Grappler.SWING_DRAG;
 
             Vec3 flow = Sim.time < windUntil ? wind : Vec3.ZERO;
@@ -417,7 +481,7 @@ public final class Physics {
 
         // movement influence
         Vec3 goal = Actor.moveInput;
-        double influence = grounded ? Actor.groundedMoveInfluence : Actor.moveInfluence;
+        double influence = grounded ? Actor.groundedMoveInfluence * grip : Actor.moveInfluence;
         double angledInfluence = 1;
         Vec3 horizontal = flat(working);
 
@@ -489,7 +553,6 @@ public final class Physics {
 
         MoveResult moved = moveBody(player, intended, working.y, grounded, jumping || bubbled, working.length() > Actor.walkSpeed * 2);
 
-        var trackedSubLevel = Sable.HELPER.getTrackingSubLevel(player);
         Vec3 positionBeforeMove = player.position();
         AABB boxBeforeMove = player.getBoundingBox();
         player.setDeltaMovement(working);
@@ -506,38 +569,24 @@ public final class Physics {
             ownCollision = false;
         }
         Vec3 actualMovement = player.position().subtract(positionBeforeMove);
-        boolean plotKicked = trackedSubLevel != null && trackedSubLevel.getPlot().contains(positionBeforeMove);
-        if (plotKicked) {
-            working = player.getDeltaMovement();
-            target = working;
-        }
 
         boolean onGround = !disableGrounding && !Actor.vaultLaunching() && (moved.onGround() || player.onGround() || contraptionSupported());
 
-        var collision = ((EntityMovementExtension) player).sable$getCollisionInfo();
-        boolean tracking = Sable.HELPER.getTrackingSubLevel(player) != null;
-        if (tracking && !player.noPhysics && collision != null) {
-            Vec3 carry = collision.inheritedMotion == null ? Vec3.ZERO : collision.inheritedMotion;
-            player.setPos(player.position().add(((EntityExtension) player).sable$vanillaCollide(carry)));
-            shipVelocity = carry.scale(1 / delta);
-        }
-        boolean leftShip = trackedSubLevel != null && !tracking && !onGround;
         player.setOnGround(onGround);
         stepOffset += moved.rise();
 
         Vec3 actual = moved.collided();
-        if (!plotKicked
-                && (player.horizontalCollision || player.verticalCollision)
+        if ((player.horizontalCollision || player.verticalCollision)
                 && actualMovement.distanceToSqr(moved.displacement()) > COLLISION_EPSILON * COLLISION_EPSILON)
             actual = actualMovement;
-        Vec3 shipNormal = plotKicked ? null : Cast.shipNormal(player, boxBeforeMove, intended);
+        Vec3 shipNormal = Cast.shipNormal(player, boxBeforeMove, intended);
         boolean shipWall = shipNormal != null && Math.abs(shipNormal.y) < WALL_NORMAL_LIMIT;
         boolean shipFloor = shipNormal != null && shipNormal.y >= Cast.MIN_FLOOR_NORMAL;
         boolean shipSlide = shipNormal != null && !shipWall && !shipFloor && Math.abs(shipNormal.y) < 1 - BIAS;
-        headBlocked = !plotKicked && !shipWall && !shipSlide && intended.y > 0 && intended.y - actual.y > COLLISION_EPSILON;
+        headBlocked = !shipWall && !shipSlide && intended.y > 0 && intended.y - actual.y > COLLISION_EPSILON;
 
         // collision response
-        Vec3 normal = plotKicked || shipSlide || shipFloor ? null : shipWall ? shipNormal : collisionNormal(intended, actual);
+        Vec3 normal = shipSlide || shipFloor ? null : shipWall ? shipNormal : collisionNormal(intended, actual);
         boolean wallContact = false;
 
         if (normal != null) {
@@ -603,10 +652,6 @@ public final class Physics {
         }
 
         // late override
-        if (leftShip) {
-            working = working.add(shipVelocity);
-            target = target.add(shipVelocity);
-        }
         if (velocityOverride != null) {
             working = velocityOverride;
             target = velocityOverride;

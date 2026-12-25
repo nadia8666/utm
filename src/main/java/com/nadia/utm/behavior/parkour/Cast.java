@@ -34,6 +34,7 @@ public final class Cast {
     private static final double CONTACT_SKIN = 1.0E-4;
     private static final double CONTACT_TOLERANCE = 1.0E-2;
     private static final double SHIP_MARGIN = 0.5;
+    private static final double SHIP_STICK_DEPTH = 0.15;
     private static final double LEAN_ALLOWANCE = 0.25;
     private static final double SLOPE_ALLOWANCE = 0.4;
     private static final double ALLOWANCE_STEP = 0.1;
@@ -198,6 +199,37 @@ public final class Cast {
     static Vec3 shipNormal(LocalPlayer player, AABB box, Vec3 move) {
         Contact contact = sweep(box, move, shipBoxes(player, box.expandTowards(move)));
         return contact.time() < 1 ? contact.normal() : null;
+    }
+
+    static SubLevel shipUnder(LocalPlayer player) {
+        AABB box = player.getBoundingBox();
+        Vec3 down = new Vec3(0, -SHIP_STICK_DEPTH, 0);
+        Contact contact = sweep(box, down, shipBoxes(player, box.expandTowards(down)));
+        return contact.time() < 1 && contact.normal().y >= MIN_FLOOR_NORMAL ? contact.owner() : null;
+    }
+
+    static Vec3 depenetration(LocalPlayer player) {
+        AABB box = player.getBoundingBox();
+        Vec3 total = Vec3.ZERO;
+
+        for (Obb obb : shipBoxes(player, box)) {
+            AABB moved = box.move(total);
+            Vec3 offset = obb.center().subtract(moved.getCenter());
+            double depth = Double.POSITIVE_INFINITY;
+            Vec3 out = Vec3.ZERO;
+
+            for (Vec3 axis : separatingAxes(obb)) {
+                double distance = offset.dot(axis);
+                double overlap = reach(moved, obb, axis) - Math.abs(distance);
+                if (overlap < depth) {
+                    depth = overlap;
+                    out = axis.scale(distance > 0 ? -1 : 1);
+                }
+            }
+
+            if (depth > CONTACT_SKIN) total = total.add(out.scale(depth));
+        }
+        return total;
     }
 
     static boolean walkableBelow(LocalPlayer player, AABB box, double depth) {

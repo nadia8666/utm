@@ -1,7 +1,6 @@
 package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.networking.payloads.PowerslideStatePayload;
-import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -67,7 +66,7 @@ public final class Visual {
 
     public static void endStep(LocalPlayer player) {
         simPos = player.position();
-        deck = Sable.HELPER.getTrackingSubLevel(player) instanceof ClientSubLevel ship ? ship : null;
+        deck = Physics.ship instanceof ClientSubLevel ship ? ship : null;
         if (deck != null) {
             previousDeckPos = Cast.previousPose(deck).transformPositionInverse(previousPos);
             simDeckPos = Cast.pose(deck).transformPositionInverse(simPos);

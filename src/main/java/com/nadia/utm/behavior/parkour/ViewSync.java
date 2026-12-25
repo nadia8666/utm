@@ -27,7 +27,7 @@ public final class ViewSync {
     }
 
     private static boolean active(LocalPlayer player) {
-        return utmServerConfig.parkourEnabled() && !player.isPassenger();
+        return utmServerConfig.parkourEnabled() && !player.isPassenger() && !player.isSleeping();
     }
 
     private static void tick(ClientTickEvent.Post event) {

@@ -11,6 +11,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 import static com.nadia.utm.behavior.parkour.States.vault;
 
@@ -62,6 +63,13 @@ public final class Climb extends MovementState {
     private static double waitStart = 0;
 
     Climb() {
+    }
+
+    @Override
+    protected void carry(UnaryOperator<Vec3> point, UnaryOperator<Vec3> direction) {
+        tweenFrom = point.apply(tweenFrom);
+        tweenTo = point.apply(tweenTo);
+        exitVelocity = direction.apply(exitVelocity);
     }
 
     @Override
@@ -349,6 +357,7 @@ public final class Climb extends MovementState {
         double now = Sim.time;
 
         startTime = now;
+        Physics.ship = Cast.shipNear(p, pos);
         followup = after;
         Actor.freeze("climb", false);
 

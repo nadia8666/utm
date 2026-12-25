@@ -27,6 +27,11 @@ public final class Powerslide extends MovementState {
     }
 
     @Override
+    protected void carry(java.util.function.UnaryOperator<Vec3> point, java.util.function.UnaryOperator<Vec3> direction) {
+        velocity = direction.apply(velocity);
+    }
+
+    @Override
     public void reset() {
         boolean wasActive = active();
         discard();

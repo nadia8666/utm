@@ -29,6 +29,14 @@ public final class Dropdown extends MovementState {
     }
 
     @Override
+    protected void carry(java.util.function.UnaryOperator<Vec3> point, java.util.function.UnaryOperator<Vec3> direction) {
+        dropPos = point.apply(dropPos);
+        startPos = point.apply(startPos);
+        dir = direction.apply(dir);
+        entryHSpeed = direction.apply(entryHSpeed);
+    }
+
+    @Override
     public void reset() {
         discard();
         did = false;

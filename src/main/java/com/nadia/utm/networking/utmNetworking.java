@@ -1,6 +1,7 @@
 package com.nadia.utm.networking;
 
 import com.nadia.utm.client.ui.TabMenuLayer;
+import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.entity.projectile.DroplessArrow;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.events.OxygenPayloadEvent;
@@ -63,6 +64,7 @@ public class utmNetworking {
         }));
 
         client(TabLayerPayload.DEF, (payload, context) -> context.enqueueWork(() -> TabMenuLayer.CACHE = payload.players()));
+        client(ParkourTogglePayload.DEF, (payload, context) -> context.enqueueWork(() -> utmServerConfig.PARKOUR_ENABLED.set(payload.enabled())));
 
         server(RequestSealedDataPayload.DEF, (payload, context) -> context.enqueueWork(() -> {
             Level level = context.player().level();

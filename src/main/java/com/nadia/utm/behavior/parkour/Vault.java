@@ -45,6 +45,11 @@ public final class Vault extends MovementState {
     }
 
     @Override
+    protected void carry(java.util.function.UnaryOperator<Vec3> point, java.util.function.UnaryOperator<Vec3> direction) {
+        vaultDir = direction.apply(vaultDir);
+    }
+
+    @Override
     public void reset() {
         discard();
     }

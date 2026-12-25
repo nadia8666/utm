@@ -1,6 +1,9 @@
 package com.nadia.utm.behavior.parkour;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.function.UnaryOperator;
 
 public abstract class MovementState implements ActorFunction {
     private static MovementState current = null;
@@ -43,6 +46,9 @@ public abstract class MovementState implements ActorFunction {
     }
 
     protected abstract void update(LocalPlayer player);
+
+    protected void carry(UnaryOperator<Vec3> point, UnaryOperator<Vec3> direction) {
+    }
 
     protected abstract void exit();
 

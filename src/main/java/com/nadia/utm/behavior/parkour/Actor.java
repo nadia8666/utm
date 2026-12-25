@@ -18,6 +18,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 
 import static com.nadia.utm.behavior.parkour.States.*;
 
@@ -125,6 +126,11 @@ public final class Actor {
     private static double boostRemaining = 0;
     private static double boostUntil = 0;
     private static final Set<String> freezeInstances = new HashSet<>();
+
+    static void carry(UnaryOperator<Vec3> point, UnaryOperator<Vec3> direction) {
+        bodyVelocity = direction.apply(bodyVelocity);
+        if (lastRoot != null) lastRoot = point.apply(lastRoot);
+    }
 
     public static double clamp(double v, double a, double b) {
         return Math.clamp(v, a, b);
@@ -554,6 +560,7 @@ public final class Actor {
         Minecraft mc = Minecraft.getInstance();
 
         Visual.beginStep(bound);
+        Physics.follow(bound);
         Physics.adoptExternalVelocity(bound);
         Binds.drain(mc, bound);
         Binds.sample(mc, bound);
@@ -566,6 +573,7 @@ public final class Actor {
         prePhysics(mc, bound);
         Physics.step(bound);
         postPhysics(mc);
+        Physics.attach(bound);
         Visual.endStep(bound);
     }
 
@@ -594,7 +602,7 @@ public final class Actor {
 
         if (player != bound) bind(player);
 
-        if (player.isPassenger()) {
+        if (player.isPassenger() || player.isSleeping()) {
             if (powerslide.active()) powerslide.reset();
             if (!lastRiding) {
                 Visual.restoreSim(player);
@@ -605,7 +613,7 @@ public final class Actor {
                 lastRiding = true;
             }
 
-            AnimationList.SIT.safePlay();
+            if (player.isPassenger()) AnimationList.SIT.safePlay();
             AnimationController.onFrame(event);
             return;
         }
