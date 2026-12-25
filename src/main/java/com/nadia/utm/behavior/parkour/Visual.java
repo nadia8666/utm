@@ -1,6 +1,8 @@
 package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.networking.payloads.PowerslideStatePayload;
+import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -15,6 +17,9 @@ public final class Visual {
 
     private static Vec3 previousPos = null;
     private static Vec3 simPos = null;
+    private static ClientSubLevel deck = null;
+    private static Vec3 previousDeckPos = null;
+    private static Vec3 simDeckPos = null;
     private static Vec3 appliedPos = null;
     private static double previousOffset = 0;
     private static double simOffset = 0;
@@ -33,6 +38,7 @@ public final class Visual {
         appliedPos = previousPos;
         previousOffset = 0;
         simOffset = 0;
+        deck = null;
         previousBodyYaw = player.yBodyRot;
         simBodyYaw = previousBodyYaw;
         previousDuck = 0;
@@ -61,6 +67,11 @@ public final class Visual {
 
     public static void endStep(LocalPlayer player) {
         simPos = player.position();
+        deck = Sable.HELPER.getTrackingSubLevel(player) instanceof ClientSubLevel ship ? ship : null;
+        if (deck != null) {
+            previousDeckPos = Cast.previousPose(deck).transformPositionInverse(previousPos);
+            simDeckPos = Cast.pose(deck).transformPositionInverse(simPos);
+        }
         simOffset = Physics.stepOffset;
         double blend = Sim.TICK_DELTA / DUCK_BLEND_TIME;
         boolean duck = lowGapAhead(player) || Powerslide.blockedAbove(player) || Crouch.crawling;
@@ -74,7 +85,10 @@ public final class Visual {
         if (simPos == null || previousPos == null) return;
 
         float alpha = Sim.alpha();
-        appliedPos = previousPos.lerp(simPos, alpha).subtract(0, stepOffset(), 0);
+        Vec3 blended = deck == null
+                ? previousPos.lerp(simPos, alpha)
+                : deck.renderPose().transformPosition(previousDeckPos.lerp(simDeckPos, alpha));
+        appliedPos = blended.subtract(0, stepOffset(), 0);
         player.setPos(appliedPos);
         player.setOldPosAndRot();
 

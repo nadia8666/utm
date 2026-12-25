@@ -148,11 +148,11 @@ dependencies {
     compileOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1:api"
     jarJar(runtimeOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1")
 
-    compileOnly("maven.modrinth:figura:AvgeQoZm")
+    compileOnly("local:figura:0.5.1")
     implementation("foundry.imguimc:imguimc-neoforge-${minecraft_version}:$imguimc_version")
 
     if (!providers.gradleProperty("serverJar").isPresent()) {
-        jarJar(compileOnly("maven.modrinth:figura:AvgeQoZm")) // figura
+        jarJar(compileOnly("local:figura:0.5.1")) // figura
 
         jarJar(implementation("foundry.imguimc:imguimc-neoforge-${minecraft_version}:$imguimc_version"))
     }
