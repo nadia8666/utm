@@ -151,24 +151,21 @@ dependencies {
     jarJar(implementation("local:figura:0.5.1"))
     implementation("foundry.imguimc:imguimc-neoforge-${minecraft_version}:$imguimc_version")
 
-    if (!providers.gradleProperty("serverJar").isPresent()) {
+    if (!serverJar) {
         jarJar(implementation("foundry.imguimc:imguimc-neoforge-${minecraft_version}:$imguimc_version"))
 
-        jarJar("maven.modrinth:sodium:npJ9iftz")
-        jarJar("maven.modrinth:sodium-dynamic-lights:4cI3bWuZ")
+        jarJar(runtimeOnly("maven.modrinth:sodium-dynamic-lights:4cI3bWuZ"))
 
-        jarJar("maven.modrinth:bridging-mod:GiR8tHNc")
-        jarJar("maven.modrinth:yacl:7TVdVtxF")
-
-        jarJar("maven.modrinth:veil-bonk:WLqv0cLZ")
+        jarJar(runtimeOnly("maven.modrinth:bridging-mod:GiR8tHNc"))
+        jarJar(runtimeOnly("maven.modrinth:yacl:7TVdVtxF"))
     }
 
-    jarJar("maven.modrinth:no-chat-reports:ZV8eL55E")
-    jarJar("local:nirvana:2.0.11")
-    jarJar("maven.modrinth:carry-on:2Zp8DMwR")
+    jarJar(runtimeOnly("maven.modrinth:no-chat-reports:ZV8eL55E"))
+    jarJar(runtimeOnly("local:nirvana:2.0.11"))
+    jarJar(runtimeOnly("maven.modrinth:carry-on:2Zp8DMwR"))
 
-    jarJar("maven.modrinth:gravestone-x-curios-api-compat:Z1PzGMtX")
-    jarJar("maven.modrinth:baguettelib:uo6luGMV")
+    jarJar(runtimeOnly("maven.modrinth:gravestone-x-curios-api-compat:Z1PzGMtX"))
+    jarJar(runtimeOnly("maven.modrinth:baguettelib:uo6luGMV"))
 
     jarJar(implementation("maven.modrinth:showcase-item:AD6eBCKn")) // showcase item
     jarJar(implementation("maven.modrinth:gravestone-mod:AZm51eX1")) // gravestones
@@ -208,9 +205,6 @@ dependencies {
     compileOnly(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:0.3.7-beta.1"))
     additionalRuntimeClasspath("dev.vfyjxf:mixin-hotswap-agent:1.1")
     implementation(jarJar("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:0.3.7-beta.1"))
-
-    //jarJar(runtimeOnly("local:makeitcompatible:1.4.2"))
-    //jarJar(implementation("local:bettercubicchunks:0.1.9"))
 }
 
 def gitHash = {

@@ -17,17 +17,13 @@ the ones who made create aeronautics & sable
 
 all of the jijed mods
 
-bry - grimble mod (a wonderful contribution)
+sophisticated backpacks guy - makign a very difficult to expand mod that is also Very unoptimized
 
-sophisticated backpacks guy & backported spears guy - makign a very difficult to expand mod
+figura team - genuinely figura is so unoptimized
 
-figura team - adding many mod incompatabilties i have had to mixin to fix
-
-neoforge - making a great modloader
+neoforge - making a great modloader. That also has issues with jijed library mods not including their own jijed dependencies ??? why do all other mod types get that but library mods explicitly skip it
 
 minecraft - making a bad game goodish
-
-punchy developers - making ARR anti-community mods
 
 ryanhcode - for making everything harder with sable
 '''
@@ -160,3 +156,19 @@ type = "incompatible"
 versionRange=","
 ordering="AFTER"
 side="CLIENT"
+
+# CREATE AERONAUTICS
+[[dependencies.utm]]
+modId = "sodium"
+type = "required"
+versionRange = ","
+ordering = "AFTER"
+side = "CLIENT"
+
+# CREATE AERONAUTICS
+[[dependencies.utm]]
+modId = "veil_bonk"
+type = "required"
+versionRange = ","
+ordering = "AFTER"
+side = "CLIENT"
