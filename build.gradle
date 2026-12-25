@@ -15,6 +15,11 @@ base {
 }
 
 configurations {
+    create("wrapped") {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
     create("mixinAgent") {
         canBeConsumed = false
         canBeResolved = true
@@ -134,6 +139,11 @@ neoForge {
 dependencies {
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
+    jarJar(fileTree(layout.buildDirectory.dir("unwrapped")) {
+        include "*.jar"
+        builtBy "unwrapMods"
+    })
+
     jarJar(implementation("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false })
     jarJar(implementation("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}"))
     jarJar(implementation("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"))
@@ -155,6 +165,9 @@ dependencies {
         jarJar(implementation("foundry.imguimc:imguimc-neoforge-${minecraft_version}:$imguimc_version"))
 
         jarJar(runtimeOnly("maven.modrinth:sodium-dynamic-lights:4cI3bWuZ"))
+
+        jarJar(runtimeOnly(wrapped("maven.modrinth:sodium:npJ9iftz")))
+        jarJar(runtimeOnly(wrapped("maven.modrinth:veil-bonk:WLqv0cLZ")))
 
         jarJar(runtimeOnly("maven.modrinth:bridging-mod:GiR8tHNc"))
         jarJar(runtimeOnly("maven.modrinth:yacl:7TVdVtxF"))
@@ -207,6 +220,17 @@ dependencies {
     implementation(jarJar("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:0.3.7-beta.1"))
 }
 
+def unwrappedDir = layout.buildDirectory.dir("unwrapped")
+tasks.register("unwrapMods", Sync) {
+    from({ configurations.wrapped.collect { zipTree(it) } }) {
+        include "META-INF/jarjar/*.jar"
+        eachFile { it.path = it.name }
+        includeEmptyDirs = false
+    }
+
+    into unwrappedDir
+}
+
 def gitHash = {
     def githubSha = System.getenv("GITHUB_SHA")
     if (githubSha != null && !githubSha.trim().isEmpty()) {
@@ -257,11 +281,6 @@ tasks.named('processResources', ProcessResources).configure {
             git_hash  : gitHash(),
             git_branch: gitBranch()
     ]
-
-    // hey so warning if we ever decide to use private maven things or environment variables rewrite this to exclude them because otherwise they become public in every log.
-    replaceProperties.each { key, value ->
-        logger.lifecycle("remapping ${key} -> ${value}")
-    }
 
     inputs.properties replaceProperties
 

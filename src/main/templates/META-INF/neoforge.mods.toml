@@ -156,19 +156,3 @@ type = "incompatible"
 versionRange=","
 ordering="AFTER"
 side="CLIENT"
-
-# CREATE AERONAUTICS
-[[dependencies.utm]]
-modId = "sodium"
-type = "required"
-versionRange = ","
-ordering = "AFTER"
-side = "CLIENT"
-
-# CREATE AERONAUTICS
-[[dependencies.utm]]
-modId = "veil_bonk"
-type = "required"
-versionRange = ","
-ordering = "AFTER"
-side = "CLIENT"
