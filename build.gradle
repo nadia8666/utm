@@ -148,14 +148,27 @@ dependencies {
     compileOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1:api"
     jarJar(runtimeOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1")
 
-    compileOnly("local:figura:0.5.1")
+    jarJar(implementation("local:figura:0.5.1"))
     implementation("foundry.imguimc:imguimc-neoforge-${minecraft_version}:$imguimc_version")
 
     if (!providers.gradleProperty("serverJar").isPresent()) {
-        jarJar(compileOnly("local:figura:0.5.1")) // figura
-
         jarJar(implementation("foundry.imguimc:imguimc-neoforge-${minecraft_version}:$imguimc_version"))
+
+        jarJar("maven.modrinth:sodium:npJ9iftz")
+        jarJar("maven.modrinth:sodium-dynamic-lights:4cI3bWuZ")
+
+        jarJar("maven.modrinth:bridging-mod:GiR8tHNc")
+        jarJar("maven.modrinth:yacl:7TVdVtxF")
+
+        jarJar("maven.modrinth:veil-bonk:WLqv0cLZ")
     }
+
+    jarJar("maven.modrinth:no-chat-reports:ZV8eL55E")
+    jarJar("local:nirvana:2.0.11")
+    jarJar("maven.modrinth:carry-on:2Zp8DMwR")
+
+    jarJar("maven.modrinth:gravestone-x-curios-api-compat:Z1PzGMtX")
+    jarJar("maven.modrinth:baguettelib:uo6luGMV")
 
     jarJar(implementation("maven.modrinth:showcase-item:AD6eBCKn")) // showcase item
     jarJar(implementation("maven.modrinth:gravestone-mod:AZm51eX1")) // gravestones
