@@ -156,3 +156,19 @@ type = "incompatible"
 versionRange=","
 ordering="AFTER"
 side="CLIENT"
+
+# SODIUM
+[[dependencies.utm]]
+modId = "sodium"
+type = "required"
+versionRange = "[0.8.15+mc1.21.1]"
+ordering = "AFTER"
+side = "CLIENT"
+
+# VEIL BONK
+[[dependencies.utm]]
+modId = "veil_bonk"
+type = "required"
+versionRange = "[1.21.1-0.3.4]"
+ordering = "AFTER"
+side = "CLIENT"

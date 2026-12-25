@@ -15,11 +15,6 @@ base {
 }
 
 configurations {
-    create("wrapped") {
-        canBeConsumed = false
-        canBeResolved = true
-        transitive = false
-    }
     create("mixinAgent") {
         canBeConsumed = false
         canBeResolved = true
@@ -139,11 +134,6 @@ neoForge {
 dependencies {
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
-    jarJar(fileTree(layout.buildDirectory.dir("unwrapped")) {
-        include "*.jar"
-        builtBy "unwrapMods"
-    })
-
     jarJar(implementation("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false })
     jarJar(implementation("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}"))
     jarJar(implementation("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"))
@@ -166,11 +156,11 @@ dependencies {
 
         jarJar(runtimeOnly("maven.modrinth:sodium-dynamic-lights:4cI3bWuZ"))
 
-        jarJar(runtimeOnly(wrapped("maven.modrinth:sodium:npJ9iftz")))
-        jarJar(runtimeOnly(wrapped("maven.modrinth:veil-bonk:WLqv0cLZ")))
-
         jarJar(runtimeOnly("maven.modrinth:bridging-mod:GiR8tHNc"))
         jarJar(runtimeOnly("maven.modrinth:yacl:7TVdVtxF"))
+
+        runtimeOnly("maven.modrinth:sodium:npJ9iftz")
+        runtimeOnly("maven.modrinth:veil-bonk:WLqv0cLZ")
     }
 
     jarJar(runtimeOnly("maven.modrinth:no-chat-reports:ZV8eL55E"))
@@ -218,17 +208,6 @@ dependencies {
     compileOnly(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:0.3.7-beta.1"))
     additionalRuntimeClasspath("dev.vfyjxf:mixin-hotswap-agent:1.1")
     implementation(jarJar("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:0.3.7-beta.1"))
-}
-
-def unwrappedDir = layout.buildDirectory.dir("unwrapped")
-tasks.register("unwrapMods", Sync) {
-    from({ configurations.wrapped.collect { zipTree(it) } }) {
-        include "META-INF/jarjar/*.jar"
-        eachFile { it.path = it.name }
-        includeEmptyDirs = false
-    }
-
-    into unwrappedDir
 }
 
 def gitHash = {
