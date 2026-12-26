@@ -158,9 +158,6 @@ dependencies {
 
         jarJar(runtimeOnly("maven.modrinth:bridging-mod:GiR8tHNc"))
         jarJar(runtimeOnly("maven.modrinth:yacl:7TVdVtxF"))
-
-        runtimeOnly("maven.modrinth:sodium:npJ9iftz")
-        runtimeOnly("maven.modrinth:veil-bonk:WLqv0cLZ")
     }
 
     jarJar(runtimeOnly("maven.modrinth:no-chat-reports:ZV8eL55E"))
