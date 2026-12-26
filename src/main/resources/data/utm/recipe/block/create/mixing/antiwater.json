@@ -133,6 +133,18 @@
     {
       "id": "utm:antiwater",
       "amount": 1000
+    },
+    {
+      "item": "utm:ancient_apple",
+      "count": 1
+    },
+    {
+      "item": "utm:mob_apple",
+      "count": 1
+    },
+    {
+      "item": "utm:biome_apple",
+      "count": 1
     }
   ]
 }
