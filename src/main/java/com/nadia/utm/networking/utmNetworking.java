@@ -27,6 +27,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.phys.AABB;
@@ -83,18 +84,23 @@ public class utmNetworking {
             if (player.level() instanceof ServerLevel slevel) {
                 Vec3 eye = player.getEyePosition();
                 slevel.sendParticles(ParticleTypes.SWEEP_ATTACK, eye.x + dir.x, eye.y + dir.y - 0.25f, eye.z + dir.z, 0, payload.xOff(), 0.0F, payload.yOff(), 0.0F);
-                DroplessArrow proj = new DroplessArrow(EntityType.ARROW, slevel);
+
+                ItemStack itemstack = player.getMainHandItem();
+                if (!player.isCreative()) {
+
+                    itemstack.setDamageValue(itemstack.getDamageValue() + 1);
+                }
+                int power = itemstack.getEnchantmentLevel(slevel.registryAccess().holderOrThrow(Enchantments.POWER));
+
+                DroplessArrow proj = new DroplessArrow(EntityType.ARROW, slevel,itemstack);
                 float pitch = (float) Math.toDegrees(Math.asin(-dir.y()));
                 float yaw = (float) Math.toDegrees(Math.atan2(-dir.x(), dir.z()));
 
-                proj.shootFromRotation(player, pitch, yaw, 0, 1.25F, 0);
+                proj.shootFromRotation(player, pitch, yaw, 0, 1.25F + 0.25f*power, 0);
                 proj.setPos(player.getEyePosition().add(dir.x, dir.y, dir.z));
                 slevel.addFreshEntity(proj);
                 slevel.playSound(null, pos.x, pos.y, pos.z, SoundEvents.PLAYER_ATTACK_SWEEP, Objects.requireNonNull(slevel.getRandomPlayer()).getSoundSource(), 1.0F, 1.0F);
-                if (!player.isCreative()) {
-                    ItemStack itemstack = player.getMainHandItem();
-                    itemstack.setDamageValue(itemstack.getDamageValue() + 1);
-                }
+
             }
         }));
         server(Sword2AttackPayload.DEF, (payload, context) -> context.enqueueWork(() -> {
