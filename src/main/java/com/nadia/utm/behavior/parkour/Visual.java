@@ -1,7 +1,6 @@
 package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.networking.payloads.PowerslideStatePayload;
-import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -16,7 +15,7 @@ public final class Visual {
 
     private static Vec3 previousPos = null;
     private static Vec3 simPos = null;
-    private static ClientSubLevel deck = null;
+    private static Object deck = null;
     private static Vec3 previousDeckPos = null;
     private static Vec3 simDeckPos = null;
     private static Vec3 appliedPos = null;
@@ -66,7 +65,7 @@ public final class Visual {
 
     public static void endStep(LocalPlayer player) {
         simPos = player.position();
-        deck = Physics.ship instanceof ClientSubLevel ship ? ship : null;
+        deck = Physics.ship;
         if (deck != null) {
             previousDeckPos = Cast.previousPose(deck).transformPositionInverse(previousPos);
             simDeckPos = Cast.pose(deck).transformPositionInverse(simPos);
@@ -86,7 +85,7 @@ public final class Visual {
         float alpha = Sim.alpha();
         Vec3 blended = deck == null
                 ? previousPos.lerp(simPos, alpha)
-                : deck.renderPose().transformPosition(previousDeckPos.lerp(simDeckPos, alpha));
+                : Cast.renderPose(deck, previousDeckPos.lerp(simDeckPos, alpha));
         appliedPos = blended.subtract(0, stepOffset(), 0);
         player.setPos(appliedPos);
         player.setOldPosAndRot();

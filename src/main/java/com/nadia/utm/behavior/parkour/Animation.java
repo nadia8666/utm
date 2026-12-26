@@ -6,6 +6,8 @@ import com.nadia.utm.client.animation.ItemAnimation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.MapItem;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -59,6 +61,9 @@ public final class Animation {
     private static final float RUN_FADE = 0.1f;
     private static final float SWIM_FADE = 0.25f;
     private static final float MIN_SWIM_ANIM_SPEED = 0.05f;
+
+    private static boolean leftArmHolding = false;
+    private static boolean rightArmHolding = false;
 
     private static Locomotion lowStance() {
         return Crouch.crawling ? CRAWLING : Crouch.active ? CROUCHING : null;
@@ -217,6 +222,23 @@ public final class Animation {
         }
 
         Actor.rolling = AnimationList.ROLL.isPlaying();
+
+        boolean mainIsMap = p.getMainHandItem().getItem() instanceof MapItem;
+        boolean offIsMap = p.getOffhandItem().getItem() instanceof MapItem;
+
+        HumanoidArm mainHand = p.getMainArm();
+
+        boolean leftPlaying = mainHand == HumanoidArm.LEFT ? mainIsMap : offIsMap;
+        boolean rightPlaying = mainHand == HumanoidArm.RIGHT ? mainIsMap : offIsMap;
+
+        if (leftArmHolding != leftPlaying)
+            AnimationList.HOLD_MAP_L.safeSet(leftPlaying);
+
+        if (rightArmHolding != rightPlaying)
+            AnimationList.HOLD_MAP_R.safeSet(rightPlaying);
+
+        leftArmHolding = leftPlaying;
+        rightArmHolding = rightPlaying;
     }
 
     public static Vec3 rollDirection(LocalPlayer p) {

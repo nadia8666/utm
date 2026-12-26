@@ -57,6 +57,7 @@ public final class AnimationList {
     public static final AnimHandle STABILIZEFALL = add("stabilizefall", AnimType.AIR, ACTION2, true);
     public static final AnimHandle COIL = add("coil", AnimType.AIR, ACTION4, false);
     public static final AnimHandle SWIM = add(AnimationDef.builder("swim").type(AnimType.NONE).priority(MOVEMENT).looped());
+    public static final AnimHandle SWIM_AFTERBOOST = add(AnimationDef.builder("swim_afterboost").type(AnimType.NONE).priority(ACTION2));
 
     // land
     public static final AnimHandle ROLL = add("roll", AnimType.GROUND, ACTION2, false);
@@ -146,8 +147,11 @@ public final class AnimationList {
     public static final AnimHandle SWEEP_SWORD = add(AnimationDef.builder("sweep_sword").type(AnimType.NONE).priority(ITEM_ATTACK).global());
     public static final AnimHandle SWEEP_AXE = add(AnimationDef.builder("sweep_axe").type(AnimType.NONE).priority(ITEM_ATTACK).global());
 
-    public static final AnimHandle USE_SCYTHE = add(AnimationDef.builder("use_scythe").type(AnimType.NONE).priority(ITEM_USE));
-    public static final AnimHandle SWEEP_SCYTHE = add(AnimationDef.builder("sweep_scythe").type(AnimType.NONE).priority(ITEM_ATTACK));
+    public static final AnimHandle USE_SCYTHE = add(AnimationDef.builder("use_scythe").type(AnimType.NONE).priority(ITEM_USE).global());
+    public static final AnimHandle SWEEP_SCYTHE = add(AnimationDef.builder("sweep_scythe").type(AnimType.NONE).priority(ITEM_ATTACK).global());
+
+    public static final AnimHandle HOLD_MAP_L = add(AnimationDef.builder("hold_map_l").type(AnimType.NONE).priority(ACTION4).global().looped());
+    public static final AnimHandle HOLD_MAP_R = add(AnimationDef.builder("hold_map_r").type(AnimType.NONE).priority(ACTION4).global().looped());
 
     public static final AnimHandle SIT = add("sit", AnimType.NONE, ACTION4, true);
 

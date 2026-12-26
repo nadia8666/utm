@@ -19,4 +19,9 @@ public abstract class DynamicBufferManagerMixin {
     private void utm$keepMainState(boolean enabled, CallbackInfo ci) {
         if (NestedRender.active()) ci.cancel();
     }
+
+    @Inject(method = "endFrame", at = @At(value = "INVOKE", target = "Lorg/slf4j/Logger;info(Ljava/lang/String;)V"), cancellable = true)
+    private void utm$shutUP(CallbackInfo ci) {
+        ci.cancel(); // please stop flooding the logs.
+    }
 }

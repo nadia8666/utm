@@ -1,9 +1,11 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.companion.math.Pose3d;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
+import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -19,6 +21,9 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.joml.Matrix3d;
+import org.joml.Quaterniond;
+import org.joml.Vector3d;
 
 import java.util.*;
 import java.util.function.UnaryOperator;
@@ -35,11 +40,12 @@ public final class Cast {
     private static final double CONTACT_TOLERANCE = 1.0E-2;
     private static final double SHIP_MARGIN = 0.5;
     private static final double SHIP_STICK_DEPTH = 0.15;
+    private static final double MAX_LIFT = 0.5;
     private static final double LEAN_ALLOWANCE = 0.25;
     private static final double SLOPE_ALLOWANCE = 0.4;
     private static final double ALLOWANCE_STEP = 0.1;
     public static final double MIN_FLOOR_NORMAL = Math.cos(Math.toRadians(60));
-    private static final Map<SubLevel, Stepped> STEPPED = new WeakHashMap<>();
+    private static final Map<Object, Stepped> STEPPED = new WeakHashMap<>();
 
     private record Stepped(long tick, Pose3d previous, Pose3d current) {
     }
@@ -76,8 +82,6 @@ public final class Cast {
         BlockHitResult tall = clipTall(mc.level, player, from, to);
         if (tall != null && (result.getType() == HitResult.Type.MISS || from.distanceToSqr(tall.getLocation()) < from.distanceToSqr(result.getLocation())))
             result = tall;
-        if (result.getType() == HitResult.Type.MISS) return new Hit(false, to, Vec3.ZERO, length, 1);
-
         Direction face = result.getDirection();
         Vec3 normal = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
         Vec3 pos = result.getLocation();
@@ -93,6 +97,13 @@ public final class Cast {
         }
         normal = normal.normalize();
         double distance = from.distanceTo(pos);
+
+        List<Obb> moving = shipBoxes(player, new AABB(from, from).expandTowards(vec));
+        moving.removeIf(obb -> !(obb.owner() instanceof AbstractContraptionEntity));
+        Contact contact = sweep(new AABB(from, from), vec, moving);
+        if (contact.time() < 1 && (result.getType() == HitResult.Type.MISS || contact.time() * length < distance))
+            return new Hit(true, from.add(vec.scale(contact.time())), contact.normal(), contact.time() * length, contact.time());
+        if (result.getType() == HitResult.Type.MISS) return new Hit(false, to, Vec3.ZERO, length, 1);
 
         return new Hit(true, pos, normal, distance, distance / length);
     }
@@ -201,11 +212,40 @@ public final class Cast {
         return contact.time() < 1 ? contact.normal() : null;
     }
 
-    static SubLevel shipUnder(LocalPlayer player) {
+    static Object shipUnder(LocalPlayer player) {
         AABB box = player.getBoundingBox();
-        Vec3 down = new Vec3(0, -SHIP_STICK_DEPTH, 0);
-        Contact contact = sweep(box, down, shipBoxes(player, box.expandTowards(down)));
-        return contact.time() < 1 && contact.normal().y >= MIN_FLOOR_NORMAL ? contact.owner() : null;
+        AABB feet = new AABB(box.minX, box.minY - SHIP_STICK_DEPTH, box.minZ, box.maxX, box.minY + SHIP_STICK_DEPTH, box.maxZ);
+        for (Obb obb : shipBoxes(player, feet)) {
+            if (overlaps(feet, obb)) return obb.owner();
+        }
+        return null;
+    }
+
+    public static void dropShip(Object frame) {
+        STEPPED.remove(frame);
+    }
+
+    static boolean near(LocalPlayer player, Object frame, double reach) {
+        return shipBoxes(player, player.getBoundingBox().inflate(reach)).stream().anyMatch(obb -> obb.owner() == frame);
+    }
+
+    static Vec3 shipPush(LocalPlayer player, Object carrier) {
+        AABB start = player.getBoundingBox();
+        Vec3 total = Vec3.ZERO;
+
+        for (Obb obb : shipBoxes(player, start)) {
+            if (obb.owner() == carrier) continue;
+
+            AABB box = start.move(total);
+            Vec3 center = box.getCenter();
+            Vec3 drag = pose(obb.owner()).transformPosition(previousPose(obb.owner()).transformPositionInverse(center)).subtract(center);
+            Contact contact = sweep(box.move(drag), drag.reverse(), List.of(obb));
+            if (contact.time() >= 1) continue;
+
+            double into = drag.reverse().scale(1 - contact.time()).dot(contact.normal());
+            if (into < 0) total = total.add(contact.normal().scale(-into));
+        }
+        return total;
     }
 
     static Vec3 depenetration(LocalPlayer player) {
@@ -217,6 +257,7 @@ public final class Cast {
             Vec3 offset = obb.center().subtract(moved.getCenter());
             double depth = Double.POSITIVE_INFINITY;
             Vec3 out = Vec3.ZERO;
+            double lift = Double.POSITIVE_INFINITY;
 
             for (Vec3 axis : separatingAxes(obb)) {
                 double distance = offset.dot(axis);
@@ -225,9 +266,11 @@ public final class Cast {
                     depth = overlap;
                     out = axis.scale(distance > 0 ? -1 : 1);
                 }
+                if (Math.abs(axis.y) >= MIN_FLOOR_NORMAL && distance * axis.y < 0)
+                    lift = Math.min(lift, overlap / Math.abs(axis.y));
             }
 
-            if (depth > CONTACT_SKIN) total = total.add(out.scale(depth));
+            if (depth > CONTACT_SKIN) total = total.add(lift <= MAX_LIFT ? new Vec3(0, lift, 0) : out.scale(depth));
         }
         return total;
     }
@@ -240,27 +283,55 @@ public final class Cast {
         return ship.time() < 1 && ship.normal().y >= MIN_FLOOR_NORMAL;
     }
 
-    public static Pose3d pose(SubLevel subLevel) {
-        return stepped(subLevel).current();
+    public static Pose3d pose(Object frame) {
+        return stepped(frame).current();
     }
 
-    public static Pose3d previousPose(SubLevel subLevel) {
-        return stepped(subLevel).previous();
+    public static Pose3d previousPose(Object frame) {
+        return stepped(frame).previous();
     }
 
-    private static Stepped stepped(SubLevel subLevel) {
-        Stepped last = STEPPED.get(subLevel);
+    static boolean removed(Object frame) {
+        return frame instanceof SubLevel subLevel ? subLevel.isRemoved() : ((Entity) frame).isRemoved();
+    }
+
+    static Vec3 renderPose(Object frame, Vec3 local) {
+        if (frame instanceof ClientSubLevel subLevel) return subLevel.renderPose().transformPosition(local);
+
+        float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        return interpolated(frame, partial).transformPosition(local);
+    }
+
+    private static Pose3d interpolated(Object frame, double partial) {
+        if (frame instanceof SubLevel subLevel)
+            return new Pose3d(subLevel.lastPose()).lerp(subLevel.logicalPose(), partial, new Pose3d());
+
+        AbstractContraptionEntity contraption = (AbstractContraptionEntity) frame;
+        Pose3d[] ends = new Pose3d[2];
+        for (int end = 0; end < 2; end++) {
+            Vec3 origin = contraption.toGlobalVector(Vec3.ZERO, end, end == 0);
+            Vec3 x = contraption.toGlobalVector(new Vec3(1, 0, 0), end, end == 0).subtract(origin);
+            Vec3 y = contraption.toGlobalVector(new Vec3(0, 1, 0), end, end == 0).subtract(origin);
+            Vec3 z = contraption.toGlobalVector(new Vec3(0, 0, 1), end, end == 0).subtract(origin);
+            Quaterniond rotation = new Quaterniond().setFromNormalized(new Matrix3d(x.x, x.y, x.z, y.x, y.y, y.z, z.x, z.y, z.z));
+            ends[end] = new Pose3d(new Vector3d(origin.x, origin.y, origin.z), rotation, new Vector3d(), new Vector3d(1, 1, 1));
+        }
+        return ends[0].lerp(ends[1], partial, new Pose3d());
+    }
+
+    private static Stepped stepped(Object frame) {
+        Stepped last = STEPPED.get(frame);
         if (last != null && last.tick() == Sim.tick) return last;
 
         double partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         double now = partial - Sim.accumulator * Physics.TPS;
         Pose3d previous = last != null && last.tick() == Sim.tick - 1
                 ? last.current()
-                : new Pose3d(subLevel.lastPose()).lerp(subLevel.logicalPose(), now - Sim.TICK_DELTA * Physics.TPS, new Pose3d());
-        Pose3d current = new Pose3d(subLevel.lastPose()).lerp(subLevel.logicalPose(), now, new Pose3d());
+                : interpolated(frame, Math.clamp(now - Sim.TICK_DELTA * Physics.TPS, -1, 1));
+        Pose3d current = interpolated(frame, Math.clamp(now, -1, 1));
 
         Stepped next = new Stepped(Sim.tick, previous, current);
-        STEPPED.put(subLevel, next);
+        STEPPED.put(frame, next);
         return next;
     }
 
@@ -273,10 +344,10 @@ public final class Cast {
         return true;
     }
 
-    private record Obb(Vec3 center, Vec3[] axes, double[] half, SubLevel owner) {
+    private record Obb(Vec3 center, Vec3[] axes, double[] half, Object owner) {
     }
 
-    private record Contact(double time, Vec3 normal, SubLevel owner) {
+    private record Contact(double time, Vec3 normal, Object owner) {
     }
 
     private static List<Obb> shipBoxes(LocalPlayer player, AABB bounds) {
@@ -291,25 +362,43 @@ public final class Cast {
             AABB localBounds = transformBounds(search, pose::transformPositionInverse);
 
             for (VoxelShape shape : level.getBlockCollisions(player, localBounds)) {
-                for (AABB local : shape.toAabbs()) {
-                    Vec3 center = pose.transformPosition(local.getCenter());
-                    Vec3[] axes = {
-                            pose.transformNormal(new Vec3(1, 0, 0)),
-                            pose.transformNormal(new Vec3(0, 1, 0)),
-                            pose.transformNormal(new Vec3(0, 0, 1))
-                    };
-
-                    if (frame != null) {
-                        center = frame.logicalPose().transformPositionInverse(center);
-                        for (int i = 0; i < 3; i++) axes[i] = frame.logicalPose().transformNormalInverse(axes[i]);
-                    }
-
-                    boxes.add(new Obb(center, axes,
-                            new double[]{local.getXsize() / 2, local.getYsize() / 2, local.getZsize() / 2}, subLevel));
-                }
+                addBoxes(boxes, subLevel, pose, frame, shape);
             }
         }
+
+        for (AbstractContraptionEntity contraption : level.getEntitiesOfClass(AbstractContraptionEntity.class, search)) {
+            var body = contraption.getContraption();
+            if (body == null) continue;
+
+            Pose3dc pose = pose(contraption);
+            BlockPos.betweenClosedStream(transformBounds(search, pose::transformPositionInverse)).forEach(at -> {
+                var info = body.getBlocks().get(at);
+                if (info == null) return;
+
+                VoxelShape shape = info.state().getCollisionShape(body.getContraptionWorld(), at, CollisionContext.of(player));
+                addBoxes(boxes, contraption, pose, frame, shape.move(at.getX(), at.getY(), at.getZ()));
+            });
+        }
         return boxes;
+    }
+
+    private static void addBoxes(List<Obb> boxes, Object owner, Pose3dc pose, SubLevel frame, VoxelShape shape) {
+        for (AABB local : shape.toAabbs()) {
+            Vec3 center = pose.transformPosition(local.getCenter());
+            Vec3[] axes = {
+                    pose.transformNormal(new Vec3(1, 0, 0)),
+                    pose.transformNormal(new Vec3(0, 1, 0)),
+                    pose.transformNormal(new Vec3(0, 0, 1))
+            };
+
+            if (frame != null) {
+                center = frame.logicalPose().transformPositionInverse(center);
+                for (int i = 0; i < 3; i++) axes[i] = frame.logicalPose().transformNormalInverse(axes[i]);
+            }
+
+            boxes.add(new Obb(center, axes,
+                    new double[]{local.getXsize() / 2, local.getYsize() / 2, local.getZsize() / 2}, owner));
+        }
     }
 
     private static List<Vec3> separatingAxes(Obb obb) {
@@ -492,7 +581,7 @@ public final class Cast {
         return leaningBoxFree(player, rise) && leaningBoxFree(player, slide);
     }
 
-    static SubLevel shipNear(LocalPlayer player, Vec3 point) {
+    static Object shipNear(LocalPlayer player, Vec3 point) {
         List<Obb> boxes = shipBoxes(player, new AABB(point, point).inflate(SPHERE_RADIUS));
         return boxes.isEmpty() ? null : boxes.getFirst().owner();
     }

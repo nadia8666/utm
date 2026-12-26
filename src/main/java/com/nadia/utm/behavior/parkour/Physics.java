@@ -4,14 +4,9 @@ import com.nadia.utm.behavior.parkour.gear.Gear;
 import com.nadia.utm.behavior.parkour.gear.grappler.Grappler;
 import com.nadia.utm.config.utmServerConfig;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
-import com.simibubi.create.content.contraptions.ContraptionCollider;
-import com.simibubi.create.foundation.collision.CollisionList;
-import com.simibubi.create.foundation.collision.ContinuousOBBCollider;
-import com.simibubi.create.foundation.collision.OrientedBB;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.Pose3d;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import net.createmod.catnip.math.VecHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
@@ -66,10 +61,9 @@ public final class Physics {
     private static final double FAN_CATCH_UP = 8;
     private static final double WIND_HOLD = 0.15;
     private static final double PLATFORM_HOLD = 0.075;
-    private static final double CONTRAPTION_REACH = 2;
-    private static final double CONTRAPTION_REST_SPEED = 0.0784 * TPS;
-    private static final double CONTRAPTION_HEAD_TRIM = 0.125;
     private static final double DEFAULT_FRICTION = 0.6;
+    private static final double WORLD_PROBE = 0.15;
+    private static final double SHIP_REACH = 3;
     private static final double FLOOR_PROBE = 0.5000001;
 
     private record MoveResult(Vec3 displacement, Vec3 collided, boolean onGround, double rise) {
@@ -85,7 +79,9 @@ public final class Physics {
     public static double lastGroundedTime = 0;
     public static double lastUngroundedTime = 0;
     public static double wallContactTime = 0;
-    public static SubLevel ship = null;
+    public static Object ship = null;
+    private static Object anchorOwner = null;
+    private static Pose3d anchor = null;
 
     private static boolean headBlocked = false;
     private static Vec3 published = Vec3.ZERO;
@@ -98,7 +94,6 @@ public final class Physics {
     private static double windUntil = -1;
     private static Vec3 platform = Vec3.ZERO;
     private static double platformUntil = -1;
-    private static double supportUntil = -1;
     private static Vec3 carryMotion = Vec3.ZERO;
     private static long carryTick = -1;
     private static Vec3 shipVelocity = Vec3.ZERO;
@@ -111,17 +106,31 @@ public final class Physics {
             player.setPos(Cast.pose(plot).transformPosition(player.position()));
             return;
         }
-        if (ship != null && ship.isRemoved()) ship = null;
-        if (ship == null) return;
+        if (ship != null && Cast.removed(ship)) ship = null;
+        if (ship != null) ride(player);
 
-        Pose3d from = Cast.previousPose(ship);
-        Pose3d to = Cast.pose(ship);
+        Vec3 push = Cast.shipPush(player, ship);
+        player.setPos(player.position().add(Entity.collideBoundingBox(player, push, player.getBoundingBox(), player.level(), List.of())));
+        Vec3 overlap = Cast.depenetration(player);
+        player.setPos(player.position().add(Entity.collideBoundingBox(player, overlap, player.getBoundingBox(), player.level(), List.of())));
+
+        if (push.lengthSqr() == 0) return;
+        Vec3 away = push.normalize();
+        Actor.bodyVelocity = Actor.bodyVelocity.subtract(away.scale(Math.min(0, Actor.bodyVelocity.dot(away))));
+        publish(player, Actor.bodyVelocity);
+    }
+
+    private static void ride(LocalPlayer player) {
+        Pose3d from = anchorOwner == ship ? anchor : Cast.previousPose(ship);
+        Pose3d to = new Pose3d(Cast.pose(ship));
+        anchorOwner = ship;
+        anchor = to;
         UnaryOperator<Vec3> point = v -> to.transformPosition(from.transformPositionInverse(v));
         UnaryOperator<Vec3> direction = v -> to.transformNormal(from.transformNormalInverse(v));
 
         shipVelocity = motion(ship, player.position());
-        player.setPos(point.apply(player.position()));
-        player.setPos(player.position().add(Cast.depenetration(player)));
+        Vec3 carried = point.apply(player.position()).subtract(player.position());
+        player.setPos(player.position().add(Entity.collideBoundingBox(player, carried, player.getBoundingBox(), player.level(), List.of())));
 
         Vec3 look = Actor.rootLook(player);
         Vec3 turned = direction.apply(look);
@@ -138,14 +147,37 @@ public final class Physics {
     static void attach(LocalPlayer player) {
         if (climb.active()) return;
 
-        SubLevel next = wallrun.active() ? Cast.shipNear(player, Wallrun.pos) : grounded ? Cast.shipUnder(player) : null;
+        Object next;
+        if (wallrun.active()) next = Cast.shipNear(player, Wallrun.pos);
+        else {
+            Object under = Actor.bodyVelocity.y <= 0 ? Cast.shipUnder(player) : null;
+            boolean landed = grounded && Entity.collideBoundingBox(player, new Vec3(0, -WORLD_PROBE, 0), player.getBoundingBox(), player.level(), List.of()).y > -WORLD_PROBE;
+            boolean kept = ship != null && !landed && Cast.near(player, ship, SHIP_REACH);
+            next = under != null ? under : kept ? ship : null;
+        }
+        if (next instanceof AbstractContraptionEntity contraption) contraption.registerColliding(player);
         if (next == ship) return;
 
-        Vec3 gained = next == null ? shipVelocity : motion(next, player.position()).reverse();
-        shipVelocity = next == null ? Vec3.ZERO : gained.reverse();
+        Vec3 gained = next == null ? shipVelocity : flat(motion(next, player.position())).reverse();
+        shipVelocity = next == null ? Vec3.ZERO : motion(next, player.position());
+
+        if (next == null && ship != null) dropShip();
+
         ship = next;
         Actor.bodyVelocity = Actor.bodyVelocity.add(gained);
+        if (next != null && !wallrun.active())
+            Actor.bodyVelocity = Actor.bodyVelocity.with(Axis.Y, Math.min(0, Actor.bodyVelocity.y));
         publish(player, Actor.bodyVelocity);
+    }
+
+    public static void dropShip() { // this seems to work ok. note to me: if we start falling off of ships again when unsitting check Here
+        anchorOwner = null;
+        anchor = null;
+        shipVelocity = Vec3.ZERO;
+
+        if (ship == null) return;
+
+        Cast.dropShip(ship);
     }
 
     public static void nudge(Vec3 impulse) {
@@ -187,10 +219,6 @@ public final class Physics {
         return Actor.bound != null && controls(Actor.bound) && Actor.bound.position().equals(position);
     }
 
-    public static boolean contraptionSupported() {
-        return Sim.time < supportUntil;
-    }
-
     public static void carry(Vec3 perTick) {
         long tick = Actor.bound.level().getGameTime();
         if (tick != carryTick) {
@@ -203,7 +231,7 @@ public final class Physics {
     }
 
     public static boolean isGrounded(LocalPlayer player) {
-        return (player.onGround() || contraptionSupported()) && Actor.state != Actor.State.JUMPING && !disableGrounding && !Actor.vaultLaunching();
+        return player.onGround() && Actor.state != Actor.State.JUMPING && !disableGrounding && !Actor.vaultLaunching();
     }
 
     public static boolean hasGroundSupport(LocalPlayer player) {
@@ -228,18 +256,15 @@ public final class Physics {
         windUntil = -1;
         platform = Vec3.ZERO;
         platformUntil = -1;
-        supportUntil = -1;
         shipVelocity = Vec3.ZERO;
-        ship = null;
+        anchorOwner = null;
     }
 
     public static void adoptExternalVelocity(LocalPlayer player) {
         Vec3 current = player.getDeltaMovement();
         if (current.equals(published)) return;
 
-        Actor.bodyVelocity = current.lengthSqr() == 0
-                ? Vec3.ZERO
-                : Actor.bodyVelocity.add(current.subtract(published).scale(TPS));
+        Actor.bodyVelocity = current.lengthSqr() == 0 ? Vec3.ZERO : Actor.bodyVelocity.add(current.subtract(published).scale(TPS));
         publish(player, Actor.bodyVelocity);
     }
 
@@ -252,9 +277,9 @@ public final class Physics {
     }
 
     // helpers
-    private static Vec3 motion(SubLevel subLevel, Vec3 at) {
-        Vec3 local = Cast.previousPose(subLevel).transformPositionInverse(at);
-        return Cast.pose(subLevel).transformPosition(local).subtract(at).scale(1 / Sim.TICK_DELTA);
+    private static Vec3 motion(Object frame, Vec3 at) {
+        Vec3 local = Cast.previousPose(frame).transformPositionInverse(at);
+        return Cast.pose(frame).transformPosition(local).subtract(at).scale(1 / Sim.TICK_DELTA);
     }
 
     private static Vec3 flat(Vec3 v) {
@@ -287,9 +312,7 @@ public final class Physics {
         double blockedZ = Math.abs(intended.z) - Math.abs(actual.z);
 
         if (blockedX > COLLISION_EPSILON || blockedZ > COLLISION_EPSILON)
-            return blockedX >= blockedZ
-                    ? new Vec3(-Math.signum(intended.x), 0, 0)
-                    : new Vec3(0, 0, -Math.signum(intended.z));
+            return blockedX >= blockedZ ? new Vec3(-Math.signum(intended.x), 0, 0) : new Vec3(0, 0, -Math.signum(intended.z));
 
         double blockedY = Math.abs(intended.y) - Math.abs(actual.y);
         if (blockedY > COLLISION_EPSILON) return new Vec3(0, -Math.signum(intended.y), 0);
@@ -315,8 +338,7 @@ public final class Physics {
     }
 
     private static boolean blockedHorizontally(Vec3 intended, Vec3 collided) {
-        return Math.abs(intended.x) - Math.abs(collided.x) > COLLISION_EPSILON
-                || Math.abs(intended.z) - Math.abs(collided.z) > COLLISION_EPSILON;
+        return Math.abs(intended.x) - Math.abs(collided.x) > COLLISION_EPSILON || Math.abs(intended.z) - Math.abs(collided.z) > COLLISION_EPSILON;
     }
 
     private static boolean standing(LocalPlayer player, AABB box) {
@@ -377,8 +399,7 @@ public final class Physics {
         stepOffset -= stepOffset * Math.min(delta * STAIR_INFLUENCE, 1);
 
         var chunk = player.chunkPosition();
-        if (!player.level().getChunkSource().hasChunk(chunk.x, chunk.z)
-                || Minecraft.getInstance().screen instanceof ReceivingLevelScreen) {
+        if (!player.level().getChunkSource().hasChunk(chunk.x, chunk.z) || Minecraft.getInstance().screen instanceof ReceivingLevelScreen) {
             Actor.bodyVelocity = Vec3.ZERO;
             publish(player, Vec3.ZERO);
             return;
@@ -442,8 +463,7 @@ public final class Physics {
         grounded = isGrounded(player);
         if (grounded) {
             lastGroundedTime = Sim.time;
-            if (working.y <= 0 && !bubbled && !swim.active())
-                working = working.with(Axis.Y, contraptionSupported() ? 0 : -Actor.gravity * delta);
+            if (working.y <= 0 && !bubbled && !swim.active()) working = working.with(Axis.Y, -Actor.gravity * delta);
         } else {
             lastUngroundedTime = Sim.time;
         }
@@ -462,9 +482,7 @@ public final class Physics {
         if (bubbled) {
             boolean dragDown = column.getValue(BubbleColumnBlock.DRAG_DOWN);
             boolean surface = player.level().getBlockState(player.blockPosition().above()).isAir();
-            double y = dragDown
-                    ? Math.max(surface ? -18 : -6, working.y - 12 * delta)
-                    : Math.min(surface ? 36 : 14, working.y + (surface ? 40 : 24) * delta);
+            double y = dragDown ? Math.max(surface ? -18 : -6, working.y - 12 * delta) : Math.min(surface ? 36 : 14, working.y + (surface ? 40 : 24) * delta);
             working = working.with(Axis.Y, y);
         }
 
@@ -485,8 +503,7 @@ public final class Physics {
         double angledInfluence = 1;
         Vec3 horizontal = flat(working);
 
-        if (horizontal.length() > Actor.walkSpeed)
-            angledInfluence = Math.min(1 - horizontal.normalize().dot(goal), 1);
+        if (horizontal.length() > Actor.walkSpeed) angledInfluence = Math.min(1 - horizontal.normalize().dot(goal), 1);
 
         if (goal.lengthSqr() > 0 && !swinging && !swim.active()) {
             Vec3 dir = goal.normalize().scale(Actor.walkSpeed * Actor.inputScale);
@@ -511,45 +528,8 @@ public final class Physics {
         Vec3 target = working;
         Vec3 intended = working.scale(delta);
 
-        // contraptions
-        Vec3 push = Vec3.ZERO;
-        AABB reach = player.getBoundingBox().expandTowards(intended).inflate(CONTRAPTION_REACH);
-        for (AbstractContraptionEntity contraption : player.level().getEntitiesOfClass(AbstractContraptionEntity.class, reach)) {
-            var body = contraption.getContraption();
-            if (player.noPhysics || body == null || body.getSimplifiedEntityColliders() == null) continue;
-
-            var rotation = contraption.getRotationState();
-            var matrix = rotation.asMatrix();
-            float yaw = rotation.getYawOffset();
-            Vec3 drift = contraption.position().subtract(contraption.getPrevPositionVec()).scale(TPS * delta);
-            Vec3 ride = Sim.time < platformUntil ? platform.scale(delta) : Vec3.ZERO;
-            Vec3 relative = intended.add(ride).subtract(drift);
-            Vec3 local = matrix.transform(relative.with(Axis.Y, Math.min(relative.y, -CONTRAPTION_REST_SPEED * delta)));
-
-            OrientedBB bounds = new OrientedBB(player.getBoundingBox()
-                    .contract(0, CONTRAPTION_HEAD_TRIM, 0)
-                    .move(ContraptionCollider.getWorldToLocalTranslation(player, contraption.getAnchorVec(), matrix, yaw))
-                    .inflate(COLLISION_EPSILON));
-            bounds.setRotation(matrix);
-            var response = ContinuousOBBCollider.collideMany(body.getSimplifiedEntityColliders(), new CollisionList(), bounds, local,
-                    (float) GROUNDED_STEP_HEIGHT, !rotation.hasVerticalRotation());
-
-            if (response.temporalResponse != 1) {
-                double allowed = matrix.transformTransposed(local.scale(response.temporalResponse)).y;
-                intended = intended.with(Axis.Y, allowed + drift.y - ride.y);
-            }
-            push = push.add(VecHelper.rotate(matrix.transformTransposed(response.collisionResponse), yaw, Axis.Y));
-
-            if (response.surfaceCollision) {
-                platform = contraption.getContactPointMotion(player.position()).scale(TPS);
-                platformUntil = supportUntil = Sim.time + PLATFORM_HOLD;
-                contraption.registerColliding(player);
-            }
-        }
-
         if (Sim.time < platformUntil) intended = intended.add(platform.scale(delta));
         if (grounded && !jumping && Crouch.edgeProtected()) intended = Crouch.backOffFromEdge(player, intended);
-        intended = intended.add(push);
 
         MoveResult moved = moveBody(player, intended, working.y, grounded, jumping || bubbled, working.length() > Actor.walkSpeed * 2);
 
@@ -560,7 +540,7 @@ public final class Physics {
         ownMove = moved.displacement();
         boolean wasNoPhysics = player.noPhysics;
         moveGrounded = moved.onGround();
-        Vec3 request = moved.onGround() && moved.displacement().y <= 0 ? moved.displacement().add(0, -STICK_PROBE, 0) : moved.displacement();
+        Vec3 request = ship == null && moved.onGround() && moved.displacement().y <= 0 ? moved.displacement().add(0, -STICK_PROBE, 0) : moved.displacement();
         try {
             player.noPhysics = wasNoPhysics || vault.active() && Cast.passableAhead(player.position(), intended);
             player.move(MoverType.SELF, request);
@@ -570,14 +550,13 @@ public final class Physics {
         }
         Vec3 actualMovement = player.position().subtract(positionBeforeMove);
 
-        boolean onGround = !disableGrounding && !Actor.vaultLaunching() && (moved.onGround() || player.onGround() || contraptionSupported());
+        boolean onGround = !disableGrounding && !Actor.vaultLaunching() && (moved.onGround() || player.onGround());
 
         player.setOnGround(onGround);
         stepOffset += moved.rise();
 
         Vec3 actual = moved.collided();
-        if ((player.horizontalCollision || player.verticalCollision)
-                && actualMovement.distanceToSqr(moved.displacement()) > COLLISION_EPSILON * COLLISION_EPSILON)
+        if ((player.horizontalCollision || player.verticalCollision) && actualMovement.distanceToSqr(moved.displacement()) > COLLISION_EPSILON * COLLISION_EPSILON)
             actual = actualMovement;
         Vec3 shipNormal = Cast.shipNormal(player, boxBeforeMove, intended);
         boolean shipWall = shipNormal != null && Math.abs(shipNormal.y) < WALL_NORMAL_LIMIT;
@@ -599,18 +578,12 @@ public final class Physics {
             }
 
             Vec3 wallNormal = flat(normal);
-            wallContact = !bouncePossible
-                    && goal.length() > BOUNCE_INPUT_LIMIT
-                    && Math.abs(normal.y) < WALL_NORMAL_LIMIT
-                    && wallNormal.length() > BIAS
-                    && working.dot(normal) < 0;
+            wallContact = !bouncePossible && goal.length() > BOUNCE_INPUT_LIMIT && Math.abs(normal.y) < WALL_NORMAL_LIMIT && wallNormal.length() > BIAS && working.dot(normal) < 0;
 
             Vec3 previous = working;
             Vec3 reflected = reflect(working, normal, bouncePossible ? Actor.elasticity : 0);
             double scale = bouncePossible ? BOUNCE_SCALE : 1;
-            Vec3 bounced = reflected.length() > BIAS
-                    ? reflected.normalize().scale(Math.min(working.length(), reflected.length()) * scale)
-                    : Vec3.ZERO;
+            Vec3 bounced = reflected.length() > BIAS ? reflected.normalize().scale(Math.min(working.length(), reflected.length()) * scale) : Vec3.ZERO;
 
             Vec3 bouncedFlat = flat(bounced);
             double wallNormalSpeed = wallContact ? bouncedFlat.dot(wallNormal.normalize()) : 0;
@@ -643,12 +616,6 @@ public final class Physics {
         if (shipSlide && working.dot(shipNormal) < 0) {
             working = working.subtract(shipNormal.scale(working.dot(shipNormal)));
             target = target.subtract(shipNormal.scale(Math.min(0, target.dot(shipNormal))));
-        }
-
-        if (push.lengthSqr() > COLLISION_EPSILON) {
-            Vec3 away = push.normalize();
-            working = working.subtract(away.scale(Math.min(0, working.dot(away))));
-            target = target.subtract(away.scale(Math.min(0, target.dot(away))));
         }
 
         // late override

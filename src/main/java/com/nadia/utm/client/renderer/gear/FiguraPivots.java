@@ -3,32 +3,42 @@ package com.nadia.utm.client.renderer.gear;
 import net.minecraft.world.phys.Vec3;
 import org.figuramc.figura.avatar.Avatar;
 import org.figuramc.figura.avatar.AvatarManager;
-import org.figuramc.figura.math.matrix.FiguraMat4;
 import org.figuramc.figura.math.vector.FiguraVec3;
 import org.figuramc.figura.model.FiguraModelPart;
 import org.joml.Matrix4f;
 
 import java.util.UUID;
 
-final class FiguraPivots { // TODO: test this lol
-    static Matrix4f find(UUID player, String name, Vec3 camera) {
+final class FiguraPivots {
+    private static final double PIXELS = 16;
+    private static final double MODEL_ORIGIN_HEIGHT = 1.5;
+
+    static Matrix4f find(UUID player, String name) {
         Avatar avatar = AvatarManager.getAvatarForPlayer(player);
         if (avatar == null || avatar.renderer == null) return null;
 
         FiguraModelPart part = search(avatar.renderer.root, name);
         if (part == null) return null;
 
-        FiguraMat4 world = part.savedPartToWorldMat;
-        FiguraVec3 origin = world.apply(0.0, 0.0, 0.0);
-        FiguraVec3 x = world.apply(16.0, 0.0, 0.0).subtract(origin);
-        FiguraVec3 y = world.apply(0.0, 16.0, 0.0).subtract(origin);
-        FiguraVec3 z = world.apply(0.0, 0.0, 16.0).subtract(origin);
+        FiguraVec3 pivot = part.customization.getPivot().add(part.customization.getOffsetPivot());
+        Vec3 origin = toLayer(part, pivot.x, pivot.y, pivot.z);
+        Vec3 x = toLayer(part, pivot.x - PIXELS, pivot.y, pivot.z).subtract(origin);
+        Vec3 y = toLayer(part, pivot.x, pivot.y - PIXELS, pivot.z).subtract(origin);
+        Vec3 z = toLayer(part, pivot.x, pivot.y, pivot.z + PIXELS).subtract(origin);
 
         return new Matrix4f(
                 (float) x.x, (float) x.y, (float) x.z, 0,
                 (float) y.x, (float) y.y, (float) y.z, 0,
                 (float) z.x, (float) z.y, (float) z.z, 0,
-                (float) (origin.x - camera.x), (float) (origin.y - camera.y), (float) (origin.z - camera.z), 1);
+                (float) origin.x, (float) origin.y, (float) origin.z, 1);
+    }
+
+    private static Vec3 toLayer(FiguraModelPart part, double x, double y, double z) {
+        FiguraVec3 point = FiguraVec3.of(x, y, z);
+        for (FiguraModelPart node = part; node != null; node = node.parent)
+            point = node.customization.positionMatrix.apply(point.x, point.y, point.z);
+
+        return new Vec3(-point.x / PIXELS, MODEL_ORIGIN_HEIGHT - point.y / PIXELS, point.z / PIXELS);
     }
 
     private static FiguraModelPart search(FiguraModelPart part, String name) {

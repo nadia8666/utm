@@ -4,7 +4,12 @@ import com.nadia.utm.client.animation.AnimHandle;
 import com.nadia.utm.client.animation.AnimationDef;
 import com.nadia.utm.client.animation.AnimationList;
 import com.nadia.utm.config.utmClientConfig;
+import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
+import dev.ryanhcode.sable.companion.math.Pose3d;
+import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 import static com.nadia.utm.behavior.parkour.States.climb;
@@ -24,6 +29,9 @@ public final class Wallrun extends MovementState {
     public static final double MAX_PUSH_TIME = 0.4;
     public static final double MIN_PUSH_TIME = 0.3125;
     public static final double MIN_ANGLE_CHANGE = Math.cos(Math.toRadians(5));
+    private static final double WALL_PROBE = 0.05;
+    private static final double THIN_WALL_REACH = 0.3;
+    private static final double THIN_WALL_SETTLE = 0.1;
     public static final double MAX_CLIMB_TILT = Math.sin(Math.toRadians(10));
     public static final double MAX_RUN_TILT = Math.sin(Math.toRadians(20));
     private static final int BODY_SAMPLES = 4;
@@ -453,6 +461,27 @@ public final class Wallrun extends MovementState {
         else if (leftHit.hit() && rightHit.hit()) {
             minVx = 0;
             maxVx = 0;
+        }
+
+        if (!lateral && !(Physics.ship instanceof AbstractContraptionEntity)) {
+            Vec3 inside = pos.subtract(normal.scale(WALL_PROBE));
+            Vec3 feet = root;
+            Vec3 along = wallRight(normal);
+            if (Physics.ship instanceof SubLevel subLevel) {
+                Pose3d pose = Cast.pose(subLevel);
+                inside = pose.transformPositionInverse(inside);
+                feet = pose.transformPositionInverse(feet);
+                along = pose.transformNormalInverse(along);
+            }
+
+            BlockPos wall = BlockPos.containing(inside);
+            Direction side = Direction.getNearest(along.x, 0, along.z);
+            if (p.level().getBlockState(wall.relative(side)).getCollisionShape(p.level(), wall.relative(side)).isEmpty()
+                    && p.level().getBlockState(wall.relative(side.getOpposite())).getCollisionShape(p.level(), wall.relative(side.getOpposite())).isEmpty()) {
+                double offset = feet.subtract(Vec3.atCenterOf(wall)).dot(Vec3.atLowerCornerOf(side.getNormal()));
+                minVx = (-THIN_WALL_REACH - offset) / THIN_WALL_SETTLE;
+                maxVx = (THIN_WALL_REACH - offset) / THIN_WALL_SETTLE;
+            }
         }
 
         Cast.Hit downHit = Cast.ray(root, new Vec3(0, -3 * S * heightScale, 0));

@@ -121,6 +121,7 @@ public final class AnimHandle {
         if (isPlaying() && !track.isStopping()) {
             track.setWeight(weight, fade);
             track.setSpeed(speed);
+            track.setTime(0);
             return;
         }
 

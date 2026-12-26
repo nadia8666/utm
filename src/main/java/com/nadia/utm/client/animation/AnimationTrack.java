@@ -52,6 +52,10 @@ public final class AnimationTrack {
         return AnimationRegistry.keyframes(def.keyframes(variant)) == null;
     }
 
+    public void setTime(float time) {
+        this.time = time;
+    }
+
     public boolean isPlaying() {
         return !stopping && !finished;
     }

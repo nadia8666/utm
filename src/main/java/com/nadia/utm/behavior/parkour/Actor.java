@@ -613,7 +613,11 @@ public final class Actor {
                 lastRiding = true;
             }
 
-            if (player.isPassenger()) AnimationList.SIT.safePlay();
+            if (player.isPassenger()) {
+                AnimationList.SIT.safePlay();
+                Physics.dropShip();
+            }
+
             AnimationController.onFrame(event);
             return;
         }

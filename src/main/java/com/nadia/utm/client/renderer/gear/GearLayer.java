@@ -79,32 +79,24 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
 
                 Matrix4f pivot = pivot(player, part);
 
-                PoseStack pose = ms;
-                if (pivot != null) {
-                    pose = new PoseStack();
-                    pose.mulPose(pivot);
-                }
-
-                pose.pushPose();
-                if (pivot == null) {
-                    limb(part.limb()).translateAndRotate(pose);
-                    pose.translate(part.offset().x / 16, part.offset().y / 16, part.offset().z / 16);
-                    pose.mulPose(Axis.ZP.rotationDegrees(180));
-                }
-                pose.mulPose(Axis.XP.rotationDegrees((float) part.rotation().x));
-                pose.mulPose(Axis.YP.rotationDegrees((float) part.rotation().y));
-                pose.mulPose(Axis.ZP.rotationDegrees((float) part.rotation().z));
-                pose.translate(-0.5, -0.5, -0.5);
-                PoseStack drawPose = pose;
+                ms.pushPose();
+                if (pivot == null) limb(part.limb()).translateAndRotate(ms);
+                else ms.mulPose(pivot);
+                ms.translate(part.offset().x / 16, part.offset().y / 16, part.offset().z / 16);
+                ms.mulPose(Axis.ZP.rotationDegrees(180));
+                ms.mulPose(Axis.XP.rotationDegrees((float) part.rotation().x));
+                ms.mulPose(Axis.YP.rotationDegrees((float) part.rotation().y));
+                ms.mulPose(Axis.ZP.rotationDegrees((float) part.rotation().z));
+                ms.translate(-0.5, -0.5, -0.5);
                 Consumer<RenderType> emit = (part.wiggles() && utmClientConfig.wiggleEnabled())
-                        ? AntennaeSkin.prepare(player, entry, new Matrix4f(entry).invert().mul(drawPose.last().pose()), partialTick, buffer, light, overlay)
-                        : type -> PartialEntityModelRenderer.render(drawPose, part.model().get(), type, buffer, light, overlay);
+                        ? AntennaeSkin.prepare(player, entry, new Matrix4f(entry).invert().mul(ms.last().pose()), partialTick, buffer, light, overlay)
+                        : type -> PartialEntityModelRenderer.render(ms, part.model().get(), type, buffer, light, overlay);
                 draw(stack, buffer, emit);
                 if (part.tip() != null) {
-                    Vector3f tip = pose.last().pose().transformPosition((float) part.tip().x, (float) part.tip().y, (float) part.tip().z, new Vector3f());
+                    Vector3f tip = ms.last().pose().transformPosition((float) part.tip().x, (float) part.tip().y, (float) part.tip().z, new Vector3f());
                     GrappleRopes.captureTip(player.getUUID(), new Vec3(tip.x, tip.y, tip.z));
                 }
-                pose.popPose();
+                ms.popPose();
             }
         }
     }
@@ -134,7 +126,7 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
 
         String path = part.model().modelLocation().getPath();
         String name = path.substring(path.lastIndexOf('/') + 1) + "_gear_pivot";
-        return FiguraPivots.find(player.getUUID(), name, Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
+        return FiguraPivots.find(player.getUUID(), name);
     }
 
     private static void draw(ItemStack stack, MultiBufferSource buffer, Consumer<RenderType> emit) {

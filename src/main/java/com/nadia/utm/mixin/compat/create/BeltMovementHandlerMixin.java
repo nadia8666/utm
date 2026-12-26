@@ -19,12 +19,22 @@ public abstract class BeltMovementHandlerMixin {
     }
 
     @WrapOperation(method = "transportEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V"))
-    private static void utm$keepVelocity(Entity entity, Vec3 motion, Operation<Void> original) {
+    private static void utm$keepMotion(Entity entity, Vec3 motion, Operation<Void> original) {
         if (!Physics.controls(entity)) original.call(entity, motion);
+    }
+
+    @WrapOperation(method = "transportEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;setDeltaMovement(DDD)V"))
+    private static void utm$keepVelocity(Entity entity, double x, double y, double z, Operation<Void> original) {
+        if (!Physics.controls(entity)) original.call(entity, x, y, z);
     }
 
     @WrapOperation(method = "transportEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;setPos(DDD)V"))
     private static void utm$skipSlopeLift(Entity entity, double x, double y, double z, Operation<Void> original) {
         if (!Physics.controls(entity)) original.call(entity, x, y, z);
+    }
+
+    @WrapOperation(method = "transportEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;setOnGround(Z)V"))
+    private static void utm$ownGround(Entity entity, boolean onGround, Operation<Void> original) {
+        if (!Physics.controls(entity)) original.call(entity, onGround);
     }
 }

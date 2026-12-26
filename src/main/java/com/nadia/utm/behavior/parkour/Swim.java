@@ -1,6 +1,7 @@
 package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.behavior.parkour.gear.Gear;
+import com.nadia.utm.client.animation.AnimationList;
 import com.simibubi.create.AllItems;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -78,5 +79,6 @@ public final class Swim extends MovementState {
     public static void push(LocalPlayer player) {
         Vec3 direction = player.getLookAngle();
         Actor.setVelocity(Actor.bodyVelocity.add(direction.scale(PUSH)));
+        AnimationList.SWIM_AFTERBOOST.play(0f);
     }
 }

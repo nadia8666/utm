@@ -6,6 +6,7 @@ import com.nadia.utm.behavior.parkour.Physics;
 import com.nadia.utm.client.animation.ItemAnimation;
 import com.nadia.utm.config.utmServerConfig;
 import dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension;
+import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.Util;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
@@ -130,7 +131,7 @@ public abstract class LocalPlayerMixin extends Player {
     @Inject(method = "sendPosition", at = @At("HEAD"))
     private void utm$sendShipLocal(CallbackInfo ci) {
         if (utmServerConfig.parkourEnabled() && !this.isPassenger())
-            ((EntityMovementExtension) this).sable$setTrackingSubLevel(Physics.ship);
+            ((EntityMovementExtension) this).sable$setTrackingSubLevel(Physics.ship instanceof SubLevel subLevel ? subLevel : null);
     }
 
     @Inject(method = "sendPosition", at = @At("RETURN"))
