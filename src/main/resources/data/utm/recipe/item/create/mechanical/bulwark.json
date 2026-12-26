@@ -1,0 +1,28 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "shield",
+  "pattern": [
+    "IIIIII",
+    "ISSSSI",
+    "ISCCSI",
+    "ISCCSI",
+    "ISSSSI",
+    "IIIIII"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_block"
+    },
+    "S": {
+      "item": "minecraft:shield"
+    },
+    "C": {
+      "item": "utm:shart"
+    }
+  },
+  "result": {
+    "id": "utm:bulwark",
+    "count": 1
+  }
+}
