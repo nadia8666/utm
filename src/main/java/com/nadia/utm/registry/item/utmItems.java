@@ -173,7 +173,11 @@ public class utmItems {
             ARMOR_APPLE = register("armor_apple",
                     new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().nutrition(2).saturationModifier(2).build())).generated(),
             AUGMENTATION_APPLE = register("augmentation_apple", // needs mystic
-                    new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().nutrition(64).saturationModifier(64).build()).rarity(utmRarities.MYSTIC.getValue())).generated();
+                    new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().nutrition(64).saturationModifier(64).build()).rarity(utmRarities.MYSTIC.getValue())).generated(),
+            APPLE_UPGRADER = register("apple_upgrader",
+                    new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().nutrition(2).saturationModifier(2).build())).generated(),
+            APPLE_PLUS = register("apple_plus",
+                    new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().nutrition(5).saturationModifier(5).build())).generated();
 
 
     public static final utmItemContainer<BappleItem> BAPPLE = register("bapple", // neebs dlue

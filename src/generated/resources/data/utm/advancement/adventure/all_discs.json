@@ -201,6 +201,16 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
+    "has_nirvana:music_disc_jam": {
+      "conditions": {
+        "items": [
+          {
+            "items": "nirvana:music_disc_jam"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "has_utm:music_disc_lava_chicken": {
       "conditions": {
         "items": [
@@ -272,6 +282,9 @@
     "title": "Quite Compact Disc"
   },
   "requirements": [
+    [
+      "has_nirvana:music_disc_jam"
+    ],
     [
       "has_minecraft:music_disc_far"
     ],

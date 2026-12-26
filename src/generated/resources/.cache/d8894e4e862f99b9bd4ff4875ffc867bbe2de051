@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-23T18:57:24.76082471	Item Models: utm
+// 1.21.1	2026-12-26T03:06:49.250726044	Item Models: utm
 6d60e0d2b0873e138bcfa8f5db0ca9cb6d7cd4fa assets/utm/models/item/adv_goggles.json
 0c35c7686bdc2e520fa2ede79bfa3e5855ad5ffc assets/utm/models/item/air_compressor.json
 9d13b4b18c25ee3c81b1cc65fd86954c95187339 assets/utm/models/item/aluminum_ingot.json
@@ -11,6 +11,8 @@ f85ad09360d471517691bb8e41bd27134f3c04e9 assets/utm/models/item/ancient_apple.js
 d00e8bbfc690b4038dc14ac052a6dac3f8578493 assets/utm/models/item/antiwater_canister.json
 894361477482d77d828402f23c49c7fdbaec4171 assets/utm/models/item/antiwater_canister_light.json
 afded1bb03411dbf8693280811f28dbf45568295 assets/utm/models/item/antiwater_conduit.json
+946a4a205825085440a2fadbc47be3d37c772364 assets/utm/models/item/apple_plus.json
+bb1ba93db1dc88314460ba6eefb89efc19ceeedb assets/utm/models/item/apple_upgrader.json
 679773fb2dc807de14de241f634f4748c3b5e0e4 assets/utm/models/item/arid_axe.json
 29765eb18be21f2dcfe1af8a1f3f6a5dde5c0c81 assets/utm/models/item/arid_bat.json
 e3bb1408fb222598c9b84d2b5549f10607252f97 assets/utm/models/item/arid_block.json

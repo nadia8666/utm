@@ -1,0 +1,29 @@
+{
+  "type": "create:mixing",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "id": "minecraft:water",
+      "type": "fluid_stack",
+      "amount": 1000
+    },
+    {
+      "item": "minecraft:apple",
+      "count": 1
+    },
+    {
+      "item": "utm:apple_upgrader",
+      "count": 1
+    }
+  ],
+  "results": [
+    {
+      "id": "utm:apple_plus",
+      "count": 1
+    },
+    {
+      "item": "utm:apple_upgrader",
+      "count": 1
+    }
+  ]
+}

@@ -1,13 +1,13 @@
-// 1.21.1	2026-12-23T18:57:24.762147076	Tags for minecraft:block mod id utm
+// 1.21.1	2026-12-26T03:06:49.252807121	Tags for minecraft:block mod id utm
 6cd88e214573b659c707666abea9d2e53d37d1ef data/minecraft/tags/block/anvil.json
-811166995d69932a266dc1ef949652b6079341f7 data/minecraft/tags/block/mineable/axe.json
-16b05738e0b1e114da2763f9b5d7e1b765dbca1b data/minecraft/tags/block/mineable/hoe.json
-a8dac3d6fcc84a8d0d5db79a6a277ac8e8ec0632 data/minecraft/tags/block/mineable/pickaxe.json
-65573fefd0ae0c394f455ee746398f578ae3b17a data/minecraft/tags/block/mineable/shovel.json
-69256f6b1b042d310444ef6b2757c218ee0d1a18 data/minecraft/tags/block/needs_diamond_tool.json
-216558c6211cd4f756e9f610f0b987bdaf073f6a data/minecraft/tags/block/needs_iron_tool.json
+cd16989d1fc23a1870ab8c3ff95d6e193b19b037 data/minecraft/tags/block/mineable/axe.json
+d4644ffc5684a0d28ffaa7a1fa8b0564195ec0a7 data/minecraft/tags/block/mineable/hoe.json
+31a95aa8a09d8dc99988998eba87d631bde036ff data/minecraft/tags/block/mineable/pickaxe.json
+b62e3130719e06c27bfec40cb882eee581507e7e data/minecraft/tags/block/mineable/shovel.json
+ec7103aa6d27b4433a78b806a9c885409102e51e data/minecraft/tags/block/needs_diamond_tool.json
+c746ff869ba3489af0247ee20b19ad6de26f2f11 data/minecraft/tags/block/needs_iron_tool.json
 92273682a4075eed776f5a98637ce066059af8c9 data/minecraft/tags/block/needs_stone_tool.json
-04303c5d323f8641198c4471fc8bd55fe14e46d9 data/utm/tags/block/a23_ore_replaceable.json
+3b7cf8aa948e08a02dde552c2d9400a027cbb1f7 data/utm/tags/block/a23_ore_replaceable.json
 6dac52f5715696e65598c64bafe11c785e24cf11 data/utm/tags/block/bypass_max_rpm.json
 2a44e8cdee6d1ea5ffbc3c9b51efbda3f8201a63 data/utm/tags/block/seal_noprop.json
 150da1135a6d5d7b9cb1ec65250c0aceaa835dff data/utm/tags/block/solid_rocket_fuel.json
