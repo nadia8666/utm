@@ -145,7 +145,7 @@ public final class Physics {
     }
 
     static void attach(LocalPlayer player) {
-        if (climb.active()) return;
+        if (climb.active() || States.pipeClimb.active()) return;
 
         Object next;
         if (wallrun.active()) next = Cast.shipNear(player, Wallrun.pos);
@@ -161,6 +161,7 @@ public final class Physics {
         Vec3 gained = next == null ? shipVelocity : flat(motion(next, player.position())).reverse();
         shipVelocity = next == null ? Vec3.ZERO : motion(next, player.position());
 
+        //noinspection ConstantValue because ship is dynamic
         if (next == null && ship != null) dropShip();
 
         ship = next;
@@ -216,7 +217,7 @@ public final class Physics {
     }
 
     public static boolean controlsAt(Vec3 position) {
-        return Actor.bound != null && controls(Actor.bound) && Actor.bound.position().equals(position);
+        return controls(Actor.bound) && Actor.bound.position().equals(position);
     }
 
     public static void carry(Vec3 perTick) {
@@ -588,7 +589,7 @@ public final class Physics {
             Vec3 bouncedFlat = flat(bounced);
             double wallNormalSpeed = wallContact ? bouncedFlat.dot(wallNormal.normalize()) : 0;
 
-            if (wallContact && wallNormalSpeed <= -Actor.maxSpeed) {
+            if (wallContact && wallNormalSpeed <= -Actor.MAX_MOMENTUM) {
                 double damping = Math.clamp(wallContactTime * WALL_CONTACT_DAMPING_RATE, 0, WALL_CONTACT_MAX_DAMPING);
                 Vec3 normalPart = wallNormal.normalize().scale(wallNormalSpeed);
                 Vec3 tangentPart = bouncedFlat.subtract(normalPart);

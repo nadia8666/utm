@@ -98,7 +98,7 @@ public final class Jump {
                 Dash.holdForLanding = true;
                 Dash.overcharge = true;
 
-                if (entryVelocity.length() > Actor.BASE_SPEED) {
+                if (entryVelocity.length() > Actor.BASE_MOMENTUM) {
                     Vec3 newHoriz = Actor.unit(Actor.flat(entryVelocity)).scale(Actor.speed());
                     entryVelocity = new Vec3(newHoriz.x, entryVelocity.y, newHoriz.z);
                 }
@@ -119,13 +119,13 @@ public final class Jump {
 
         boolean inputting = Actor.inputVector.length() > Actor.INPUT_ZERO_THRESHOLD;
         double horizontalSpeed = horizontalVelocity.length();
-        boolean useTheoreticalSpeed = inputting && horizontalSpeed < Actor.BASE_SPEED;
+        boolean useTheoreticalSpeed = inputting && horizontalSpeed < Actor.BASE_MOMENTUM;
         Vec3 theoretical = Actor.inputVector.scale(Actor.speed());
         Vec3 target = (useTheoreticalSpeed ? theoretical : horizontalVelocity).scale(horizMultiplier);
 
         double newSpeed = dashing
                 ? Actor.speed()
-                : Math.min(Math.min(inputting ? Actor.MAX_SPEED : 0, Actor.speed()), Actor.MAX_SPEED);
+                : Math.min(Math.min(inputting ? Actor.MAX_MOMENTUM : 0, Actor.speed()), Actor.MAX_MOMENTUM);
         double targetMagnitude = Math.max(newSpeed * horizMultiplier, horizontalSpeed);
         target = Actor.unit(target).scale(targetMagnitude);
 

@@ -366,7 +366,7 @@ public final class Climb extends MovementState {
         Vec3 hole = plan.hole();
         Vec3 landing = plan.landing();
 
-        double climbSpeedAlpha = Actor.alphaFromRange(Actor.speed(), Actor.BASE_SPEED, Actor.MAX_SPEED, 0, 1);
+        double climbSpeedAlpha = Actor.alphaFromRange(Actor.speed(), Actor.BASE_MOMENTUM, Actor.MAX_MOMENTUM, 0, 1);
         double climbSpeed = 1 - Math.cos(climbSpeedAlpha * Math.PI / 2);
 
         double length = 0;
@@ -412,7 +412,7 @@ public final class Climb extends MovementState {
             tweenDuration = Math.max(fadeIn, pathLength / PATH_SPEED);
         } else if (hole != null) {
             double travel = landing.distanceTo(rootNow);
-            tweenDuration = Math.max(fadeIn, travel / Math.max(Actor.speed(), Actor.BASE_SPEED));
+            tweenDuration = Math.max(fadeIn, travel / Math.max(Actor.speed(), Actor.BASE_MOMENTUM));
         }
 
         climbType = resolved;

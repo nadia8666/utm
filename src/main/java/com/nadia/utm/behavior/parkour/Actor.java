@@ -22,6 +22,7 @@ import java.util.function.UnaryOperator;
 
 import static com.nadia.utm.behavior.parkour.States.*;
 
+@SuppressWarnings("BooleanMethodIsAlwaysInverted")
 @ForceLoad(dist = Dist.CLIENT)
 @OnlyIn(Dist.CLIENT)
 public final class Actor {
@@ -29,8 +30,6 @@ public final class Actor {
 
     public static final double SCALE = 0.28;
     public static final double ROOT_HEIGHT = 3 * SCALE;
-    public static final double BASE_SPEED = 12 * SCALE;
-    public static final double MAX_SPEED = 32 * SCALE;
     public static final double SPRINT_THRESHOLD = 24 * SCALE;
     public static final double INPUT_ZERO_THRESHOLD = 0.35;
     public static final double PARKOUR_FALLING_THRESHOLD = -75 * SCALE;
@@ -39,13 +38,12 @@ public final class Actor {
     public static final double SPOOF_COYOTE_TIME = 0.1;
     public static final double GRAVITY = 75 * SCALE;
 
-    private static final float DELTA = (float) Sim.TICK_DELTA;
-    public static final float BASE_MOMENTUM = 3.36f;
-    public static final float MOMENTUM_CAP = 7.28f;
-    public static final float MAX_MOMENTUM = 8.96f;
-    public static final float SLOW_MOMENTUM_FLOOR = 2.24f;
-    public static final float MOMENTUM_ACCEL_FLOOR = 0.07f;
-    public static final float MOMENTUM_ACCEL_COEFF = 11.76f;
+    private static final double DELTA = (float) Sim.TICK_DELTA;
+    public static final double BASE_MOMENTUM = 3.36f;
+    public static final double MAX_MOMENTUM = 8.96f;
+    public static final double SLOW_MOMENTUM_FLOOR = 2.24f;
+    public static final double MOMENTUM_ACCEL_FLOOR = 0.07f;
+    public static final double MOMENTUM_ACCEL_COEFF = 11.76f;
 
     public static final float JUMP_FLOAT_DECAY = 64 * 0.28f;
     public static final float JUMP_SPEED_INFLUENCE = 0.4f;
@@ -53,10 +51,9 @@ public final class Actor {
     public static final double MINIMUM_JUMP_POWER = 4.09;
     public static final double JUMP_HOLD_WINDOW = 0.05;
 
-    public static float momentum = BASE_MOMENTUM;
-    private static float timeUnderSlowFloor = 0;
+    public static double momentum = 0;
+    private static double timeUnderSlowFloor = 0;
 
-    public static boolean inCoyote = false;
     public static boolean jumpDecayActive = false;
     public static double jumpDecayStart = 0;
     public static float jumpFloatPower = 3;
@@ -69,7 +66,6 @@ public final class Actor {
     public static double inputScale = 1;
 
     public static double walkSpeed = 16 * SCALE;
-    public static double maxSpeed = 32 * SCALE;
     public static double gravity = 196.5 * SCALE;
     public static double groundedDrag = 25;
     public static double airDrag = 1.5;
@@ -223,23 +219,25 @@ public final class Actor {
         velocity = v;
     }
 
+    // momentum and speed are two separate things
+    // momentum is the Raw values that drives speed. it can go Over the momentum cap until it reaches momentum max
     public static double speed() {
-        return clamp(momentum + bonusMomentum, 0, MOMENTUM_CAP * Crouch.speedLimit());
+        return clamp(momentum + bonusMomentum, 0, MAX_MOMENTUM * Crouch.speedLimit());
     }
 
-    public static void setSpeed(double speed) {
-        momentum = (float) clamp(speed, 0, MAX_SPEED);
+    public static void setMomentum(double speed) {
+        momentum = (float) clamp(speed, 0, MAX_MOMENTUM);
     }
 
-    public static void incSpeed(double inc) {
-        setSpeed(momentum + inc);
+    public static void incMomentum(double inc) {
+        setMomentum(momentum + inc);
     }
 
     public static void speedBoost() {
-        double add = Math.min(1.25 * SCALE, (MOMENTUM_CAP - momentum) / 25);
+        double add = Math.min(1.25 * SCALE, (MAX_MOMENTUM - momentum) / 25);
         boostRemaining = add;
         boostUntil = Sim.time + 0.2;
-        incSpeed(add);
+        incMomentum(add);
     }
 
     public static double jumpPower() {
@@ -263,7 +261,7 @@ public final class Actor {
     }
 
     public static boolean parkourIs() {
-        return wallrun.active() || climb.active() || vault.active();
+        return wallrun.active() || climb.active() || vault.active() || States.pipeClimb.active();
     }
 
     public static void resetAmmo() {
@@ -296,7 +294,6 @@ public final class Actor {
         resetAmmo();
         momentum = BASE_MOMENTUM;
         timeUnderSlowFloor = 0;
-        inCoyote = false;
         jumpDecayActive = false;
         activeFloatPower = 0;
         jumpGravity = GRAVITY;
@@ -311,12 +308,11 @@ public final class Actor {
     }
 
     private static boolean groundState(State state) {
-        return state == State.IDLE || state == State.RUNNING
-                || state == State.WALKING;
+        return state == State.IDLE || state == State.RUNNING || state == State.WALKING;
     }
 
     public static boolean physicsDisabled() {
-        return wallrun.active() || climb.active() || Climb.barrierVault;
+        return wallrun.active() || climb.active() || Climb.barrierVault || States.pipeClimb.active();
     }
 
     private static boolean falseGround(LocalPlayer p, Vec3 previous, Vec3 current, Vec3 look) {
@@ -326,9 +322,7 @@ public final class Actor {
 
         for (int r = 0; r <= 8; r++) {
             double angle = Math.toRadians(360.0 * r / 8.0);
-            Vec3 target = new Vec3(
-                    look.x * Math.cos(angle) + look.z * Math.sin(angle), 0,
-                    -look.x * Math.sin(angle) + look.z * Math.cos(angle));
+            Vec3 target = new Vec3(look.x * Math.cos(angle) + look.z * Math.sin(angle), 0, -look.x * Math.sin(angle) + look.z * Math.cos(angle));
 
             for (int i = 0; i <= mag; i++) {
                 Vec3 pos = current.lerp(previous, i / mag);
@@ -381,7 +375,7 @@ public final class Actor {
 
         if (boostRemaining > 0 && now < boostUntil) {
             double change = boostRemaining * Math.min(delta * 15, 1);
-            incSpeed(change);
+            incMomentum(change);
             boostRemaining -= change;
         }
 
@@ -396,7 +390,6 @@ public final class Actor {
         groundedMoveInfluence = 0.6 * speedAlpha;
         airDrag = 0.1;
         walkThreshold = 0.2;
-        maxSpeed = MAX_SPEED;
         gravity = parkourIs() ? 0 : jumpGravity;
         physicsPaused = physicsDisabled();
 
@@ -489,45 +482,44 @@ public final class Actor {
         }
     }
 
-    private static float easeOutCirc(float alpha) {
+    private static double easeOutCirc(double alpha) {
         alpha = Math.clamp(alpha, 0, 1) - 1f;
-        return (float) Math.sqrt(1f - (alpha * alpha));
+        return Math.sqrt(1f - (alpha * alpha));
     }
 
-    private static float momentumAlpha(float value) {
+    private static double momentumAlpha(double value) {
         return (value - BASE_MOMENTUM) / (MAX_MOMENTUM - BASE_MOMENTUM);
     }
 
-    private static float towardBase(float a, float value) {
+    private static double towardBase(double a, double value) {
         return a + (BASE_MOMENTUM - a) * value;
     }
 
     private static void updateMomentum() {
         if (frozen()) return;
 
-        float spd = (float) bodyVelocity.length();
-        float alpha = Math.clamp(momentumAlpha(momentum), 0, 1);
+        double spd = bodyVelocity.length();
+        double alpha = Math.clamp(momentumAlpha(momentum), 0, 1);
         timeUnderSlowFloor = spd <= SLOW_MOMENTUM_FLOOR ? timeUnderSlowFloor + DELTA : 0;
 
-        if (inCoyote) {
-            float keepUp = momentum - 0.56f;
-            if (spd > SLOW_MOMENTUM_FLOOR && spd > keepUp && momentum < MOMENTUM_CAP)
-                momentum += Math.max(MOMENTUM_ACCEL_FLOOR, (1 - easeOutCirc(alpha)) * MOMENTUM_ACCEL_COEFF) * DELTA;
-            else if (spd < keepUp) momentum -= (0.25f + alpha * 0.75f) * 0.28f * DELTA;
+        if (!air && !States.pipeClimb.active()) {
+            double keepUp = momentum - 0.56;
+            if (spd > SLOW_MOMENTUM_FLOOR && spd > keepUp && (!Dash.active || momentum < MAX_MOMENTUM)) {
+                double acceleration = Math.max(0.25 * Actor.SCALE, (1 - easeOutCirc(alpha)) * MOMENTUM_ACCEL_COEFF * (Dash.active ? 2 : 1));
+                momentum = Math.min(MAX_MOMENTUM, momentum + acceleration * Sim.TICK_DELTA);
+            }
 
-            if (timeUnderSlowFloor > 0.2f) momentum = towardBase(momentum, (float) (1 - Math.exp(-8 * DELTA)));
+            if (timeUnderSlowFloor > 0.2f) momentum = towardBase(momentum, 1 - Math.exp(-8 * DELTA));
+
+            if (spd < keepUp)
+                momentum = Math.max(BASE_MOMENTUM, momentum - (0.25f + alpha * 0.75f) * 0.28f * Sim.TICK_DELTA);
         }
-
-        momentum = Math.clamp(momentum, BASE_MOMENTUM, MOMENTUM_CAP);
     }
 
     public static void prePhysics(Minecraft mc, LocalPlayer player) {
-        inCoyote = Physics.isGrounded(player) || (bodyVelocity.y > 0 && inCoyote);
-
         updateMomentum();
 
         walkSpeed = frozen() ? 0 : powerslide.active() ? Powerslide.velocity.length() : speed();
-        maxSpeed = MAX_MOMENTUM;
     }
 
     public static void postPhysics(Minecraft mc) {
@@ -542,7 +534,7 @@ public final class Actor {
         }
 
         jumpGravity = GRAVITY - activeFloatPower;
-        activeFloatPower = Math.max(0, activeFloatPower - DELTA * JUMP_FLOAT_DECAY);
+        activeFloatPower = (float) Math.max(0, activeFloatPower - DELTA * JUMP_FLOAT_DECAY);
     }
 
     private static void bind(LocalPlayer player) {

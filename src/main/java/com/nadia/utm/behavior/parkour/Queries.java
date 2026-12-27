@@ -235,7 +235,7 @@ public final class Queries {
             Cast.Hit floor = Cast.ray(hips.pos().add(0, floorProbeHeight, 0).add(d.dir.scale(5 * S)),
                     new Vec3(0, -floorProbeHeight, 0));
             Cast.Hit backside = Cast.ray(hips.pos().add(d.dir.scale(5 * S)), d.dir.scale(-5 * S));
-            double vaultSpeed = Math.max(Actor.BASE_SPEED, Math.max(
+            double vaultSpeed = Math.max(Actor.BASE_MOMENTUM, Math.max(
                     new Vec3(Actor.velocity.x, Math.max(0, Actor.velocity.y), Actor.velocity.z).length(),
                     Math.max(Actor.speed(), 24 * S)));
 

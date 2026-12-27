@@ -203,7 +203,7 @@ public final class Wallrun extends MovementState {
 
         if (!lateral) speed = Math.min(26 * S, speed);
 
-        pushSpeed = MAX_PUSH_TIME - Actor.alphaFromRange(speed, Actor.BASE_SPEED, Actor.MAX_SPEED, 0, 1) * (MAX_PUSH_TIME - MIN_PUSH_TIME);
+        pushSpeed = MAX_PUSH_TIME - Actor.alphaFromRange(speed, Actor.BASE_MOMENTUM, Actor.MAX_MOMENTUM, 0, 1) * (MAX_PUSH_TIME - MIN_PUSH_TIME);
         pushFuel = pushSpeed * 1.25;
         pushModifier = 1;
         stepLeft = Actor.jumpPhase.equals("left");
@@ -291,7 +291,7 @@ public final class Wallrun extends MovementState {
         if ("boost".equals(jumpType)) {
             Dash.lastAirUse = Sim.time - 0.75;
 
-            double speedAlpha = Actor.alphaFromRange(Actor.speed(), Actor.BASE_SPEED, Actor.MAX_SPEED, 0, 1);
+            double speedAlpha = Actor.alphaFromRange(Actor.speed(), Actor.BASE_MOMENTUM, Actor.MAX_MOMENTUM, 0, 1);
             double heightStuds = 11 + 6 * speedAlpha;
             double velocityStuds = Math.sqrt(2 * Landing.GRAVITY_STUDS * heightStuds);
 

@@ -14,6 +14,7 @@ import com.nadia.utm.event.utmEventHost;
 import com.nadia.utm.networking.utmNetworking;
 import com.nadia.utm.utm;
 import foundry.veil.api.client.render.VeilRenderSystem;
+import foundry.veil.api.client.util.Easing;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -200,12 +201,15 @@ public class HUD {
         double momentum = Actor.momentum;
         double bonus = Actor.bonusMomentum;
 
-        int momentumWidth = (int) ((48f * ((momentum - Actor.BASE_MOMENTUM) / (Actor.MAX_MOMENTUM - Actor.BASE_MOMENTUM)))) - 3;
-        int bonusWidth = (int) ((48f * (((momentum + bonus) - Actor.BASE_MOMENTUM) / (Actor.MAX_MOMENTUM - Actor.BASE_MOMENTUM)))) - 3;
+        double range = Actor.MAX_MOMENTUM - Actor.BASE_MOMENTUM;
+        double momentumAlpha = (momentum - Actor.BASE_MOMENTUM) / range;
+        double bonusAlpha = (Actor.speed() - Actor.BASE_MOMENTUM) / range;
+        int momentumWidth = Math.max(0, (int) (48 * Easing.EASE_IN_CIRC.ease((float) momentumAlpha)) - MOMENTUM_CAP.width);
+        int bonusWidth = Math.max(0, (int) (48 * Easing.EASE_IN_CIRC.ease((float) bonusAlpha)) - BONUS_CAP.width);
 
         int momentumBarHeight = guiGraphics.guiHeight() - 22 - (35 + 9 + 3) + 3;
 
-        if (momentumWidth > 0) {
+        if (momentumWidth >= 1 || bonusWidth >= 1) {
             drawHalf(guiGraphics, MOMENTUM_BAR, centerX, momentumBarHeight, false);
 
             drawHalfScaled(guiGraphics, BONUS_FILL, centerX, momentumBarHeight, false, bonusWidth);

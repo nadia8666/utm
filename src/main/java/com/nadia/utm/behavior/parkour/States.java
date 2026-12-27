@@ -9,4 +9,6 @@ public final class States {
     public static final Coil coil = new Coil();
     public static final Swim swim = new Swim();
     public static final Swing swing = new Swing();
+    public static final PipeClimb pipeClimb = new PipeClimb();
+    public static final Dropkick dropkick = new Dropkick();
 }

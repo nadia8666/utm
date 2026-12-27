@@ -140,9 +140,9 @@ public final class Landing {
             else if (prepMs < MS_PRECISE && studsFallen > MIN_LANDING_HEIGHT)
                 Sounds.play(prepMs < MS_PERFECT ? "perfect_landing" : "precise_landing");
 
-            if (damage > 0) Actor.incSpeed(-3 * S);
+            if (damage > 0) Actor.incMomentum(-3 * S);
 
-            if ("hard".equals(type)) Actor.setSpeed(Actor.BASE_SPEED);
+            if ("hard".equals(type)) Actor.setMomentum(Actor.BASE_MOMENTUM);
 
             if ("slide".equals(type)
                     || (Actor.coiling && Binds.isDown(Binds.Bind.DOWNMOVE) && utmClientConfig.COIL_LAND_POWERSLIDE.get()
@@ -151,7 +151,7 @@ public final class Landing {
             }
 
             if (prepMs < MS_PRECISE && studsFallen > MIN_LANDING_HEIGHT && !"hard".equals(type)) {
-                if (prepMs < MS_PERFECT) Actor.incSpeed(Math.pow((fallSpeed / 110) * 1.25, 5) * S);
+                if (prepMs < MS_PERFECT) Actor.incMomentum(Math.pow((fallSpeed / 110) * 1.25, 5) * S);
             }
 
             Actor.spoofAirborneLast = now;

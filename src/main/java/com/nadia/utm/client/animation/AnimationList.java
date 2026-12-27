@@ -99,6 +99,15 @@ public final class AnimationList {
     public static final AnimHandle WALLBOUNCE = add("wallbounce", AnimType.AIR, ACTION, false);
     public static final AnimHandle WALLKICK_BACK = add("wallkick_back", AnimType.AIR, ACTION, false);
 
+    public static final AnimHandle DROPKICK = add("dropkick", AnimType.NONE, ACTION4, false);
+
+    public static final AnimHandle PIPECLIMB = add("pipeclimb", AnimType.NONE, ACTION2, true);
+    public static final AnimHandle PIPERIGHT = add("piperight", AnimType.NONE, ACTION3, true);
+    public static final AnimHandle PIPELEFT = add("pipeleft", AnimType.NONE, ACTION3, true);
+    public static final AnimHandle PIPEJUMPLEFT = add("pipejumpleft", AnimType.NONE, ACTION3, false);
+    public static final AnimHandle PIPEJUMPRIGHT = add("pipejumpright", AnimType.NONE, ACTION3, false);
+    public static final AnimHandle PIPESLIDE = add("pipeslide", AnimType.NONE, ACTION3, true);
+
     // climb
     public static final AnimHandle LEDGECLIMB = add("ledgeclimb", AnimType.NONE, ACTION4, false);
     public static final AnimHandle LEDGECLIMB2 = add("ledgeclimb2", AnimType.NONE, ACTION4, false);

@@ -171,6 +171,9 @@ public class utmNetworking {
                 }
             }
         }));
+        server(DropkickPayload.DEF, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) payload.apply(player);
+        }));
         server(ParkourDamagePayload.DEF, (payload, context) -> context.enqueueWork(() -> {
             ServerPlayer player = (ServerPlayer) context.player();
             if (payload.damage() > 0)
