@@ -24,6 +24,7 @@ public final class Dropkick implements ActorFunction {
     private static final double HIT_LENGTH = 0.5;
     private static final double LAND_CHECK = 29.0 / 60;
     private static final double HIT_RADIUS = 2.5 * S;
+    private static final double DROPKICK_DURATION = 2.15; // deviation
     private static final double LAND_SPEED_LOSS = 4;
     private static final double LAND_VELOCITY_KEPT = 0.85;
     private static final double RECOIL = 7 * S;
@@ -113,6 +114,7 @@ public final class Dropkick implements ActorFunction {
                 }
             }
         }
+
         last = root;
 
         if (!frozen && elapsed > LAND_CHECK) {
@@ -120,10 +122,13 @@ public final class Dropkick implements ActorFunction {
             AnimationList.DROPKICK.adjustSpeed(0);
         }
 
-        if (elapsed > LAND_CHECK && p.onGround() || swing.active()) {
+        if (elapsed > LAND_CHECK && p.onGround() || swing.active() || !AnimationList.DROPKICK.isPlaying() || elapsed >= DROPKICK_DURATION) {
             AnimationList.DROPKICK.safeStop();
-            Actor.incMomentum(-LAND_SPEED_LOSS);
-            Actor.setVelocity(Actor.velocity.scale(LAND_VELOCITY_KEPT));
+            if (AnimationList.DROPKICK.isPlaying()) {
+                Actor.incMomentum(-LAND_SPEED_LOSS);
+                Actor.setVelocity(Actor.velocity.scale(LAND_VELOCITY_KEPT));
+            }
+
             start = -1;
         }
     }
