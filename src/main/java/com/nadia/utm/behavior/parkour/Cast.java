@@ -524,6 +524,17 @@ public final class Cast {
         return false;
     }
 
+    static boolean corridorFree(LocalPlayer player, Vec3 from, Vec3 dir, double distance, double floor, double height) {
+        Vec3 flat = new Vec3(dir.x, 0, dir.z).normalize();
+        double half = player.getBbWidth() / 2;
+        for (double travelled = 0; travelled < distance + half; travelled += half) {
+            Vec3 at = from.add(flat.scale(Math.min(travelled, distance)));
+            if (!boxFree(player, new AABB(at.x - half, floor, at.z - half, at.x + half, floor + height, at.z + half)))
+                return false;
+        }
+        return true;
+    }
+
     public static boolean openOver(LocalPlayer player, Vec3 dir, double reach) {
         Vec3 flat = new Vec3(dir.x, 0, dir.z).normalize();
         double half = player.getBbWidth() / 2;

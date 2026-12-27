@@ -8,6 +8,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.HashSet;
@@ -31,9 +33,21 @@ public final class Dropkick implements ActorFunction {
     private double start = -1;
     private Vec3 last = Vec3.ZERO;
     private boolean attackHeld = false;
+    private boolean absorbing = false;
     private boolean frozen = false;
 
     Dropkick() {
+        NeoForge.EVENT_BUS.addListener((InputEvent.InteractionKeyMappingTriggered event) -> {
+            LocalPlayer p = Minecraft.getInstance().player;
+            if (!event.isAttack() || !Physics.controls(p) || !absorbing && !(start < 0 && ready(p))) return;
+
+            event.setCanceled(true);
+            event.setSwingHand(false);
+        });
+    }
+
+    private static boolean ready(LocalPlayer p) {
+        return Actor.coiling || powerslide.active() && !p.onGround() || swing.active();
     }
 
     @Override
@@ -47,10 +61,12 @@ public final class Dropkick implements ActorFunction {
         boolean attack = Minecraft.getInstance().screen == null && Minecraft.getInstance().options.keyAttack.isDown();
         boolean pressed = attack && !attackHeld;
         attackHeld = attack;
+        if (!attack) absorbing = false;
         Vec3 root = Actor.rootPos(p);
 
         if (start < 0) {
-            if (!pressed || !Actor.coiling && !(powerslide.active() && !p.onGround()) && !swing.active()) return;
+            if (!pressed || !ready(p)) return;
+            absorbing = true;
 
             if (powerslide.active()) powerslide.end();
             start = Sim.time;

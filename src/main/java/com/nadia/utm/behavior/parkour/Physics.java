@@ -202,7 +202,7 @@ public final class Physics {
     }
 
     public static boolean controls(Entity entity) {
-        return entity != null && entity == Actor.bound && utmServerConfig.parkourEnabled() && !Actor.bound.isPassenger() && !Actor.bound.isSleeping();
+        return entity != null && entity == Actor.bound && utmServerConfig.parkourEnabled() && !Actor.vanillaDriven(Actor.bound);
     }
 
     public static Vec3 perTickVelocity() {

@@ -22,7 +22,11 @@ public final class Climb extends MovementState {
     public static final double MIN_CEILING = 4 * S;
     public static final double MAX_HOLE_DEPTH = 64 * S;
     public static final double HIP_HEIGHT = 3 * S;
-    private static final double VAULT_MAX_THICKNESS = 0.3;
+    private static final double VAULT_MAX_THICKNESS = 0.2;
+    private static final double MIN_BARRIER_HEIGHT = 0.75;
+    private static final double BARRIER_TOP_PROBE = 0.05;
+    private static final double BARRIER_PROBE_BACK = 0.3;
+    private static final double VAULT_CLEARANCE = 0.02;
     private static final int[] FACE_PROBE_ANGLES = {0, 30, -30, 60, -60};
     private static final double FACE_PROBE_REACH = 4.5 * S;
     private static final double MIN_FACE_FACING = 0.25;
@@ -90,6 +94,16 @@ public final class Climb extends MovementState {
         return Cast.ray(probe.add(0, 0.05, 0), new Vec3(0, -0.1, 0)).hit();
     }
 
+    private static boolean barrier(Vec3 pos, Vec3 into) {
+        Vec3 flat = Actor.flat(into).normalize();
+        for (double depth : new double[]{BARRIER_TOP_PROBE, MIN_BARRIER_HEIGHT}) {
+            Vec3 from = pos.subtract(0, depth, 0).subtract(flat.scale(BARRIER_PROBE_BACK));
+            Cast.Hit face = Cast.ray(from, flat.scale(BARRIER_PROBE_BACK * 2));
+            if (!face.hit() || thick(new Vec3(face.pos().x, pos.y - depth, face.pos().z), flat)) return false;
+        }
+        return true;
+    }
+
     // holes
     public static Vec3 findHole(LocalPlayer p, Vec3 pos, Vec3 forward, Vec3 up) {
         double heightScale = Actor.heightScale(p);
@@ -117,7 +131,11 @@ public final class Climb extends MovementState {
         if (depth >= MAX_HOLE_DEPTH || Cast.ray(entryPos, forward.scale(depth + HOLE_EXIT_MARGIN + STEP)).hit())
             return null;
 
-        Vec3 exit = entryPos.add(forward.scale(depth + HOLE_EXIT_MARGIN + STEP));
+        double through = depth + HOLE_EXIT_MARGIN + STEP;
+        if (!Cast.corridorFree(p, pos, forward, through, pos.y + minHeight + VAULT_CLEARANCE, p.getBbHeight()))
+            return null;
+
+        Vec3 exit = entryPos.add(forward.scale(through));
         Cast.Hit floor = Cast.ray(exit, up.scale(-(minCeiling + maxCeiling)));
         if (!floor.hit()) return exit;
 
@@ -202,9 +220,10 @@ public final class Climb extends MovementState {
 
         Cast.Hit floor = Cast.ray(pos.add(up.scale(2.5 * S * heightScale)).add(normal.scale(0.75 * S)),
                 up.scale(-5 * S * heightScale));
-        boolean isVault = !floor.hit() && !thick(pos, normal);
+        boolean isVault = !floor.hit() && barrier(pos, normal);
         Vec3 hole = findHole(p, pos, normal, up);
 
+        if ("Vault".equals(type) && !isVault && hole == null) return null;
         String resolved = (isVault || hole != null) ? "Vault" : (type != null ? type : "Wide");
 
         if ("Vault".equals(resolved) && hole == null && Actor.localInputVector.lengthSqr() == 0) {
@@ -231,7 +250,7 @@ public final class Climb extends MovementState {
             boolean clear = hole != null
                     ? Cast.boxFree(p, new AABB(foot.x - half, foot.y + 0.05, foot.z - half, foot.x + half, foot.y + Stance.LOW_HEIGHT, foot.z + half))
                     : landing.subtract(pos).dot(normal) >= half
-                    && Cast.openOver(p, normal, Actor.flat(pos.subtract(p.position())).length() + half);
+                    && Cast.corridorFree(p, pos, normal, landing.subtract(pos).dot(normal), pos.y + VAULT_CLEARANCE, Stance.LOW_HEIGHT * heightScale);
             if (!clear) return null;
         }
 

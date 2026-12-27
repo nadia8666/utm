@@ -2,6 +2,7 @@ package com.nadia.utm.mixin;
 
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
+import com.nadia.utm.behavior.parkour.Actor;
 import com.nadia.utm.behavior.parkour.Physics;
 import com.nadia.utm.client.animation.ItemAnimation;
 import com.nadia.utm.config.utmServerConfig;
@@ -40,7 +41,7 @@ public abstract class LocalPlayerMixin extends Player {
 
     @Inject(method = "aiStep", at = @At("HEAD"), cancellable = true)
     public void utm$parkourStep(CallbackInfo ci) {
-        if (!utmServerConfig.parkourEnabled() || this.isPassenger() || this.isSleeping()) return;
+        if (!utmServerConfig.parkourEnabled() || Actor.vanillaDriven((LocalPlayer) (Object) this)) return;
 
         ci.cancel();
 
@@ -130,13 +131,13 @@ public abstract class LocalPlayerMixin extends Player {
 
     @Inject(method = "sendPosition", at = @At("HEAD"))
     private void utm$sendShipLocal(CallbackInfo ci) {
-        if (utmServerConfig.parkourEnabled() && !this.isPassenger())
+        if (utmServerConfig.parkourEnabled() && !Actor.vanillaDriven((LocalPlayer) (Object) this))
             ((EntityMovementExtension) this).sable$setTrackingSubLevel(Physics.ship instanceof SubLevel subLevel ? subLevel : null);
     }
 
     @Inject(method = "sendPosition", at = @At("RETURN"))
     private void utm$clearShipTracking(CallbackInfo ci) {
-        if (utmServerConfig.parkourEnabled() && !this.isPassenger())
+        if (utmServerConfig.parkourEnabled() && !Actor.vanillaDriven((LocalPlayer) (Object) this))
             ((EntityMovementExtension) this).sable$setTrackingSubLevel(null);
     }
 

@@ -8,6 +8,7 @@ import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.utmEventHost;
 import com.nadia.utm.registry.attribute.utmAttributes;
+import dev.simulated_team.simulated.index.SimClickInteractions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -537,6 +538,10 @@ public final class Actor {
         activeFloatPower = (float) Math.max(0, activeFloatPower - DELTA * JUMP_FLOAT_DECAY);
     }
 
+    public static boolean vanillaDriven(LocalPlayer player) {
+        return player.isPassenger() || player.isSleeping() || SimClickInteractions.HANDLE_HANDLER.isActive();
+    }
+
     private static void bind(LocalPlayer player) {
         bound = player;
         Sim.reset();
@@ -594,7 +599,7 @@ public final class Actor {
 
         if (player != bound) bind(player);
 
-        if (player.isPassenger() || player.isSleeping()) {
+        if (vanillaDriven(player)) {
             if (powerslide.active()) powerslide.reset();
             if (!lastRiding) {
                 Visual.restoreSim(player);
@@ -605,10 +610,8 @@ public final class Actor {
                 lastRiding = true;
             }
 
-            if (player.isPassenger()) {
-                AnimationList.SIT.safePlay();
-                Physics.dropShip();
-            }
+            if (player.isPassenger()) AnimationList.SIT.safePlay();
+            if (!player.isSleeping()) Physics.dropShip();
 
             AnimationController.onFrame(event);
             return;
@@ -617,6 +620,7 @@ public final class Actor {
         if (lastRiding) {
             AnimationList.SIT.stop();
             bind(player);
+            bodyVelocity = player.getDeltaMovement().scale(Physics.TPS);
             lastRiding = false;
         }
 

@@ -109,6 +109,7 @@ public class Grappler extends Gear {
     private static final double SLACK_REMOVED = 2 * Actor.SCALE;
     private static final double REEL_SPEED = 50 * Actor.SCALE;
     private static final double SPEED_LOSS = 0.05;
+    private static final double HALF_BLOCK = 0.5;
     private static final double TANGENT_ASSIST = 0.1;
     private static final double ROPE_MARGIN = 0.1 * Actor.SCALE;
     private static final double BIAS = 0.01 * Actor.SCALE;
@@ -209,7 +210,7 @@ public class Grappler extends Gear {
             case SWINGING -> {
                 swingTime += delta;
                 if (Actor.air) AnimationList.GRAPPLE_SWING.safePlay();
-                if (reeling) length -= delta * (4 + swingTime); // TODO: maybe interpolate and smooth
+                if (reeling && length > MIN_DISTANCE) length = Math.max(MIN_DISTANCE, length - delta * (4 + swingTime));
                 if (target.removed() || !Binds.isDown(Binds.Bind.GEAR) || Binds.sticky(Binds.Bind.UPMOVE) || Actor.parkourIs() || !isEquipped() || !swing.active())
                     release(bound);
             }
@@ -271,8 +272,12 @@ public class Grappler extends Gear {
         double previous = applied;
         double wanted = Math.clamp(length, previous - REEL_SPEED * delta, previous + REEL_SPEED * delta);
 
-        Cast.Hit obstruction = Cast.ray(root, radial.reverse());
-        if (obstruction.hit() && obstruction.length() < distance - ROPE_MARGIN && obstruction.pos().distanceTo(anchor) > 1)
+        Vec3 end = !target.swingable() || target.entity() != null ? anchor : new Vec3(
+                Math.clamp(root.x, anchor.x - HALF_BLOCK, anchor.x + HALF_BLOCK),
+                Math.clamp(root.y, anchor.y - HALF_BLOCK, anchor.y + HALF_BLOCK),
+                Math.clamp(root.z, anchor.z - HALF_BLOCK, anchor.z + HALF_BLOCK));
+        Cast.Hit obstruction = Cast.ray(root, end.subtract(root));
+        if (obstruction.hit() && obstruction.length() < root.distanceTo(end) - ROPE_MARGIN && obstruction.pos().distanceTo(anchor) > 1)
             wanted = Math.max(wanted, distance);
         applied = wanted;
 
@@ -289,7 +294,8 @@ public class Grappler extends Gear {
         if (outward > 0 && tangent.length() > BIAS)
             tangent = tangent.add(tangent.normalize().scale(Math.min(outward * TANGENT_ASSIST, REEL_SPEED)));
 
-        double maxTangent = Math.sqrt(Math.max(retained * retained - radialSpeed * radialSpeed, 0));
+        double swingSpeed = Math.min(outward, 0);
+        double maxTangent = Math.sqrt(Math.max(retained * retained - swingSpeed * swingSpeed, 0));
         if (tangent.length() > maxTangent) tangent = Actor.unit(tangent).scale(maxTangent);
 
         return tangent.add(rope.scale(radialSpeed)).add(anchorVelocity);
