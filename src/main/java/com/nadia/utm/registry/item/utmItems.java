@@ -125,7 +125,7 @@ public class utmItems {
                     new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1))).generated().tags(Tags.Items.BUCKETS);
 
 
-    //bullets
+    // bullets
     public static final utmItemContainer<AridIngotItem> ARID_INGOT = register("arid_ingot", () -> new AridIngotItem(new Item.Properties())).generated();
     public static final utmItemContainer<AridIngotItem> ARID_BULLET = register("arid_bullet", () -> new AridIngotItem(new Item.Properties())).generated();
     public static final utmItemContainer<PebbleItem> PEBBLE_BULLET = register("pebble_bullet", () -> new PebbleItem(new Item.Properties().stacksTo(1))).generated();
@@ -185,6 +185,41 @@ public class utmItems {
 
     //public static final utmItemContainer<Item> YELLOW_COAL = register("yellow_coal").generated();
     //public static final utmItemContainer<Item> NICE_TORCH = register("nice_torch").generated();
+
+    // sun shield items
+    /// basic
+    public static final utmItemContainer<Item> SILVER_WATCH = register("silver_watch"),
+        WISHBONE = register("wishbone"),
+        MIRACLE_WEB = register("miracle_web"),
+        CREEPER_SOUL = register("creeper_soul");
+    /// advanced
+    public static final utmItemContainer<Item> MIGHTY_MASS = register("mighty_mass"),
+        FORBIDDEN_APPLE = register("forbidden_apple"),
+        GOLDEN_TOOTH = register("golden_tooth"),
+
+        CURSED_EXPERIENCE = register("cursed_experience");
+    public static final utmItemContainer<GlowingItem> REMEMBER_ME = register("remember_me", () -> new GlowingItem(new Item.Properties().stacksTo(1)));
+    public static final utmItemContainer<Item> QUADENT = register("quadent"),
+
+        AERO_SHADES = register("aero_shades"),
+        BLACK_DRAGON_SCALE = register("black_dragon_scale"),
+        ENDER_DRAGON_SCALE = register("ender_dragon_scale"),
+        BEZOAR = register("bezoar"),
+
+        OVERCLOCKING_RING = register("overclocking_ring"),
+        RAVAGER_NOSE = register("ravager_nose"),
+        SHULKER_HEART = register("shulker_heart"),
+
+        VITAMINS = register("vitamins"),
+        PR_DROP = register("pr_drop"),
+        FLYING_SQUIRREL = register("flying_squirrel");
+    /// fusion
+    public static final utmItemContainer<Item> STRONG_SQUIRREL = register("strong_squirrel"),
+        NVIDIA_RING = register("nvidia_ring"),
+        BAD_ITEM = register("bad_item"),
+        SHAKY_TRAP = register("shaky_trap"),
+        TUFF_SCALE = register("tuff_scale");
+
 
 
     //TODO: IMPORTANT!!!! START PUTTING WATER AS OUTPUT IN ANTIWATER RECIPES! IMPORTANT! START DOING THAT!
