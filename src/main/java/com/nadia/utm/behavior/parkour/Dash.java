@@ -70,9 +70,10 @@ public final class Dash {
                 || vault.active()
                 || swim.active()
                 || powerslide.active()
-                || Dropdown.did;
+                || Dropdown.did
+                || pipeClimb.active();
 
-        if (groundish && (swim.active() || Actor.localInputVector.length() > 0) && !active) {
+        if (groundish && (swim.active() || Actor.localInputVector.length() > 0 || pipeClimb.active()) && !active) {
             if (afterboostTrying && !afterboosted) {
                 afterboost();
                 return;

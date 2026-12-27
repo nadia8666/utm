@@ -3,14 +3,23 @@ package com.nadia.utm.behavior.parkour;
 import com.nadia.utm.client.animation.AnimHandle;
 import com.nadia.utm.client.animation.AnimationList;
 import com.nadia.utm.util.SableUtil;
+import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.SableCompanion;
+import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaterniond;
+import org.joml.Quaterniondc;
+import org.joml.Quaternionf;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static com.nadia.utm.behavior.parkour.States.climb;
 import static com.nadia.utm.behavior.parkour.States.vault;
@@ -40,6 +49,7 @@ public final class PipeClimb extends MovementState {
     private static final double AUTO_CLIMB_DELAY = 0.3;
     private static final double CYCLE_PER_STUD = 0.15;
     private static final double LOOK_ANIM_ALPHA = 0.2;
+    private static final double SHIP_SEARCH = 1;
 
     public BlockPos ladder = null;
     public Direction facing = Direction.NORTH;
@@ -80,21 +90,34 @@ public final class PipeClimb extends MovementState {
         if (Actor.velocity.length() <= MIN_GRAB_SPEED || fall < MAX_GRAB_FALL) return;
 
         Vec3 look = Actor.flat(p.getLookAngle()).normalize();
-        Vec3 probe = local(Actor.rootPos(p).add(look.scale(REACH)));
-        BlockPos found = BlockPos.containing(probe);
-        ClientSubLevel subLevel = (ClientSubLevel) SableCompanion.INSTANCE.getContainingClient(probe);
+        Vec3 probe = Actor.rootPos(p).add(look.scale(REACH));
 
-        var state = p.level().getBlockState(found);
-        if (subLevel != null && state.isAir()) {
-            state = subLevel.getLevel().getBlockState(SableUtil.toLocalPos(subLevel.logicalPose(), found));
+        List<SubLevel> frames = new ArrayList<>();
+        for (SubLevel subLevel : Sable.HELPER.getAllIntersecting(p.level(), new BoundingBox3d(new AABB(probe, probe).inflate(SHIP_SEARCH))))
+            frames.add(subLevel);
+        frames.add(null);
+
+        SubLevel frame = null;
+        BlockPos found = null;
+        Direction side = null;
+        for (SubLevel candidate : frames) {
+            BlockPos at = BlockPos.containing(candidate == null ? probe : Cast.pose(candidate).transformPositionInverse(probe));
+            var state = p.level().getBlockState(at);
+            if (!(state.getBlock() instanceof LadderBlock)) continue;
+
+            Direction facingSide = state.getValue(LadderBlock.FACING);
+            Vec3 into = Vec3.atLowerCornerOf(facingSide.getNormal().multiply(-1));
+            if (candidate != null) into = Cast.pose(candidate).transformNormal(into);
+            if (into.dot(look) < FACING_LIMIT) continue;
+
+            frame = candidate;
+            found = at;
+            side = facingSide;
+            break;
         }
+        if (found == null || !claim()) return;
 
-        if (!(state.getBlock() instanceof LadderBlock)) return;
-
-        Direction side = state.getValue(LadderBlock.FACING);
-        if (world(Vec3.atLowerCornerOf(side.getNormal().multiply(-1)), true).dot(look) < FACING_LIMIT || !claim())
-            return;
-
+        Physics.ship = frame;
         ladder = found;
         facing = side;
         height = local(p.position()).y;
@@ -213,6 +236,14 @@ public final class PipeClimb extends MovementState {
         } else if (height <= bottom && alpha < -0.25) {
             end();
         }
+    }
+
+    public Quaternionf tilt() {
+        if (!active() || !(Physics.ship instanceof ClientSubLevel subLevel)) return null;
+
+        Quaterniondc orientation = subLevel.renderPose().orientation();
+        Quaterniond twist = new Quaterniond(0, orientation.y(), 0, orientation.w()).normalize();
+        return new Quaternionf(new Quaterniond(orientation).mul(twist.conjugate()));
     }
 
     private static Vec3 local(Vec3 point) {

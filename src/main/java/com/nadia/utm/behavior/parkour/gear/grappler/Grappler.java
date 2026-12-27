@@ -180,7 +180,9 @@ public class Grappler extends Gear {
     public boolean use(LivingEntity player) {
         if (phase != Phase.IDLE || !canActivate() || Actor.frozen() || target == null) return false;
 
-        decrementAmmo();
+        if (!target.swingable() && level < 2)
+            decrementAmmo();
+
         phase = Phase.THROWING;
         throwStart = Sim.time;
         phaseEnd = throwStart + WINDUP + Actor.rootPos(player).distanceTo(target.position()) / THROW_SPEED;

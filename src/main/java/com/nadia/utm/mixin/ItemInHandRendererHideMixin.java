@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -24,6 +25,11 @@ public abstract class ItemInHandRendererHideMixin {
 
     @Inject(method = "renderItem", at = @At("HEAD"), cancellable = true)
     private void utm$heldMap(LivingEntity entity, ItemStack stack, ItemDisplayContext context, boolean leftHand, PoseStack poseStack, MultiBufferSource buffer, int light, CallbackInfo ci) {
+        if (FirstPersonBody.rendering && entity.isUsingItem() && stack.is(Items.SPYGLASS)) {
+            ci.cancel();
+            return;
+        }
+
         if (!(stack.getItem() instanceof MapItem) || context != ItemDisplayContext.THIRD_PERSON_LEFT_HAND && context != ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
             return;
 

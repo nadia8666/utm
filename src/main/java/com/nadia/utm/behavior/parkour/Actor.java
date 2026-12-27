@@ -85,6 +85,8 @@ public final class Actor {
     private static boolean lastRiding = false;
     private static boolean heldHandle = false;
     private static SubLevel mountedShip = null;
+    private static SubLevel bedShip = null;
+    private static final double BED_PIN_TIME = 0.5;
 
     public static Vec3 velocity = Vec3.ZERO;
     public static Vec3 lastVelocity = Vec3.ZERO;
@@ -608,13 +610,13 @@ public final class Actor {
             if (powerslide.active()) powerslide.reset();
             boolean holding = SimClickInteractions.HANDLE_HANDLER.isActive();
             if (!lastRiding) {
-                Vec3 handover = holding ? bodyVelocity.scale(1.0 / Physics.TPS) : Vec3.ZERO;
                 Visual.restoreSim(player);
                 Visual.reset(player);
                 Physics.reset(player);
                 Sim.reset();
                 AnimationList.safeStopAll();
-                player.setDeltaMovement(handover);
+                if (!holding) player.setDeltaMovement(Vec3.ZERO);
+                bedShip = player.isSleeping() ? Physics.standShip : null;
                 lastRiding = true;
             }
             heldHandle = holding;
@@ -623,7 +625,7 @@ public final class Actor {
                 SubLevel containing = Sable.HELPER.getContaining(player.level(), vehicle.position());
                 mountedShip = containing != null ? containing : Sable.HELPER.getTrackingSubLevel(vehicle);
             } else {
-                mountedShip = player.getSleepingPos().map(pos -> Sable.HELPER.getContaining(player.level(), pos.getCenter())).orElse(null);
+                mountedShip = null;
             }
 
             if (player.isPassenger()) AnimationList.SIT.safePlay();
@@ -637,7 +639,13 @@ public final class Actor {
             AnimationList.SIT.stop();
             bind(player);
             bodyVelocity = heldHandle ? player.getDeltaMovement().scale(Physics.TPS) : Vec3.ZERO;
-            if (mountedShip != null && !mountedShip.isRemoved()) {
+            if (bedShip != null && !bedShip.isRemoved()) {
+                player.setPos(Cast.pose(bedShip).transformPosition(Physics.standSpot));
+                Physics.ship = bedShip;
+                Physics.pinShip = bedShip;
+                Physics.pinSpot = Physics.standSpot;
+                Physics.pinUntil = Sim.time + BED_PIN_TIME;
+            } else if (mountedShip != null && !mountedShip.isRemoved()) {
                 if (Sable.HELPER.getContaining(player.level(), player.position()) == null)
                     player.setPos(Cast.pose(mountedShip).transformPosition(mountedShip.logicalPose().transformPositionInverse(player.position())));
                 Physics.ship = mountedShip;

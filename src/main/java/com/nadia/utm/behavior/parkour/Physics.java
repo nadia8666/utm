@@ -80,6 +80,11 @@ public final class Physics {
     public static double lastUngroundedTime = 0;
     public static double wallContactTime = 0;
     public static Object ship = null;
+    static SubLevel pinShip = null;
+    static Vec3 pinSpot = Vec3.ZERO;
+    static SubLevel standShip = null;
+    static Vec3 standSpot = Vec3.ZERO;
+    static double pinUntil = -1;
     private static Object anchorOwner = null;
     private static Pose3d anchor = null;
 
@@ -100,6 +105,16 @@ public final class Physics {
 
     // api
     static void follow(LocalPlayer player) {
+        if (Sim.time < pinUntil && pinShip != null && !pinShip.isRemoved()) {
+            SubLevel pinned = pinShip;
+            ship = pinned;
+            player.setPos(Cast.pose(pinned).transformPosition(pinSpot));
+            Actor.bodyVelocity = Vec3.ZERO;
+            publish(player, Actor.bodyVelocity);
+            anchorOwner = null;
+            return;
+        }
+
         SubLevel plot = Sable.HELPER.getContaining(player.level(), player.position());
         if (plot != null) {
             ship = plot;
@@ -145,6 +160,8 @@ public final class Physics {
     }
 
     static void attach(LocalPlayer player) {
+        standShip = ship instanceof SubLevel standing ? standing : null;
+        if (standShip != null) standSpot = Cast.pose(standShip).transformPositionInverse(player.position());
         if (climb.active() || States.pipeClimb.active()) return;
 
         Object next;
@@ -242,7 +259,7 @@ public final class Physics {
     public static void reset(LocalPlayer player) {
         Actor.resetBody();
         published = player.getDeltaMovement();
-        Actor.bodyVelocity = published;
+        Actor.bodyVelocity = published.scale(TPS);
         nudges.clear();
         velocityOverride = null;
         velocityOverride2 = null;
@@ -288,8 +305,8 @@ public final class Physics {
     }
 
     private static void publish(LocalPlayer player, Vec3 velocity) {
-        player.setDeltaMovement(velocity);
-        published = velocity;
+        published = velocity.scale(1 / TPS);
+        player.setDeltaMovement(published);
     }
 
     private static Vec3 applyDrag(Vec3 v, double drag, double delta) {
@@ -536,7 +553,7 @@ public final class Physics {
 
         Vec3 positionBeforeMove = player.position();
         AABB boxBeforeMove = player.getBoundingBox();
-        player.setDeltaMovement(working);
+        player.setDeltaMovement(working.scale(1 / TPS));
         ownCollision = true;
         ownMove = moved.displacement();
         boolean wasNoPhysics = player.noPhysics;

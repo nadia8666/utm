@@ -4,6 +4,8 @@ import com.nadia.utm.behavior.parkour.gear.Gear;
 import com.nadia.utm.client.animation.AnimationList;
 import com.simibubi.create.AllItems;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -19,6 +21,8 @@ public final class Swim extends MovementState {
     private static final double MIN_VISCOSITY = 0.1;
     private static final double PUSH = 28 * Actor.SCALE;
     private static final double INPUT_THRESHOLD = 1.0E-4;
+    private static final double STREAM_LOOK_UP = 0.7;
+    private static final double STREAM_PULL = 6;
 
     public static double viscosity = 1;
 
@@ -73,7 +77,15 @@ public final class Swim extends MovementState {
         }
 
         Vec3 target = goal.lengthSqr() > INPUT_THRESHOLD ? goal.normalize().scale(SPEED) : new Vec3(0, -SINK_SPEED / viscosity, 0);
-        return velocity.lerp(target, 1 - Math.exp(-RESPONSE * delta));
+        Vec3 next = velocity.lerp(target, 1 - Math.exp(-RESPONSE * delta));
+        if (look.y < STREAM_LOOK_UP) return next;
+
+        BlockPos at = BlockPos.containing(player.getEyePosition());
+        if (player.level().getFluidState(at).isEmpty()) return next;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (!player.level().getFluidState(at.relative(side)).isEmpty()) return next;
+        }
+        return new Vec3((at.getX() + 0.5 - player.getX()) * STREAM_PULL, next.y, (at.getZ() + 0.5 - player.getZ()) * STREAM_PULL);
     }
 
     public static void push(LocalPlayer player) {
