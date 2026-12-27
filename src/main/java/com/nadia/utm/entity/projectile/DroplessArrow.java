@@ -21,7 +21,7 @@ public class DroplessArrow extends Arrow {
 
     public DroplessArrow(EntityType<? extends Arrow> entityType, Level level, @Nullable ItemStack firedFromWeapon) {
         super(entityType, level);
-        this.firedFromWeapon = null;
+        this.firedFromWeapon = firedFromWeapon;
     }
 
     public DroplessArrow(Level level, double x, double y, double z, ItemStack pickupItemStack, @Nullable ItemStack firedFromWeapon) {
