@@ -163,7 +163,7 @@ public final class ItemAnimation {
     }
 
     private static void playIfAvailable(AnimHandle animation, float fade) {
-        if (hasKeyframes(animation)) animation.play(fade);
+        if (hasKeyframes(animation)) animation.safePlay(fade);
     }
 
     private static boolean sameUse(UseState a, UseState b) {

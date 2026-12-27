@@ -279,8 +279,11 @@ public final class Cast {
         Vec3 down = new Vec3(0, -depth, 0);
         if (Entity.collideBoundingBox(player, down, box, player.level(), List.of()).y > -depth + 1.0E-9) return true;
 
-        Contact ship = sweep(box, down, shipBoxes(player, box.expandTowards(down)));
-        return ship.time() < 1 && ship.normal().y >= MIN_FLOOR_NORMAL;
+        for (Obb obb : shipBoxes(player, box.expandTowards(down))) {
+            Contact contact = sweep(box, down, List.of(obb));
+            if (contact.time() < 1 && contact.normal().y >= MIN_FLOOR_NORMAL) return true;
+        }
+        return false;
     }
 
     public static Pose3d pose(Object frame) {

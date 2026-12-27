@@ -30,15 +30,16 @@ public final class Wallrun extends MovementState {
     public static final double MIN_PUSH_TIME = 0.3125;
     public static final double MIN_ANGLE_CHANGE = Math.cos(Math.toRadians(5));
     private static final double WALL_PROBE = 0.05;
+    private static final double WALL_REPROBE = 0.5;
+    private static final double SAME_FACE = 0.9;
     private static final double THIN_WALL_REACH = 0.3;
-    private static final double THIN_WALL_SETTLE = 0.1;
     public static final double MAX_CLIMB_TILT = Math.sin(Math.toRadians(10));
     public static final double MAX_RUN_TILT = Math.sin(Math.toRadians(20));
     private static final int BODY_SAMPLES = 4;
     public static final double ANGLE_CUTOFF = Math.cos(Math.toRadians(60));
     public static final double BOUNCE_WINDOW = 0.2;
     public static final double COYOTE_TIME = 0.1f; // originally 0.05f
-    public static final double TIME_TO_WALLBOOST_MAX = 0.25;
+    public static final double TIME_TO_WALLBOOST_MAX = 0.375; // originally .25
     public static final double GROUND_MAX = 0.1;
     public static final boolean ENABLED = true;
     public static final double HALF_WIDTH = 0.3;
@@ -186,6 +187,12 @@ public final class Wallrun extends MovementState {
         startVelY = wallVelY;
         entryCharacterVelocity = Actor.velocity;
         startPos = Actor.rootPos(p);
+        if (!lateral) {
+            Vec3 across = wallRight(wallNormal);
+            Vec3 ahead = wallPos.subtract(across.scale(wallPos.subtract(startPos).dot(across)));
+            Cast.Hit facing = Cast.ray(ahead.add(wallNormal.scale(WALL_REPROBE)), wallNormal.scale(-2 * WALL_REPROBE));
+            if (facing.hit() && facing.normal().dot(wallNormal) > SAME_FACE) wallPos = facing.pos();
+        }
         targetRoot = wallPos.add(wallNormal.scale(2 * S));
 
         pos = wallPos;
@@ -478,9 +485,18 @@ public final class Wallrun extends MovementState {
             Direction side = Direction.getNearest(along.x, 0, along.z);
             if (p.level().getBlockState(wall.relative(side)).getCollisionShape(p.level(), wall.relative(side)).isEmpty()
                     && p.level().getBlockState(wall.relative(side.getOpposite())).getCollisionShape(p.level(), wall.relative(side.getOpposite())).isEmpty()) {
-                double offset = feet.subtract(Vec3.atCenterOf(wall)).dot(Vec3.atLowerCornerOf(side.getNormal()));
-                minVx = (-THIN_WALL_REACH - offset) / THIN_WALL_SETTLE;
-                maxVx = (THIN_WALL_REACH - offset) / THIN_WALL_SETTLE;
+                Vec3 across = Vec3.atLowerCornerOf(side.getNormal());
+                double offset = feet.subtract(Vec3.atCenterOf(wall)).dot(across);
+                double held = Actor.clamp(offset, -THIN_WALL_REACH, THIN_WALL_REACH);
+                if (held != offset) {
+                    Vec3 shift = across.scale(held - offset);
+                    if (Physics.ship instanceof SubLevel subLevel) shift = Cast.pose(subLevel).transformNormal(shift);
+                    Actor.setRootPos(p, Actor.rootPos(p).add(shift));
+                    pos = pos.add(shift);
+                    targetRoot = targetRoot.add(shift);
+                }
+                minVx = (-THIN_WALL_REACH - held) / delta;
+                maxVx = (THIN_WALL_REACH - held) / delta;
             }
         }
 

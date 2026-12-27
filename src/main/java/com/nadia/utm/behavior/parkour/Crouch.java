@@ -58,6 +58,8 @@ public final class Crouch {
     }
 
     public static Vec3 backOffFromEdge(LocalPlayer player, Vec3 intended) {
+        if (canFall(player, 0, 0)) return intended;
+
         double x = intended.x;
         double z = intended.z;
 

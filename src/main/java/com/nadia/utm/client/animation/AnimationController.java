@@ -160,6 +160,6 @@ public final class AnimationController {
         float yaw = player.getViewYRot(partialTick);
         Vector3f local = new Vector3f(-CAMERA_DELTA.x, -CAMERA_DELTA.y, CAMERA_DELTA.z).div(16f);
         local.rotateY((float) Math.toRadians(180.0 - yaw));
-        return new Vec3(local.x, local.y, local.z);
+        return new Vec3(local.x, local.y, local.z).scale(1 - SwimPose.weight(player));
     }
 }

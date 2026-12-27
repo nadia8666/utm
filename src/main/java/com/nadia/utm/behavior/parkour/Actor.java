@@ -8,9 +8,12 @@ import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.utmEventHost;
 import com.nadia.utm.registry.attribute.utmAttributes;
+import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.simulated_team.simulated.index.SimClickInteractions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -80,6 +83,8 @@ public final class Actor {
     public static LocalPlayer bound;
     public static boolean lastEnabled = false;
     private static boolean lastRiding = false;
+    private static boolean heldHandle = false;
+    private static SubLevel mountedShip = null;
 
     public static Vec3 velocity = Vec3.ZERO;
     public static Vec3 lastVelocity = Vec3.ZERO;
@@ -395,7 +400,7 @@ public final class Actor {
         physicsPaused = physicsDisabled();
 
         Vec3 rootNow = rootPos(p);
-        if (air && lastRoot != null && !lastRoot.equals(rootNow) && velocity.y > 30 * SCALE && !parkourIs() && !vaultLaunching()) {
+        if (air && lastRoot != null && !lastRoot.equals(rootNow) && velocity.y > 7 && !parkourIs() && !vaultLaunching()) {
             if (falseGround(p, lastRoot, rootNow, rootLook(p))) {
                 air = false;
                 ground = true;
@@ -601,13 +606,24 @@ public final class Actor {
 
         if (vanillaDriven(player)) {
             if (powerslide.active()) powerslide.reset();
+            boolean holding = SimClickInteractions.HANDLE_HANDLER.isActive();
             if (!lastRiding) {
+                Vec3 handover = holding ? bodyVelocity.scale(1.0 / Physics.TPS) : Vec3.ZERO;
                 Visual.restoreSim(player);
                 Visual.reset(player);
                 Physics.reset(player);
                 Sim.reset();
                 AnimationList.safeStopAll();
+                player.setDeltaMovement(handover);
                 lastRiding = true;
+            }
+            heldHandle = holding;
+            if (player.isPassenger()) {
+                Entity vehicle = player.getVehicle();
+                SubLevel containing = Sable.HELPER.getContaining(player.level(), vehicle.position());
+                mountedShip = containing != null ? containing : Sable.HELPER.getTrackingSubLevel(vehicle);
+            } else {
+                mountedShip = player.getSleepingPos().map(pos -> Sable.HELPER.getContaining(player.level(), pos.getCenter())).orElse(null);
             }
 
             if (player.isPassenger()) AnimationList.SIT.safePlay();
@@ -620,7 +636,12 @@ public final class Actor {
         if (lastRiding) {
             AnimationList.SIT.stop();
             bind(player);
-            bodyVelocity = player.getDeltaMovement().scale(Physics.TPS);
+            bodyVelocity = heldHandle ? player.getDeltaMovement().scale(Physics.TPS) : Vec3.ZERO;
+            if (mountedShip != null && !mountedShip.isRemoved()) {
+                if (Sable.HELPER.getContaining(player.level(), player.position()) == null)
+                    player.setPos(Cast.pose(mountedShip).transformPosition(mountedShip.logicalPose().transformPositionInverse(player.position())));
+                Physics.ship = mountedShip;
+            }
             lastRiding = false;
         }
 

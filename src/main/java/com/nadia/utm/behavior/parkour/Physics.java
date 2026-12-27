@@ -530,7 +530,7 @@ public final class Physics {
         Vec3 intended = working.scale(delta);
 
         if (Sim.time < platformUntil) intended = intended.add(platform.scale(delta));
-        if (grounded && !jumping && Crouch.edgeProtected()) intended = Crouch.backOffFromEdge(player, intended);
+        if (!jumping && working.y <= 0 && Crouch.edgeProtected()) intended = Crouch.backOffFromEdge(player, intended);
 
         MoveResult moved = moveBody(player, intended, working.y, grounded, jumping || bubbled, working.length() > Actor.walkSpeed * 2);
 
