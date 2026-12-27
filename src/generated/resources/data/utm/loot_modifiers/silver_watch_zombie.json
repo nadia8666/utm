@@ -6,15 +6,8 @@
       "loot_table_id": "minecraft:entities/zombie"
     },
     {
-      "chance": 0.0078125,
+      "chance": 0.015625,
       "condition": "minecraft:random_chance"
-    },
-    {
-      "condition": "minecraft:entity_properties",
-      "entity": "this",
-      "predicate": {
-        "type": "minecraft:player"
-      }
     }
   ],
   "item": "utm:silver_watch"

@@ -1,0 +1,14 @@
+{
+  "type": "utm:add_item",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:entities/ravager"
+    },
+    {
+      "chance": 0.0625,
+      "condition": "minecraft:random_chance"
+    }
+  ],
+  "item": "utm:ravager_nose"
+}

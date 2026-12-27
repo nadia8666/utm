@@ -66,9 +66,9 @@ public class Grappler extends Gear {
         }
     }
 
-    private record Anchor(Vec3 local, SubLevel ship, boolean swingable, LivingEntity entity) {
-        Anchor(Vec3 local, SubLevel ship, boolean swingable) {
-            this(local, ship, swingable, null);
+    private record Anchor(Vec3 local, SubLevel ship, boolean swingable, boolean reelable, LivingEntity entity) {
+        Anchor(Vec3 local, SubLevel ship, boolean swingable, boolean reelable) {
+            this(local, ship, swingable, reelable, null);
         }
 
         Vec3 position() {
@@ -128,6 +128,7 @@ public class Grappler extends Gear {
     public double offsetScale = 0;
     private double length = 0;
     private double applied = 0;
+    public boolean reeling = false;
 
     public Grappler() {
         super(2, new int[]{1, 2, 3}, new GearModel(new Part(utmModels.GRAPPLER, GearModel.Limb.LEFT_ARM), new Part(utmModels.GRAPPLER_ANTENNAE, GearModel.Limb.LEFT_ARM)));
@@ -208,6 +209,7 @@ public class Grappler extends Gear {
             case SWINGING -> {
                 swingTime += delta;
                 if (Actor.air) AnimationList.GRAPPLE_SWING.safePlay();
+                if (reeling) length-=delta*(4+swingTime);
                 if (target.removed() || !Binds.isDown(Binds.Bind.GEAR) || Binds.sticky(Binds.Bind.UPMOVE) || Actor.parkourIs() || !isEquipped() || !swing.active())
                     release(bound);
             }
@@ -225,6 +227,7 @@ public class Grappler extends Gear {
         applied = length;
         ammo = maxAmmo[level];
         renderAmmo = ammo;
+        reeling = target.reelable;
         sync(RopePayload.State.SWING, 0);
         AnimationList.GRAPPLE_SWING.safePlay();
         AnimationList.GRAPPLE_PULL_SWING.safePlay();
@@ -236,6 +239,7 @@ public class Grappler extends Gear {
         phase = Phase.RECOVERING;
         phaseEnd = Sim.time + (yank ? RECOVERY : 0);
         swingTime = 0;
+        reeling=false;
         AnimationList.GRAPPLE_THROW.safeStop();
         AnimationList.GRAPPLE_SWING.safeStop();
         sync(yank ? RopePayload.State.YANK : RopePayload.State.NONE, 0);
@@ -320,7 +324,7 @@ public class Grappler extends Gear {
 
         Cast.Hit hit = Cast.ray(origin, look.scale(MAX_DISTANCE + AIM_EXTRA));
         if (!hit.hit() || !reachable(player, hit.pos())) return null;
-        return new Anchor(hit.pos(), null, false);
+        return new Anchor(hit.pos(), null, false,false);
     }
 
     private void sync(RopePayload.State state, float duration) {
@@ -349,7 +353,7 @@ public class Grappler extends Gear {
         }
         if (best == null) return null;
 
-        Anchor anchor = new Anchor(best.position(), null, true, best);
+        Anchor anchor = new Anchor(best.position(), null, true, false, best);
         return visible(player, origin, anchor.position()) ? anchor : null;
     }
 
@@ -422,11 +426,12 @@ public class Grappler extends Gear {
 
                     for (int i = 0; i < LevelChunkSection.SECTION_SIZE; i++) {
                         int x = i & 15, z = i >> 4 & 15, y = i >> 8;
+                        boolean rl = false;
                         if (!section.getBlockState(x, y, z).is(utmTags.BLOCK.SWING_POINT)) continue;
-
+                        if (section.getBlockState(x, y, z).is(utmTags.BLOCK.REELING_ENABLED)) rl=true;
                         pos.set(SectionPos.sectionToBlockCoord(chunkX) + x, baseY + y, SectionPos.sectionToBlockCoord(chunkZ) + z);
                         if (Sable.HELPER.getContaining(world, pos) == ship)
-                            points.add(new Anchor(Vec3.atCenterOf(pos), ship, true));
+                            points.add(new Anchor(Vec3.atCenterOf(pos), ship, true,rl));
                     }
                 }
             }

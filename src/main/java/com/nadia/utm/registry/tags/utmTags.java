@@ -85,5 +85,9 @@ public class utmTags {
         public static final TagKey<Block> PAXEL_MINEABLE = TagKey.create(
                 Registries.BLOCK,
                 utm.key("paxel_mineable"));
+
+        public static final TagKey<Block> REELING_ENABLED = TagKey.create(
+                Registries.BLOCK,
+                utm.key("reeling_enabled"));
     }
 }

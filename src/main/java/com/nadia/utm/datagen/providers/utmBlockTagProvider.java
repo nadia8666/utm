@@ -43,6 +43,8 @@ public class utmBlockTagProvider extends BlockTagsProvider {
                 Blocks.TWISTING_VINES_PLANT,
                 Blocks.WEEPING_VINES_PLANT);
 
+        tag(utmTags.BLOCK.REELING_ENABLED).add(Blocks.TARGET);
+
         tag(utmTags.BLOCK.UNSEALED).add(AllBlocks.PORTABLE_FLUID_INTERFACE.get()
                 , AllBlocks.PORTABLE_STORAGE_INTERFACE.get()
                 , AllBlocks.WATER_WHEEL.get()
