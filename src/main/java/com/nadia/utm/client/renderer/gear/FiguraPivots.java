@@ -1,5 +1,13 @@
 package com.nadia.utm.client.renderer.gear;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.simibubi.create.content.equipment.goggles.GogglesItem;
+import dev.eriksonn.aeronautics.content.items.AviatorsGogglesItem;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.figuramc.figura.avatar.Avatar;
 import org.figuramc.figura.avatar.AvatarManager;
@@ -9,9 +17,38 @@ import org.joml.Matrix4f;
 
 import java.util.UUID;
 
-final class FiguraPivots {
+public final class FiguraPivots {
+    public static final String BACKTANK = "backtank_gear_pivot";
+    public static final String BACKPACK = "backpack_gear_pivot";
+    public static final String GOGGLES = "goggles_gear_pivot";
     private static final double PIXELS = 16;
     private static final double MODEL_ORIGIN_HEIGHT = 1.5;
+
+    public static boolean isGoggles(ItemStack stack) {
+        return stack.getItem() instanceof GogglesItem || stack.getItem() instanceof AviatorsGogglesItem;
+    }
+
+    public static void anchor(Entity entity, String name, ModelPart limb, PoseStack pose) {
+        Matrix4f pivot = entity instanceof Player ? find(entity.getUUID(), name) : null;
+        if (pivot == null) limb.translateAndRotate(pose);
+        else pose.mulPose(pivot);
+    }
+
+    public static void at(Entity entity, String name, ModelPart limb, PoseStack pose, Runnable render) {
+        Matrix4f pivot = entity instanceof Player ? find(entity.getUUID(), name) : null;
+        if (pivot == null) {
+            render.run();
+            return;
+        }
+
+        PartPose saved = limb.storePose();
+        limb.loadPose(PartPose.ZERO);
+        pose.pushPose();
+        pose.mulPose(pivot);
+        render.run();
+        pose.popPose();
+        limb.loadPose(saved);
+    }
 
     static Matrix4f find(UUID player, String name) {
         Avatar avatar = AvatarManager.getAvatarForPlayer(player);

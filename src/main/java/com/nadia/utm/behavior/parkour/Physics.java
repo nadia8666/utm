@@ -15,6 +15,7 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BubbleColumnBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,6 +25,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.ToDoubleFunction;
 import java.util.function.UnaryOperator;
 
 import static com.nadia.utm.behavior.parkour.States.*;
@@ -65,6 +67,8 @@ public final class Physics {
     private static final double WORLD_PROBE = 0.15;
     private static final double SHIP_REACH = 3;
     private static final double FLOOR_PROBE = 0.5000001;
+    private static final double HONEY_REACH = 0.01;
+    private static final double HONEY_SLIDE_SPEED = 1;
 
     private record MoveResult(Vec3 displacement, Vec3 collided, boolean onGround, double rise) {
     }
@@ -104,6 +108,12 @@ public final class Physics {
     private static Vec3 shipVelocity = Vec3.ZERO;
 
     // api
+    static double surfaceFactor(LocalPlayer player, ToDoubleFunction<Block> factor) {
+        Vec3 position = ship instanceof SubLevel subLevel ? Cast.pose(subLevel).transformPositionInverse(player.position()) : player.position();
+        double inside = factor.applyAsDouble(player.level().getBlockState(BlockPos.containing(position)).getBlock());
+        return inside != 1 ? inside : factor.applyAsDouble(player.level().getBlockState(BlockPos.containing(position.subtract(0, FLOOR_PROBE, 0))).getBlock());
+    }
+
     static void follow(LocalPlayer player) {
         if (Sim.time < pinUntil && pinShip != null && !pinShip.isRemoved()) {
             SubLevel pinned = pinShip;
@@ -487,6 +497,10 @@ public final class Physics {
         }
 
         if (headBlocked) working = working.with(Axis.Y, Math.min(0, working.y));
+
+        if (!grounded && player.horizontalCollision && BlockPos.betweenClosedStream(player.getBoundingBox().inflate(HONEY_REACH))
+                .anyMatch(at -> player.level().getBlockState(at).is(Blocks.HONEY_BLOCK)))
+            working = working.with(Axis.Y, Math.max(working.y, -HONEY_SLIDE_SPEED));
 
         double grip = 1;
         if (grounded) {

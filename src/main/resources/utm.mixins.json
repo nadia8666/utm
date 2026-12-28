@@ -40,6 +40,10 @@
     "compat.sable.SwivelBearingPlateBlockEntityMixin",
     "EnderChestBlockMixin"],
   "client": [
+    "renderer.BackpackPivotMixin",
+    "renderer.CustomHeadLayerPivotMixin",
+    "renderer.GogglesCurioPivotMixin",
+    "renderer.HumanoidArmorLayerPivotMixin",
     "LivingEntityRendererSwimMixin",
     "AnvilScreenMixin",
     "BlockItemClientMixin",

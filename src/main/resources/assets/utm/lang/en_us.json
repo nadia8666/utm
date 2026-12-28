@@ -92,6 +92,7 @@
   "block.utm.portasealer": "Portasealer",
   "block.utm.biome_sealer": "Biome Sealer",
   "block.utm.aerowall": "Aero-wall",
+  "item.utm.aerowall.tooltip": "Fully seals areas without blocking collision or lighting.",
   "block.utm.ion_jet": "Ion Jet",
   "block.utm.liquid_thruster": "Liquid Fuel Thruster",
   "block.utm.solid_thruster": "Solid Rocket Thruster",

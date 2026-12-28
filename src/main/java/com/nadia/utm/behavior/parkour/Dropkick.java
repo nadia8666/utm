@@ -59,7 +59,7 @@ public final class Dropkick implements ActorFunction {
 
     @Override
     public void step(LocalPlayer p) {
-        boolean attack = Minecraft.getInstance().screen == null && Minecraft.getInstance().options.keyAttack.isDown();
+        boolean attack = !Binds.captured(Minecraft.getInstance()) && Minecraft.getInstance().options.keyAttack.isDown();
         boolean pressed = attack && !attackHeld;
         attackHeld = attack;
         if (!attack) absorbing = false;

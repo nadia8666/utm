@@ -3,6 +3,7 @@ package com.nadia.utm.client.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexMultiConsumer;
+import com.nadia.utm.client.renderer.gear.FiguraPivots;
 import com.simibubi.create.content.equipment.armor.BacktankBlock;
 import com.simibubi.create.content.equipment.armor.BacktankItem;
 import com.simibubi.create.content.equipment.armor.BacktankRenderer;
@@ -70,7 +71,7 @@ public class BacktankCurioRenderer implements ICurioRenderer {
 
         ms.pushPose();
 
-        model.body.translateAndRotate(ms);
+        FiguraPivots.anchor(entity, FiguraPivots.BACKTANK, model.body, ms);
         ms.translate(-1 / 2f, 10 / 16f, 1f);
         ms.scale(1, -1, -1);
 

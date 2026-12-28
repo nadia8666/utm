@@ -59,6 +59,17 @@ public class utmBlockContainer<B extends Block, I extends BlockItem> {
         return Optional.empty();
     }
 
+    /**
+     * add a Tooltip on shiiifht
+     *
+     * @param key key prefix (item.utm.ITEMNAME.tooltip)
+     * @return this
+     */
+    public utmBlockContainer<B, I> tooltip(String key) {
+        utmItemContainer.registerTooltip(ITEM, key);
+        return this;
+    }
+
     public utmBlockContainer<B, I> onRegister(Consumer<? super B> callback) {
         this.callbacks.add(callback);
         return this;

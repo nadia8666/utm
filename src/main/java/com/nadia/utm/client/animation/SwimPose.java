@@ -28,7 +28,7 @@ public final class SwimPose {
 
     static float weight(AbstractClientPlayer player) {
         Animator animator = AnimationController.get(player);
-        if (animator == null) return 0;
+        if (animator == null || !AnimationController.enabled()) return 0;
 
         float weight = 0;
         for (AnimationTrack track : animator.tracks()) {

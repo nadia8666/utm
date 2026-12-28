@@ -158,7 +158,7 @@ public class utmBlocks {
             .noOcclusion()
             .noCollission()
             .isViewBlocking((state, level, pos) -> false)
-            .isSuffocating((state, level, pos) -> false)).dropSelf().tags(utmTags.BLOCK.SEAL_NOPROP);
+            .isSuffocating((state, level, pos) -> false)).dropSelf().tags(utmTags.BLOCK.SEAL_NOPROP).tooltip("item.utm.aerowall.tooltip");
 
     public static final utmBlockContainer<LargeBasinBlock, BlockItem> LARGE_BASIN = dualRegister("large_basin", LargeBasinBlock::new, BlockBehaviour.Properties.of()
             .destroyTime(10f)

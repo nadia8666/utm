@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -398,7 +399,7 @@ public final class Actor {
         groundedMoveInfluence = 0.6 * speedAlpha;
         airDrag = 0.1;
         walkThreshold = 0.2;
-        gravity = parkourIs() ? 0 : jumpGravity;
+        gravity = parkourIs() ? 0 : jumpGravity * p.getAttributeValue(Attributes.GRAVITY) / Attributes.GRAVITY.value().getDefaultValue();
         physicsPaused = physicsDisabled();
 
         Vec3 rootNow = rootPos(p);

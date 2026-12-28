@@ -3,7 +3,6 @@ package com.nadia.utm.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.nadia.utm.client.animation.*;
-import com.nadia.utm.config.utmClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.EntityModel;
@@ -39,7 +38,7 @@ public abstract class ItemInHandLayerPivotMixin<T extends LivingEntity, M extend
             int packedLight,
             CallbackInfo ci
     ) {
-        if (itemStack.isEmpty() || !utmClientConfig.ANIMATION_SYSTEM.getAsBoolean()) return;
+        if (itemStack.isEmpty() || !AnimationController.enabled()) return;
         if (!(livingEntity instanceof AbstractClientPlayer player)) return;
 
         Animator animator = AnimationController.get(player);

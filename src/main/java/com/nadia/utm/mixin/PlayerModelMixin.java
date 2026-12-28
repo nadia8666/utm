@@ -1,7 +1,6 @@
 package com.nadia.utm.mixin;
 
 import com.nadia.utm.client.animation.*;
-import com.nadia.utm.config.utmClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -16,7 +15,7 @@ public abstract class PlayerModelMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("HEAD"), cancellable = true)
     private void utm$animate(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
         if (!(entity instanceof AbstractClientPlayer player)) return;
-        if (!utmClientConfig.ANIMATION_SYSTEM.getAsBoolean()) return;
+        if (!AnimationController.enabled()) return;
 
         Animator animator = AnimationController.get(player);
         boolean active = animator != null && animator.hasActive();

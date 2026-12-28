@@ -3,6 +3,7 @@ package com.nadia.utm.behavior.parkour;
 import com.nadia.utm.client.animation.AnimationDef;
 import com.nadia.utm.client.animation.AnimationList;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 
 import static com.nadia.utm.behavior.parkour.States.dropdown;
@@ -148,7 +149,7 @@ public final class Jump {
             dropdown.stop(true);
         }
 
-        double jumpStrength = Math.max(0, entryVelocity.y) + Actor.jumpPower() + verticalAdd;
+        double jumpStrength = Math.max(0, entryVelocity.y) + Actor.jumpPower() * Physics.surfaceFactor(p, Block::getJumpFactor) + verticalAdd;
         double maxAdditively = 42 * S;
         double targetY = Actor.clamp(jumpStrength, 0, Math.max(maxAdditively, entryVelocity.y));
 

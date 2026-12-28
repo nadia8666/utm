@@ -1,9 +1,14 @@
 package com.nadia.utm.registry.item;
 
 import com.nadia.utm.utm;
+import com.simibubi.create.foundation.item.ItemDescription;
+import net.createmod.catnip.lang.FontHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -12,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public class utmItemContainer<I extends Item> {
     public static final List<utmItemContainer<?>> ALL_ITEMS = new ArrayList<>();
@@ -127,6 +133,22 @@ public class utmItemContainer<I extends Item> {
 
     public List<String> getForDatagen() {
         return DATAGEN_TARGETS.computeIfAbsent(this, k -> new ArrayList<>());
+    }
+
+    public utmItemContainer<I> tooltip(String key) {
+        registerTooltip(this::get, key);
+        return this;
+    }
+
+    public static void registerTooltip(Supplier<? extends Item> item, String key) {
+        NeoForge.EVENT_BUS.addListener((ItemTooltipEvent event) -> {
+            if (!event.getItemStack().is(item.get())) return;
+
+            event.getToolTip().addAll(1, new ItemDescription.Builder(FontHelper.Palette.STANDARD_CREATE)
+                    .addSummary(Component.translatable(key).getString())
+                    .build()
+                    .getCurrentLines());
+        });
     }
 
     public utmItemContainer<I> onRegister(Consumer<I> callback) {

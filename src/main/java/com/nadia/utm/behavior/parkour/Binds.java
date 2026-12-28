@@ -1,11 +1,14 @@
 package com.nadia.utm.behavior.parkour;
 
+import com.getitemfromblock.create_tweaked_controllers.controller.TweakedLinkedControllerClientHandler;
 import com.nadia.utm.behavior.parkour.gear.Gear;
 import com.nadia.utm.client.renderer.gear.LanternLights;
 import com.nadia.utm.registry.input.utmKeyMappings;
+import com.simibubi.create.content.redstone.link.controller.LinkedControllerClientHandler;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumMap;
@@ -62,9 +65,15 @@ public final class Binds {
         };
     }
 
+    static boolean captured(Minecraft mc) {
+        return mc.screen != null
+                || LinkedControllerClientHandler.MODE != LinkedControllerClientHandler.Mode.IDLE
+                || TweakedLinkedControllerClientHandler.MODE != TweakedLinkedControllerClientHandler.Mode.IDLE;
+    }
+
     public static void drain(Minecraft mc, LocalPlayer p) {
         for (Bind bind : Bind.values()) {
-            if (mc.screen != null) {
+            if (captured(mc)) {
                 if (isDown(bind)) release(bind, p);
                 continue;
             }
@@ -128,14 +137,14 @@ public final class Binds {
     }
 
     public static void sample(Minecraft mc, LocalPlayer player) {
-        if (mc.screen != null) {
+        if (captured(mc)) {
             Actor.moveInput = Vec3.ZERO;
             Actor.localInputVector = Vec3.ZERO;
             Actor.inputScale = 1;
             return;
         }
 
-        Actor.inputScale = player.isUsingItem() ? 0.75 : 1;
+        Actor.inputScale = (player.isUsingItem() ? 0.75 : 1) * (player.onGround() ? Physics.surfaceFactor(player, Block::getSpeedFactor) : 1);
         Vec3 goal = new Vec3(
                 Math.clamp(map(mc.options.keyRight.isDown()) - map(mc.options.keyLeft.isDown()), -1, 1),
                 0,
