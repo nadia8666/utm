@@ -316,7 +316,7 @@
   "utm.ponder.ion_jet.intro.header": "Basic Rocketry - Electric Propulsion",
   "utm.ponder.ion_jet.intro.text_1": "The Ion Jet is a low powered high efficiency thruster for long distance travel in space",
   "utm.ponder.ion_jet.intro.text_2": "When provided with LOX and a constant RPM it will begin producing thrust",
-  "utm.ponder.ion_jet.intro.text_3": "Umlike other kinetic components the Ion Jet has no limits on maximum RPM or thrust, as long as you can keep it powered",
+  "utm.ponder.ion_jet.intro.text_3": "Unlike other kinetic components the Ion Jet has no limits on maximum RPM or thrust, as long as you can keep it powered",
 
   "utm.ponder.liquid_thruster.intro.header": "Basic Rocketry - Liquid Propulsion",
   "utm.ponder.liquid_thruster.intro.text_1": "The Liquid Fuel Thruster is a simple device",
