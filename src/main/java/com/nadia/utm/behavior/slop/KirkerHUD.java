@@ -3,6 +3,7 @@ package com.nadia.utm.behavior.slop;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.nadia.utm.registry.item.tool.utmTools;
+import com.nadia.utm.utm;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -11,7 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 
 public class KirkerHUD {
     public static boolean lastFull = false;
-    public static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_FULL = ResourceLocation.parse("utm:hud/crosshair_attack_indicator_projectile");
+    public static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_G = utm.key("textures/gui/hud/crosshair_attack_indicator_projectile.png");
 
     public static void kirk(GuiGraphics guiGraphics) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -25,7 +26,7 @@ public class KirkerHUD {
             RenderSystem.enableBlend();
             RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
 
-            guiGraphics.blitSprite(CROSSHAIR_ATTACK_INDICATOR_FULL, guiGraphics.guiWidth() / 2 - 8, guiGraphics.guiHeight() / 2 - 7 + 16, 16, 16);
+            guiGraphics.blitSprite(CROSSHAIR_ATTACK_INDICATOR_G, guiGraphics.guiWidth() / 2 - 8, guiGraphics.guiHeight() / 2 - 7 + 16, 16, 16);
             RenderSystem.defaultBlendFunc();
             RenderSystem.disableBlend();
 

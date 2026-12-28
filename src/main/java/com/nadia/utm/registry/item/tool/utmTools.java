@@ -460,18 +460,23 @@ public class utmTools {
     ).tags(ItemTags.FIRE_ASPECT_ENCHANTABLE, utmTags.ITEM.ADD_LOOTING, ItemTags.SWORD_ENCHANTABLE).handheld();
 
     //armor
-    public static final utmItemContainer<ShieldItem> glass_shield = register("glass_shield", () -> {
+    public static final utmItemContainer<ShieldItem> GLASS_SHIELD = register("glass_shield", () -> {
                 return new ShieldItem(new Item.Properties().stacksTo(1).durability(169));
             }
-    ).tags(ItemTags.DURABILITY_ENCHANTABLE);
-    public static final utmItemContainer<ShieldItem> glass_shield_privacy = register("glass_shield_privacy", () -> {
+    ).tags(Tags.Items.ENCHANTABLES,ItemTags.DURABILITY_ENCHANTABLE);
+    public static final utmItemContainer<ShieldItem> GLASS_SHIELD_PRIVACY = register("glass_shield_privacy", () -> {
                 return new ShieldItem(new Item.Properties().stacksTo(1).durability(169));
             }
-    ).tags(ItemTags.DURABILITY_ENCHANTABLE);
-    public static final utmItemContainer<BulwarkItem> bulwark = register("bulwark", () -> {
-                return new BulwarkItem(new Item.Properties().stacksTo(1).durability(1500));
+    ).tags(Tags.Items.ENCHANTABLES,ItemTags.DURABILITY_ENCHANTABLE);
+    public static final utmItemContainer<BulwarkItem> BULWARK = register("bulwark", () -> {
+                return new BulwarkItem(new Item.Properties().stacksTo(1).durability(2500));
             }
-    ).tags(ItemTags.DURABILITY_ENCHANTABLE);
+    ).tags(Tags.Items.ENCHANTABLES,ItemTags.DURABILITY_ENCHANTABLE);
+
+    public static final utmItemContainer<BulwarkItem> REMNANT_SHIELD = register("remnant_shield", () -> {
+                return new BulwarkItem(new Item.Properties().stacksTo(1).durability(600));
+            }
+    ).tags(Tags.Items.ENCHANTABLES,ItemTags.DURABILITY_ENCHANTABLE);
     //ArmorItem.Type.HELMET.getDurability(factor)
     public static final utmItemContainer<ArmorItem> MEGA_HELMET = register("mega_helmet", () -> new ArmorItem(MEGA_ARMOR_MATERIAL, ArmorItem.Type.HELMET,
             new Item.Properties().durability(10).rarity(utmRarities.MYSTIC.getValue()))).tags(Tags.Items.ENCHANTABLES, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.ARMOR_ENCHANTABLE, ItemTags.HEAD_ARMOR, ItemTags.HEAD_ARMOR_ENCHANTABLE, ItemTags.TRIMMABLE_ARMOR).trimmable();

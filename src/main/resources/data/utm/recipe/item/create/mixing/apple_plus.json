@@ -1,6 +1,6 @@
 {
   "type": "create:mixing",
-  "heat_requirement": "heated",
+  "heat_requirement": "none",
   "ingredients": [
     {
       "id": "minecraft:water",

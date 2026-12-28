@@ -188,10 +188,10 @@ public class utmItems {
 
     // sun shield items
     /// basic
-    public static final utmItemContainer<Item> SILVER_WATCH = register("silver_watch"),
-        WISHBONE = register("wishbone"),
-        MIRACLE_WEB = register("miracle_web"),
-        CREEPER_SOUL = register("creeper_soul");
+    public static final utmItemContainer<Item> SILVER_WATCH = register("silver_watch").generated(),
+        WISHBONE = register("wishbone").generated(),
+        MIRACLE_WEB = register("miracle_web").generated(),
+        CREEPER_SOUL = register("creeper_soul").generated();
     /// advanced
     public static final utmItemContainer<Item> MIGHTY_MASS = register("mighty_mass"),
         FORBIDDEN_APPLE = register("forbidden_apple"),
