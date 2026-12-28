@@ -342,5 +342,8 @@
   "death.fell.accident.water": "%s broke their legs in the ocean",
 
   "curios.identifier.gear": "Gear",
-  "curios.identifier.utility": "Utility"
+  "curios.identifier.utility": "Utility",
+
+  "curios.modifiers.gear": "When equipped as Gear:",
+  "curios.modifiers.utility": "When equipped as Utility:"
 }

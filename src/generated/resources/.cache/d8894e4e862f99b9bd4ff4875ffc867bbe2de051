@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-26T03:06:49.250726044	Item Models: utm
+// 1.21.1	2026-12-27T21:09:56.741587673	Item Models: utm
 6d60e0d2b0873e138bcfa8f5db0ca9cb6d7cd4fa assets/utm/models/item/adv_goggles.json
 0c35c7686bdc2e520fa2ede79bfa3e5855ad5ffc assets/utm/models/item/air_compressor.json
 9d13b4b18c25ee3c81b1cc65fd86954c95187339 assets/utm/models/item/aluminum_ingot.json
@@ -46,6 +46,7 @@ b461f6062f97a9a4f36e2c003164cd40afbf068d assets/utm/models/item/copper_hoe.json
 bc9e209da310ceed24cf8511ef375493917308c7 assets/utm/models/item/copper_shovel.json
 664d628331adc157b5851bb5683780c26db4a20e assets/utm/models/item/copper_sword.json
 45adf5bfefbbf2ac9a65312108e3a162b3d2cc41 assets/utm/models/item/corrective_apple.json
+45378e54460e980df492b4f29c402eb691cbfd81 assets/utm/models/item/creeper_soul.json
 4428dd779cf1c9ca27647bfcc5b94d90421be4ad assets/utm/models/item/cyclesword.json
 aa5fa2ab1c1678079dbcf43533a18f744445a67e assets/utm/models/item/cyclesword_dull.json
 52acf82910dae5e65a7e241776a423402a486e8d assets/utm/models/item/dec_sling.json
@@ -135,6 +136,7 @@ b79269f0fcbc8e58af4c9dedff0338a68f7e4830 assets/utm/models/item/mega_leggings_em
 b6e1a65eb502a4f2408ef37d75b475c882b8eb9a assets/utm/models/item/mega_leggings_quartz_trim.json
 c6feee1aabde85a5584629598a6e853098a3a8a9 assets/utm/models/item/mega_leggings_redstone_trim.json
 52c929bceea6c672867ece608642938115132ea6 assets/utm/models/item/mini_scythe.json
+e5044157eb8214a7e28d19fc080c3020bf6236df assets/utm/models/item/miracle_web.json
 28e389105aea3b20bb58a6fa948ad93d18d98df2 assets/utm/models/item/mob_apple.json
 3585f00c05dee3d217b76ee63662e444adae99d3 assets/utm/models/item/molten_steel_bucket.json
 e6990f170da14358cc0015a3cfc54ed90d13a24c assets/utm/models/item/mundanewater_bucket.json
@@ -206,6 +208,7 @@ e1ff107dcc5ce5152dee20b1c2a4eedb64eb79dc assets/utm/models/item/raw_aluminum.jso
 c94908a0de5dcb69056c5d24ba34e844e921b2d1 assets/utm/models/item/raw_magnesium.json
 dfa92cda8882516d5dcd729379b1da768d248a36 assets/utm/models/item/regen_disc.json
 cfaef45a7658c7b8ce65e855b1bd38a3c44113da assets/utm/models/item/shart.json
+cc3532213dd00c87bdb0868d555d9ad9eed79b66 assets/utm/models/item/silver_watch.json
 77bfd2d1652ad8192e2a0dabdbf5f169c50e86a3 assets/utm/models/item/slingshot.json
 af1e629fbeb59dec7607fbae2d305b3d5cdeffdd assets/utm/models/item/solid_thruster.json
 f6e89c96bbcd36c8b0c9e87db27373f931237486 assets/utm/models/item/spear_core.json
@@ -268,4 +271,5 @@ f286a70aaa613920082a80ecabbdb47b3da4be50 assets/utm/models/item/unassabeled.json
 4bb429556d32c018342d162fceee88326f55c9a6 assets/utm/models/item/unfinished_arid_ingot.json
 723955985396594051586dbe811a3de8de5bf99b assets/utm/models/item/unfinished_glint_table.json
 355ba4b762b772589ca9b529a93685c247b06c10 assets/utm/models/item/vigint_sling.json
+8b8f24ed97185c31bb30f86a707f7e5e7f93f3ad assets/utm/models/item/wishbone.json
 33c70cf0272d52af4bd4da6a7db64f0c13249933 assets/utm/models/item/wooden_cane.json

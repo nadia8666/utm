@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "shields",
+  "key": {
+    "a": {
+      "item": "utm:silver_watch"
+    },
+    "b": {
+      "item": "utm:wishbone"
+    },
+    "c": {
+      "item": "utm:miracle_web"
+    },
+    "d": {
+      "item": "utm:creeper_soul"
+    },
+    "O": {
+      "item": "minecraft:shield"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "pattern": [
+    "IaI",
+    "bOd",
+    "IcI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "utm:remnant_shield"
+  }
+}

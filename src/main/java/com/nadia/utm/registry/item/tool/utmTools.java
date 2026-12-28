@@ -1,5 +1,6 @@
 package com.nadia.utm.registry.item.tool;
 
+import com.nadia.utm.behavior.parkour.gear.GearTypes;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.item.*;
 import com.nadia.utm.item.spear.TNTThrowingSpearItem;
@@ -25,6 +26,8 @@ import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import top.theillusivec4.curios.api.CurioAttributeModifiers;
+import top.theillusivec4.curios.common.inventory.CurioSlot;
 
 import java.util.function.Supplier;
 
@@ -473,8 +476,11 @@ public class utmTools {
             }
     ).tags(Tags.Items.ENCHANTABLES,ItemTags.DURABILITY_ENCHANTABLE);
 
-    public static final utmItemContainer<BulwarkItem> REMNANT_SHIELD = register("remnant_shield", () -> {
-                return new BulwarkItem(new Item.Properties().stacksTo(1).durability(600));
+    public static final utmItemContainer<RemnantShieldItem> REMNANT_SHIELD = register("remnant_shield", () -> {
+                return new RemnantShieldItem(new Item.Properties().stacksTo(1).durability(600).attributes(
+                        ItemAttributeModifiers.builder().add(
+                                Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(ResourceLocation.withDefaultNamespace("shield.remr"),
+                                4, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), EquipmentSlotGroup.ANY).build()));
             }
     ).tags(Tags.Items.ENCHANTABLES,ItemTags.DURABILITY_ENCHANTABLE);
     //ArmorItem.Type.HELMET.getDurability(factor)

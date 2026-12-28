@@ -1,24 +1,24 @@
 {
   "values": [
-    "utm:arid_block",
-    "utm:aluminum_ore",
-    "utm:liquid_thruster",
-    "utm:large_basin",
-    "utm:biome_sealer",
-    "utm:blucky_block",
-    "utm:pure_crystal",
-    "utm:launch_contraption",
-    "utm:gimbal",
+    "utm:thanos_blocks",
     "utm:magnesium_ore",
-    "utm:grate",
+    "utm:launch_contraption",
+    "utm:blucky_block",
+    "utm:biome_sealer",
     "utm:portasealer",
-    "utm:solid_thruster",
+    "utm:gimbal",
+    "utm:large_basin",
+    "utm:pure_crystal",
+    "utm:arid_block",
+    "utm:liquid_thruster",
     "utm:thanos_blocks_eviles",
     "utm:ion_jet",
     "utm:oxygen_furnace",
     "utm:oxygen_collector",
+    "utm:heavy_metal_anvil",
+    "utm:aluminum_ore",
+    "utm:solid_thruster",
     "utm:gimbal_plate",
-    "utm:thanos_blocks",
-    "utm:heavy_metal_anvil"
+    "utm:grate"
   ]
 }
