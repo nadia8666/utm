@@ -1,11 +1,14 @@
 package com.nadia.utm;
 
 import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.nadia.utm.behavior.space.Abandon;
+import com.nadia.utm.behavior.space.HomePlanet;
 import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.utmEventHost;
 import com.nadia.utm.networking.payloads.ParkourTogglePayload;
 import com.nadia.utm.registry.dimension.utmDimensions;
+import com.nadia.utm.registry.planets.utmPlanets;
 import com.nadia.utm.updater.AutoUpdater;
 import com.nadia.utm.updater.VersionInfo;
 import com.nadia.utm.util.SableUtil;
@@ -25,6 +28,12 @@ import static com.nadia.utm.updater.AutoUpdater.VersionTarget;
 @ForceLoad()
 public class utmCommands {
     static {
+        utmEventHost.register(RegisterCommandsEvent.class, event -> event.getDispatcher().register(Commands.literal("utm")
+                .then(Commands.literal("abandon").executes(context -> {
+                    Abandon.prompt(context.getSource().getPlayerOrException());
+
+                    return 1;
+                }))));
         utmEventHost.register(RegisterCommandsEvent.class, event -> event.getDispatcher().register(Commands.literal("utm_server").then(Commands.literal("update").executes(context -> {
             AutoUpdater.checkForUpdate();
 
@@ -68,6 +77,8 @@ public class utmCommands {
             if (level != null) {
                 ServerLevel target = player.level().dimension().equals(utmDimensions.AG_KEY) ? server.getLevel(ServerLevel.OVERWORLD) : server.getLevel(utmDimensions.AG_KEY);
                 ServerLevel origin = (ServerLevel) player.level();
+                if (target.dimension().equals(ServerLevel.OVERWORLD))
+                    HomePlanet.set((ServerPlayer) player, utmPlanets.EARTH);
 
                 server.execute(() -> SableUtil.DimensionController.changeDimension(level, origin, target));
             }

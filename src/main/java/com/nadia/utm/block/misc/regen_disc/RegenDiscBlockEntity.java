@@ -43,19 +43,19 @@ public class RegenDiscBlockEntity extends GeneratingKineticBlockEntity implement
         boolean modified = super.addToGoggleTooltip(tooltip, isPlayerSneaking);
         useTooltip(tooltip, this);
         utmLang.text("Generating " + Math.abs(getGeneratedSpeed()) + " RPM").style(ChatFormatting.WHITE).forGoggles(tooltip);
-        utmLang.text((int) Math.abs(SPEED) + "/1024 Speed").style(ChatFormatting.WHITE).forGoggles(tooltip);
+        utmLang.text((int) Math.abs(SPEED) + "/128 Speed").style(ChatFormatting.WHITE).forGoggles(tooltip);
 
         return true;
     }
 
     @Override
     public boolean isSpeedRequirementFulfilled() {
-        return SPEED >= 1024;
+        return SPEED >= 128;
     }
 
     @Override
     public float getGeneratedSpeed() {
-        return convertToDirection(SPEED < 1024 ? 0 : SPEED, getBlockState().getValue(RegenDiscBlock.FACING));
+        return convertToDirection(SPEED < 128 ? 0 : SPEED / 3f, getBlockState().getValue(RegenDiscBlock.FACING));
     }
 
     @Override

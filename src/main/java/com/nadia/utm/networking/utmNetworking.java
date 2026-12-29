@@ -1,6 +1,8 @@
 package com.nadia.utm.networking;
 
+import com.nadia.utm.behavior.space.Abandon;
 import com.nadia.utm.client.ui.TabMenuLayer;
+import com.nadia.utm.client.ui.abandon.AbandonScreen;
 import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.entity.projectile.DroplessArrow;
 import com.nadia.utm.event.ForceLoad;
@@ -174,6 +176,10 @@ public class utmNetworking {
         server(DropkickPayload.DEF, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) payload.apply(player);
         }));
+        server(AbandonConfirmPayload.DEF, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) Abandon.confirm(player);
+        }));
+        client(AbandonPromptPayload.DEF, (payload, context) -> context.enqueueWork(() -> AbandonScreen.open()));
         server(ParkourDamagePayload.DEF, (payload, context) -> context.enqueueWork(() -> {
             ServerPlayer player = (ServerPlayer) context.player();
             if (payload.damage() > 0)

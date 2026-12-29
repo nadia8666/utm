@@ -115,7 +115,7 @@ public class utmBlocks {
             .noOcclusion()
             .isViewBlocking((state, level, pos) -> false)
             .isSuffocating((state, level, pos) -> false))
-            .stress(8).dropSelf().ponder(A23, OXYGEN).minePick();
+            .stress(8).dropSelf().ponder(A23, OXYGEN).minePick().tags(utmTags.BLOCK.BYPASS_RPM);
 
     public static final utmBlockContainer<OxygenFurnaceBlock, BlockItem> OXYGEN_FURNACE = dualRegister("oxygen_furnace", OxygenFurnaceBlock::new, BlockBehaviour.Properties.of()
             .destroyTime(5.0f)

@@ -187,7 +187,6 @@ dependencies {
 
     jarJar(runtimeOnly("maven.modrinth:create-aeronautics-lift-patch:b5GqYXEI")) // aero lift patch for better flight phys
     jarJar(runtimeOnly("maven.modrinth:create-link-relays:QzWAvFbP")) // create link relays
-    jarJar(runtimeOnly("maven.modrinth:create-aeronautics-climbable-rope:MQNJGin9")) // climbable ropes
     jarJar(implementation("maven.modrinth:create-tweaked-controllers:csCe2v7f")) // advanced controllers for gimbals
     jarJar(runtimeOnly("maven.modrinth:vs-hose-connectors:2UHpqeLs"))// hose connectors (remove once i make my own hose connector system)
     jarJar(runtimeOnly("maven.modrinth:vista_tv:2m6jUXnt")) // vis ta :DDD

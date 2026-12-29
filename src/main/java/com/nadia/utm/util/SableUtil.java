@@ -4,10 +4,10 @@ import com.nadia.utm.compat.BlockEntitySubLevelActorExtensions;
 import com.nadia.utm.compat.IContraptionNBTAccessor;
 import com.nadia.utm.utm;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
-import com.simibubi.create.content.contraptions.actors.seat.SeatEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import dev.ryanhcode.sable.Sable;
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
+import dev.ryanhcode.sable.api.SubLevelHelper;
 import dev.ryanhcode.sable.api.block.BlockEntitySubLevelActor;
 import dev.ryanhcode.sable.api.physics.PhysicsPipeline;
 import dev.ryanhcode.sable.api.sublevel.KinematicContraption;
@@ -16,13 +16,11 @@ import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.SableCompanion;
 import dev.ryanhcode.sable.companion.math.BoundingBox3i;
 import dev.ryanhcode.sable.companion.math.Pose3d;
-import dev.ryanhcode.sable.platform.SableAssemblyPlatform;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.plot.LevelPlot;
 import dev.ryanhcode.sable.sublevel.plot.PlotChunkHolder;
 import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
-import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -30,14 +28,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -48,9 +42,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.connection.ConnectionType;
-import org.joml.Vector2i;
 import org.joml.Vector3d;
-import oshi.util.tuples.Pair;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -141,295 +133,202 @@ public class SableUtil {
     }
 
     public static class DimensionController {
-        @SuppressWarnings("unchecked")
-        @Nullable
-        public static <T extends BlockEntity> T getEntityFromAllLevels(List<ServerSubLevel> levels, BlockPos pos) {
-            for (ServerSubLevel level : levels) {
-                LevelChunk chunk = getChunkLocalPos(level, pos);
-                if (chunk == null) continue;
-
-                BlockEntity be = chunk.getBlockEntity(pos);
-                if (be != null) return (T) be;
-            }
-
-            return null;
-        }
-
-        @Nullable
-        public static BlockState getStateFromAllLevels(List<ServerSubLevel> levels, BlockPos pos) {
-            for (ServerSubLevel level : levels) {
-                BlockState state = getState(level, pos);
-                if (state != null) return state;
-            }
-
-            return null;
-        }
-
-        // TODO: final spam
         public static void changeDimension(ServerSubLevel originLevel, ServerLevel origin, ServerLevel target) {
             ServerSubLevelContainer oContainer = SubLevelContainer.getContainer(origin);
             ServerSubLevelContainer container = SubLevelContainer.getContainer(target);
             if (container == null || oContainer == null) return;
 
-            SubLevelPhysicsSystem oPhysics = oContainer.physicsSystem();
-            PhysicsPipeline oPipeline = oPhysics.getPipeline();
+            PhysicsPipeline oPipeline = oContainer.physicsSystem().getPipeline();
             PhysicsPipeline pipeline = container.physicsSystem().getPipeline();
 
-            Queue<ServerSubLevel> levelQueue = new LinkedList<>();
-            Set<ServerSubLevel> processed = new HashSet<>();
-            Map<ServerSubLevel, Pair<List<BlockPos>, BoundingBox3i>> allBlocks = new HashMap<>();
+            Map<ServerSubLevel, ServerSubLevel> levelMap = new LinkedHashMap<>();
+            Map<ServerSubLevel, SubLevelAssemblyHelper.AssemblyTransform> transforms = new HashMap<>();
+            Map<BlockEntity, BlockEntity> moved = new HashMap<>();
+            Set<ServerSubLevel> relocated = new HashSet<>();
 
-            levelQueue.add(originLevel);
+            for (SubLevel connected : SubLevelHelper.getConnectedChain(originLevel)) {
+                if (!(connected instanceof ServerSubLevel level)) continue;
 
-            while (!levelQueue.isEmpty()) {
-                ServerSubLevel level = levelQueue.poll();
-                if (processed.contains(level)) continue;
-                processed.add(level);
-
-                final BoundingBox3i[] bounds = {null};
-                List<BlockPos> blocks = new ArrayList<>();
-                for (PlotChunkHolder chunkHolder : level.getPlot().getLoadedChunks()) {
-                    LevelChunk chunk = chunkHolder.getChunk();
-                    for (int i = 0; i < chunk.getSections().length; i++) {
-                        LevelChunkSection section = chunk.getSection(i);
-                        if (section.hasOnlyAir()) continue;
-
-                        int sY = chunk.getSectionYFromSectionIndex(i);
-                        ChunkPos cPos = chunk.getPos();
-
-                        BlockPos.betweenClosedStream(0, 0, 0, 15, 15, 15).forEach(bPos -> {
-                            if (!section.getBlockState(bPos.getX(), bPos.getY(), bPos.getZ()).isAir()) {
-                                BlockPos pos = SectionPos.of(cPos, sY).origin().offset(bPos);
-                                blocks.add(pos);
-
-                                if (bounds[0] == null)
-                                    bounds[0] = new BoundingBox3i(pos, pos);
-                                else
-                                    bounds[0].expandTo(pos.getX(), pos.getY(), pos.getZ());
-
-                                if (chunk.getBlockEntity(pos) instanceof BlockEntitySubLevelActor actor) {
-                                    Iterable<SubLevel> deps = actor.sable$getConnectionDependencies();
-                                    if (deps != null)
-                                        for (SubLevel dep : deps)
-                                            if (dep instanceof ServerSubLevel sDep)
-                                                levelQueue.add(sDep);
-                                }
-                            }
-                        });
-                    }
+                int x = level.getPlot().plotPos.x - oContainer.getOrigin().x;
+                int z = level.getPlot().plotPos.z - oContainer.getOrigin().y;
+                if (container.getOccupancy().get(container.getIndex(x, z))) {
+                    int slot = container.getOccupancy().nextClearBit(0);
+                    x = slot & ((1 << container.getLogSideLength()) - 1);
+                    z = slot >> container.getLogSideLength();
+                    relocated.add(level);
                 }
 
-                allBlocks.put(level, new Pair<>(blocks, bounds[0]));
-            }
-
-            // utility refmaps
-            Map<ServerSubLevel, ServerSubLevel> levelMap = new HashMap<>();
-            for (ServerSubLevel level : processed) {
-                Pose3d pose = level.logicalPose();
-                ServerSubLevel next = (ServerSubLevel) container.allocateNewSubLevel(pose);
+                ServerSubLevel next = (ServerSubLevel) container.allocateSubLevel(level.getUniqueId(), x, z, new Pose3d(level.logicalPose()));
+                next.setName(level.getName());
+                if (level.getUserDataTag() != null) next.setUserDataTag(level.getUserDataTag());
                 levelMap.put(level, next);
+
+                var at = level.logicalPose().position();
+                ChunkPos.rangeClosed(new ChunkPos(BlockPos.containing(at.x(), at.y(), at.z())), CHUNK_RADIUS).forEach(chunk -> {
+                    target.setChunkForced(chunk.x, chunk.z, true);
+                    TickUtil.runIn(CHUNK_HOLD_TICKS, () -> target.setChunkForced(chunk.x, chunk.z, false), target);
+                    target.getChunk(chunk.x, chunk.z, ChunkStatus.FULL, true);
+                });
             }
 
-            // load chunks
-            Set<ChunkPos> chunks = new HashSet<>();
-            for (ServerSubLevel level : processed) {
-                Vector3d pos = level.logicalPose().position();
-                chunks.addAll(ChunkPos.rangeClosed(new ChunkPos(BlockPos.containing(pos.x, pos.y, pos.z)), 2).toList());
-            }
+            for (Map.Entry<ServerSubLevel, ServerSubLevel> entry : levelMap.entrySet()) {
+                ServerSubLevel level = entry.getKey();
+                ServerSubLevel next = entry.getValue();
 
-            // TODO: use expirable chunk tickets instead of This (Bad Implementation that Overrides other Forced Loads)
-            for (ChunkPos pos : chunks) {
-                target.setChunkForced(pos.x, pos.z, true);
-                if (target.getServer() instanceof MinecraftServer server)
-                    TickUtil.runIn(80, () -> target.setChunkForced(pos.x, pos.z, false), target);
-                target.getChunk(pos.x, pos.z, ChunkStatus.FULL, true);
-            }
-
-            // old -> new
-            final Map<BlockEntity, BlockEntity> beMap = new HashMap<>();
-            final Map<Long, Long> networkMap = new HashMap<>();
-            final Map<ServerSubLevel, SubLevelAssemblyHelper.AssemblyTransform> transformMap = new HashMap<>();
-
-            for (ServerSubLevel level : processed) {
-                Pair<List<BlockPos>, BoundingBox3i> sublevelData = allBlocks.getOrDefault(level, new Pair<>(List.of(), new BoundingBox3i()));
-                List<BlockPos> blocks = sublevelData.getA();
-                BoundingBox3i bounds = sublevelData.getB();
-
+                List<BlockPos> blocks = blocksOf(level);
                 if (blocks.isEmpty()) continue;
 
-                ServerSubLevel next = levelMap.get(level);
-                BlockPos anchor = level.getPlot().getCenterBlock();
-                BlockPos nextAnchor = next.getPlot().getCenterBlock();
+                BoundingBox3i bounds = new BoundingBox3i(blocks.getFirst(), blocks.getFirst());
+                blocks.forEach(pos -> bounds.expandTo(pos.getX(), pos.getY(), pos.getZ()));
 
                 SubLevelAssemblyHelper.AssemblyTransform transform = new SubLevelAssemblyHelper.AssemblyTransform(
-                        anchor, nextAnchor, 0, Rotation.NONE, target
+                        level.getPlot().getCenterBlock(), next.getPlot().getCenterBlock(), 0, Rotation.NONE, target
                 );
+                transforms.put(level, transform);
+                transforms.put(next, transform);
 
-                transformMap.put(next, transform);
-                transformMap.put(level, transform);
+                Vector3d velocity = new Vector3d(), spin = new Vector3d();
+                oPipeline.getLinearVelocity(level, velocity);
+                oPipeline.getAngularVelocity(level, spin);
+                Pose3d pose = new Pose3d(level.logicalPose());
 
-                next.setName(level.getName());
+                for (BlockPos pos : blocks) {
+                    ChunkPos chunk = new ChunkPos(transform.apply(pos));
+                    if (next.getPlot().getChunkHolder(next.getPlot().toLocal(chunk)) == null)
+                        next.getPlot().newEmptyChunk(chunk);
+                }
 
-                SubLevelAssemblyHelper.moveOtherStuff(target, transform, blocks, bounds);
-                moveBlocksWithoutUpdate(origin, transform, blocks);
-                next.getPlot().updateBoundingBox();
+                for (Entity entity : origin.getEntitiesOfClass(Entity.class, bounds.toAABB().inflate(1),
+                        entity -> !(entity instanceof Player) && !(entity instanceof AbstractContraptionEntity))) {
+                    entity.changeDimension(new DimensionTransition(target, transform.apply(entity.position()), entity.getDeltaMovement(),
+                            entity.getYRot(), entity.getXRot(), DimensionTransition.DO_NOTHING));
+                }
 
-                for (KinematicContraption contraption : level.getPlot().getContraptions()) {
-                    if (contraption instanceof AbstractContraptionEntity prev) {
-                        Vec3 targetPos = transform.apply(prev.position());
-                        float yRot = prev.getYRot();
-                        float xRot = prev.getXRot();
-
-                        Map<UUID, Integer> passengers = new HashMap<>(prev.getContraption().getSeatMapping());
-
-                        RegistryFriendlyByteBuf tempBuf = new RegistryFriendlyByteBuf(Unpooled.buffer(), target.registryAccess(), ConnectionType.OTHER);
-                        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), target.registryAccess(), ConnectionType.OTHER);
-                        if (prev instanceof IContraptionNBTAccessor accessor)
-                            accessor.utm$writeAllData(tempBuf);
-
-                        CompoundTag tag = (CompoundTag) tempBuf.readNbt(NbtAccounter.unlimitedHeap());
-                        if (tag == null) {
-                            utm.LOGGER.warn("[UTM] contraption {} missing all nbt data?", prev);
-                            continue;
-                        }
-
-                        CompoundTag tContraption = (CompoundTag) tag.get("Contraption");
-                        if (tContraption != null) {
-                            Optional<BlockPos> bp = NbtUtils.readBlockPos(tContraption, "Anchor");
-                            bp.ifPresent(pos -> {
-                                tContraption.put("Anchor", NbtUtils.writeBlockPos(transform.apply(pos)));
-
-                                tag.put("Contraption", tContraption);
-                            });
-                        }
-
-                        buf.writeNbt(tag);
-
-                        AbstractContraptionEntity entity = (AbstractContraptionEntity) prev.getType().create(target);
-                        prev.discard();
-                        if (entity == null) continue;
-
-                        entity.setPos(targetPos);
-                        entity.setYRot(yRot);
-                        entity.setXRot(xRot);
-                        entity.readSpawnData(buf);
-
-                        if (entity.getContraption() == null)
-                            continue;
-
-                        target.addFreshEntity(entity);
-
-                        passengers.forEach((uuid, seatIndex) -> {
-                            Entity pass = origin.getEntity(uuid);
-
-                            if (pass != null)
-                                pass.changeDimension(new DimensionTransition(
-                                        target,
-                                        transform.apply(pass.position()),
-                                        pass.getDeltaMovement(),
-                                        pass.getYRot(),
-                                        pass.getXRot(),
-                                        (newPass) -> {
-                                            entity.addSittingPassenger(newPass, seatIndex);
-                                            newPass.addTag("utm_reentry_landing");
-                                        }
-                                ));
-                        });
+                List<Runnable> contraptions = new ArrayList<>();
+                for (KinematicContraption contraption : new ArrayList<>(level.getPlot().getContraptions())) {
+                    if (contraption instanceof AbstractContraptionEntity previous) {
+                        Runnable restore = captureContraption(previous, origin, target, transform);
+                        if (restore != null) contraptions.add(restore);
                     }
                     level.getPlot().removeContraption(contraption);
                 }
 
-                /*
-                 * nonstandard blockentities
-                 * its okay to serialize the majority of blocks BUT blocks with positional/uuid data will have trouble with the changing of plots
-                 */
-                for (BlockPos oldPos : blocks) {
-                    BlockPos newPos = transform.apply(oldPos);
-
-                    BlockEntity be = target.getBlockEntity(newPos);
-
-                    if (be != null) {
-                        BlockEntity oldBE = origin.getBlockEntity(oldPos);
-                        assert oldBE != null;
-
-                        CompoundTag tag = oldBE.saveWithFullMetadata(target.registryAccess());
-                        if (oldBE instanceof BlockEntitySubLevelActorExtensions<?> actor)
-                            actor.sable$cleanLevelNBT(tag);
-
-                        if (tag.contains("Network")) { // TODO: do this better, what if another mod uses Network!. see if all create networkables share a single interface
-                            long nextID = networkMap.computeIfAbsent(tag.getLong("Network"), k -> java.util.concurrent.ThreadLocalRandom.current().nextLong());
-                            tag.putLong("Network", nextID);
-                        }
-
-                        be.loadWithComponents(tag, target.registryAccess());
-                        beMap.put(oldBE, be);
-                    }
+                Map<BlockPos, BlockEntity> previousEntities = new HashMap<>();
+                for (BlockPos pos : blocks) {
+                    BlockEntity be = origin.getBlockEntity(pos);
+                    if (be != null) previousEntities.put(pos, be);
                 }
 
+                SubLevelAssemblyHelper.moveBlocks(origin, transform, blocks);
+                next.getPlot().updateBoundingBox();
+                contraptions.forEach(Runnable::run);
+
+                previousEntities.forEach((pos, previous) -> {
+                    BlockEntity be = target.getBlockEntity(transform.apply(pos));
+                    if (be != null) moved.put(previous, be);
+                });
+
                 for (UUID uuid : level.getTrackingPlayers()) {
-                    Entity pass = origin.getEntity(uuid);
-                    if (pass != null) {
-                        Vec3 localPos = level.logicalPose().transformPositionInverse(pass.position());
-                        BlockPos seatPos = pass.getVehicle() instanceof SeatEntity seat ? seat.blockPosition() : null;
+                    Entity passenger = origin.getEntity(uuid);
+                    if (passenger == null) continue;
 
-                        pass.changeDimension(new DimensionTransition(
-                                target,
-                                pass.position(),
-                                pass.getDeltaMovement(),
-                                pass.getYRot(),
-                                pass.getXRot(),
-                                (newPass) -> {
-                                    newPass.addTag("utm_reentry_landing");
-                                    boolean didReseat = false;
-
-                                    /* TODO: fix. bug: ranndomly decides to sit you at the actual local blockpos coords instead of the 80% chance for the correct pos. what.
-                                    if (seatPos != null) {
-                                        SeatBlock.sitDown(target, transform.apply(seatPos), newPass);
-                                        didReseat = true;
-                                    }
-                                    */
-
-                                    if (!didReseat) {
-                                        next.getTrackingPlayers().add(newPass.getUUID());
-                                        newPass.setPos(next.logicalPose().transformPosition(localPos));
-                                    }
-                                }
-                        ));
-                    }
+                    Vec3 local = level.logicalPose().transformPositionInverse(passenger.position());
+                    passenger.changeDimension(new DimensionTransition(target, passenger.position(), passenger.getDeltaMovement(),
+                            passenger.getYRot(), passenger.getXRot(), arrived -> {
+                        arrived.addTag("utm_reentry_landing");
+                        next.getTrackingPlayers().add(arrived.getUUID());
+                        arrived.setPos(next.logicalPose().transformPosition(local));
+                    }));
                 }
 
                 next.updateBoundingBox();
-
-                Vector3d vel = new Vector3d(), ang = new Vector3d();
-                oPipeline.getLinearVelocity(level, vel);
-                oPipeline.getAngularVelocity(level, ang);
-
-                pipeline.addLinearAndAngularVelocity(next, vel, ang);
-
-                Vector3d pos = next.logicalPose().position();
-                pos.add(level.logicalPose().position().sub(next.logicalPose().position()));
-
-                pipeline.teleport(next, pos, next.logicalPose().orientation());
-
+                pipeline.addLinearAndAngularVelocity(next, velocity, spin);
+                pipeline.teleport(next, pose.position(), pose.orientation());
                 next.updateLastPose();
-
                 SubLevelAssemblyHelper.moveTrackingPoints(target, bounds, next, transform);
             }
 
-            for (Map.Entry<BlockEntity, BlockEntity> entry : beMap.entrySet()) {
-                final BlockEntity be = entry.getValue();
-                final BlockEntity oldBE = entry.getKey();
+            moved.forEach((previous, be) -> {
+                if (relocated.stream().anyMatch(level -> level.getPlot().contains(Vec3.atCenterOf(previous.getBlockPos())))
+                        && be instanceof BlockEntitySubLevelActorExtensions<?> actor)
+                    migrate(actor, levelMap, previous, transforms);
+                if (be instanceof KineticBlockEntity kinetic) kinetic.attachKinetics();
+                if (be instanceof SmartBlockEntity smart) smart.sendData();
+            });
 
-                if (be instanceof BlockEntitySubLevelActorExtensions<?> actor)
-                    migrate(actor, levelMap, entry.getKey(), transformMap);
+            levelMap.keySet().forEach(level -> {
+                level.markRemoved();
+                oContainer.removeSubLevel(level, SubLevelRemovalReason.REMOVED);
+            });
+        }
 
-                if (be instanceof KineticBlockEntity kbe) kbe.attachKinetics();
+        private static final int CHUNK_RADIUS = 2;
+        private static final int CHUNK_HOLD_TICKS = 80;
+
+        private static List<BlockPos> blocksOf(ServerSubLevel level) {
+            List<BlockPos> blocks = new ArrayList<>();
+            for (PlotChunkHolder holder : level.getPlot().getLoadedChunks()) {
+                LevelChunk chunk = holder.getChunk();
+                for (int i = 0; i < chunk.getSections().length; i++) {
+                    LevelChunkSection section = chunk.getSection(i);
+                    if (section.hasOnlyAir()) continue;
+
+                    BlockPos corner = SectionPos.of(chunk.getPos(), chunk.getSectionYFromSectionIndex(i)).origin();
+                    BlockPos.betweenClosedStream(0, 0, 0, 15, 15, 15).forEach(offset -> {
+                        if (!section.getBlockState(offset.getX(), offset.getY(), offset.getZ()).isAir())
+                            blocks.add(corner.offset(offset));
+                    });
+                }
+            }
+            return blocks;
+        }
+
+        @Nullable
+        private static Runnable captureContraption(AbstractContraptionEntity previous, ServerLevel origin, ServerLevel target,
+                                                   SubLevelAssemblyHelper.AssemblyTransform transform) {
+            Vec3 position = transform.apply(previous.position());
+            float yRot = previous.getYRot();
+            float xRot = previous.getXRot();
+            Map<UUID, Integer> seats = new HashMap<>(previous.getContraption().getSeatMapping());
+
+            RegistryFriendlyByteBuf written = new RegistryFriendlyByteBuf(Unpooled.buffer(), target.registryAccess(), ConnectionType.OTHER);
+            if (previous instanceof IContraptionNBTAccessor accessor) accessor.utm$writeAllData(written);
+            CompoundTag tag = (CompoundTag) written.readNbt(NbtAccounter.unlimitedHeap());
+            if (tag == null) {
+                utm.LOGGER.warn("[UTM] contraption {} missing all nbt data?", previous);
+                return null;
             }
 
-            for (ServerSubLevel lev : levelMap.keySet()) {
-                lev.markRemoved();
-                oContainer.removeSubLevel(lev, SubLevelRemovalReason.REMOVED);
-            }
+            CompoundTag contraptionTag = (CompoundTag) tag.get("Contraption");
+            if (contraptionTag != null)
+                NbtUtils.readBlockPos(contraptionTag, "Anchor").ifPresent(anchor ->
+                        contraptionTag.put("Anchor", NbtUtils.writeBlockPos(transform.apply(anchor))));
+
+            List<Entity> riders = seats.keySet().stream().map(origin::getEntity).filter(Objects::nonNull).toList();
+            var type = previous.getType();
+            previous.discard();
+
+            return () -> {
+                RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), target.registryAccess(), ConnectionType.OTHER);
+                buf.writeNbt(tag);
+
+                if (!(type.create(target) instanceof AbstractContraptionEntity entity)) return;
+                entity.setPos(position);
+                entity.setYRot(yRot);
+                entity.setXRot(xRot);
+                entity.readSpawnData(buf);
+                if (entity.getContraption() == null) return;
+                target.addFreshEntity(entity);
+
+                for (Entity rider : riders) {
+                    int seat = seats.get(rider.getUUID());
+                    rider.changeDimension(new DimensionTransition(target, transform.apply(rider.position()), rider.getDeltaMovement(),
+                            rider.getYRot(), rider.getXRot(), arrived -> {
+                        entity.addSittingPassenger(arrived, seat);
+                        arrived.addTag("utm_reentry_landing");
+                    }));
+                }
+            };
         }
 
         @SuppressWarnings("unchecked")
@@ -440,105 +339,6 @@ public class SableUtil {
                 Map<ServerSubLevel, SubLevelAssemblyHelper.AssemblyTransform> transforms
         ) {
             actor.sable$migrateData(levelMap, (T) oldBE, transforms);
-        }
-
-        @SuppressWarnings("UnstableApiUsage")
-        public static void moveBlocksWithoutUpdate(final ServerLevel level, final SubLevelAssemblyHelper.AssemblyTransform transform, final Iterable<BlockPos> blocks) {
-            final ServerLevel resultingLevel = transform.getLevel();
-
-            BlockPos firstBlock = null;
-            Vector2i chunkBoundsMin = null;
-            Vector2i chunkBoundsMax = null;
-            for (final BlockPos block : blocks) {
-                if (firstBlock == null)
-                    firstBlock = block;
-
-                final ChunkPos chunk = new ChunkPos(transform.apply(block));
-                final Vector2i jomlChunkPos = new Vector2i(chunk.x, chunk.z);
-                if (chunkBoundsMin == null) {
-                    chunkBoundsMin = new Vector2i(jomlChunkPos);
-                    chunkBoundsMax = new Vector2i(jomlChunkPos);
-                }
-
-                chunkBoundsMin.min(jomlChunkPos);
-                chunkBoundsMax.max(jomlChunkPos);
-            }
-
-            final SubLevel subLevel = Sable.HELPER.getContaining(resultingLevel, transform.apply(firstBlock));
-            if (subLevel != null) {
-                final LevelPlot plot = subLevel.getPlot();
-
-                assert chunkBoundsMin != null;
-                for (int chunkX = chunkBoundsMin.x; chunkX <= chunkBoundsMax.x; chunkX++)
-                    for (int chunkZ = chunkBoundsMin.y; chunkZ <= chunkBoundsMax.y; chunkZ++) {
-                        ChunkPos pos = new ChunkPos(chunkX, chunkZ);
-
-                        if (plot.getChunkHolder(plot.toLocal(pos)) == null)
-                            plot.newEmptyChunk(pos);
-                    }
-            }
-
-            SableAssemblyPlatform.INSTANCE.setIgnoreOnPlace(resultingLevel, true);
-            final List<BlockState> states = new ArrayList<>();
-            for (final BlockPos untransformed : blocks) {
-                final BlockState rotatedState = level.getBlockState(untransformed);
-                final BlockPos transformed = transform.apply(untransformed);
-
-                try {
-                    final BlockState subLevelState = transform.apply(rotatedState);
-                    final LevelChunk chunk = (LevelChunk) resultingLevel.getChunk(SectionPos.blockToSectionCoord(transformed.getX()), SectionPos.blockToSectionCoord(transformed.getZ()), ChunkStatus.FULL, true);
-
-                    assert chunk != null;
-                    chunk.setBlockState(transformed, subLevelState, true);
-                    states.add(subLevelState);
-                } catch (final Exception e) {
-                    utm.LOGGER.error("[UTM] failed to move block {} {} {} {}", rotatedState, untransformed, transformed, e);
-                }
-            }
-            SableAssemblyPlatform.INSTANCE.setIgnoreOnPlace(resultingLevel, false);
-
-            int index = 0;
-            for (final BlockPos untransformed : blocks) {
-                final BlockPos transformed = transform.apply(untransformed);
-
-                try {
-                    final LevelChunk chunk = (LevelChunk) resultingLevel.getChunk(SectionPos.blockToSectionCoord(transformed.getX()), SectionPos.blockToSectionCoord(transformed.getZ()), ChunkStatus.FULL, true);
-                    final BlockState state = states.get(index);
-                    markAndNotifyBlock(resultingLevel, transformed, chunk, Blocks.AIR.defaultBlockState(), state, 3, 512);
-                } catch (final Exception e) {
-                    utm.LOGGER.error("[UTM] failed to mark block {} {} {})", transformed, untransformed, e);
-                }
-
-                index++;
-            }
-        }
-
-        public static void markAndNotifyBlock(final Level resultingLevel, final BlockPos pos, final LevelChunk chunk, final BlockState oldState, final BlockState newState, final int flags, final int recursionLeft) {
-            final Block block = newState.getBlock();
-            final BlockState worldState = resultingLevel.getBlockState(pos);
-            if (worldState == newState) {
-                if (oldState != worldState)
-                    resultingLevel.setBlocksDirty(pos, oldState, worldState);
-
-                if ((flags & 2) != 0 && chunk.getFullStatus().isOrAfter(FullChunkStatus.BLOCK_TICKING))
-                    resultingLevel.sendBlockUpdated(pos, oldState, newState, flags);
-
-                if ((flags & 1) != 0) {
-                    resultingLevel.blockUpdated(pos, oldState.getBlock());
-                    if (newState.hasAnalogOutputSignal()) {
-                        resultingLevel.updateNeighbourForOutputSignal(pos, block);
-                    }
-                }
-
-                if ((flags & 16) == 0 && recursionLeft > 0) {
-                    final int i = flags & -34;
-                    oldState.updateIndirectNeighbourShapes(resultingLevel, pos, i, recursionLeft - 1);
-                    newState.updateNeighbourShapes(resultingLevel, pos, i, recursionLeft - 1);
-                    newState.updateIndirectNeighbourShapes(resultingLevel, pos, i, recursionLeft - 1);
-                }
-
-                resultingLevel.onBlockStateChange(pos, oldState, worldState);
-            }
         }
     }
 }

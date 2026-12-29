@@ -2,7 +2,6 @@ package com.nadia.utm.behavior.space;
 
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.utmEventHost;
-import com.nadia.utm.registry.attachment.utmAttachments;
 import com.nadia.utm.registry.enchantment.utmEnchantments;
 import com.nadia.utm.registry.planets.utmPlanets;
 import com.nadia.utm.util.OxyUtil;
@@ -41,7 +40,7 @@ public class SpaceStateHandler {
             MinecraftServer server = sPlayer.getServer();
             if (server == null) return;
 
-            Persistance.checkPersistance(sPlayer, sPlayer.getData(utmAttachments.REGISTERED_PLANET));
+            HomePlanet.enforce(sPlayer);
             Breathability.checkSuffocating(sPlayer);
         }
     }

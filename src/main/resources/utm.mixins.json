@@ -38,6 +38,7 @@
     "compat.sable.SpringBlockEntityMixin",
     "compat.sable.SwivelBearingBlockEntityMixin",
     "compat.sable.SwivelBearingPlateBlockEntityMixin",
+    "compat.sable.SharedPlotSlotMixin",
     "EnderChestBlockMixin"],
   "client": [
     "renderer.BackpackPivotMixin",

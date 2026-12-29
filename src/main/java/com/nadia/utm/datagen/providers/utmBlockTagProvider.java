@@ -76,6 +76,12 @@ public class utmBlockTagProvider extends BlockTagsProvider {
         tag(utmTags.BLOCK.BYPASS_RPM).add(
                 SimBlocks.SWIVEL_BEARING.get(),
                 SimBlocks.SWIVEL_BEARING_LINK_BLOCK.get(),
+                AllBlocks.SHAFT.get(),
+                AllBlocks.LARGE_COGWHEEL.get(),
+                AllBlocks.GEARBOX.get(),
+                AllBlocks.GEARSHIFT.get(),
+                AllBlocks.ENCASED_CHAIN_DRIVE.get(),
+                AllBlocks.ENCASED_FAN.get(),
 
                 AllBlocks.FLYWHEEL.get()
         );
