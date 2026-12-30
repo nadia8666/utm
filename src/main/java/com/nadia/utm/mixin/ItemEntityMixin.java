@@ -19,6 +19,6 @@ public abstract class ItemEntityMixin extends Entity {
     @Inject(method = "getDefaultGravity", at = @At("RETURN"), cancellable = true)
     protected void utm$spaceGravity(CallbackInfoReturnable<Double> cir) {
         if (utmPlanets.get(this) instanceof utmPlanets.Planet planet)
-            cir.setReturnValue(Math.max(0.04 * (planet.GRAVITY()/.08), 0));
+            cir.setReturnValue(Math.max(0.04 * (planet.gravity() / .08), 0));
     }
 }

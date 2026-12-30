@@ -180,6 +180,9 @@ public class utmNetworking {
             if (context.player() instanceof ServerPlayer player) Abandon.confirm(player);
         }));
         client(AbandonPromptPayload.DEF, (payload, context) -> context.enqueueWork(() -> AbandonScreen.open()));
+        server(NavActionPayload.DEF, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) payload.apply(player);
+        }));
         server(ParkourDamagePayload.DEF, (payload, context) -> context.enqueueWork(() -> {
             ServerPlayer player = (ServerPlayer) context.player();
             if (payload.damage() > 0)

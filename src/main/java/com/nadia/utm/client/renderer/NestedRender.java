@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class NestedRender {
-    private static final List<MethodHandle> VISTA_CHECKS = vistaChecks();
+    private static final List<MethodHandle> VISTA_CHECKS = find();
 
     private NestedRender() {
     }
@@ -33,7 +33,7 @@ public final class NestedRender {
         return false;
     }
 
-    private static List<MethodHandle> vistaChecks() {
+    private static List<MethodHandle> find() {
         List<MethodHandle> checks = new ArrayList<>();
         try {
             Class<?> renderer = Class.forName("net.mehvahdjukaar.vista.client.renderer.VistaLevelRenderer");

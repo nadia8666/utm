@@ -18,7 +18,7 @@ public final class HomePlanet {
     }
 
     public static void set(ServerPlayer player, utmPlanets.Planet planet) {
-        player.setData(utmAttachments.REGISTERED_PLANET, planet.IDENTIFIER());
+        player.setData(utmAttachments.REGISTERED_PLANET, planet.identifier());
         if (planet.is(utmPlanets.EARTH) && !utmPlanets.isEarth(player.getRespawnDimension()))
             player.setRespawnPosition(Level.OVERWORLD, null, 0, false, false);
     }
@@ -28,12 +28,12 @@ public final class HomePlanet {
         utmPlanets.Planet home = of(player);
 
         if (current != null && current.is(home)) {
-            if (!home.is(utmPlanets.EARTH) && !player.getRespawnDimension().equals(home.KEY()))
-                player.setRespawnPosition(home.KEY(), surface(player.serverLevel(), player.blockPosition()), player.getYRot(), true, false);
+            if (!home.is(utmPlanets.EARTH) && !player.getRespawnDimension().equals(home.key()))
+                player.setRespawnPosition(home.key(), surface(player.serverLevel(), player.blockPosition()), player.getYRot(), true, false);
             if (home.is(utmPlanets.AG23)) AdvancementUtil.AwardAdvancement(player, utm.key("2313ag/suffocate"));
         } else if (current != null && current.reachable() && !current.is(utmPlanets.EARTH)) {
             set(player, current);
-        } else if (!home.is(utmPlanets.EARTH) && player.server.getLevel(home.KEY()) instanceof ServerLevel target) {
+        } else if (!home.is(utmPlanets.EARTH) && player.server.getLevel(home.key()) instanceof ServerLevel target) {
             BlockPos landing = surface(target, player.blockPosition());
             player.changeDimension(new DimensionTransition(target, player.position().with(net.minecraft.core.Direction.Axis.Y, landing.getY()),
                     player.getDeltaMovement(), player.getYRot(), player.getXRot(), entity -> {
@@ -42,7 +42,7 @@ public final class HomePlanet {
     }
 
     private static BlockPos surface(ServerLevel level, BlockPos column) {
-        int y = Positioning.getSurface(level, column.getX(), column.getZ());
+        int y = Travel.getSurface(level, column.getX(), column.getZ());
         if (y != -13579) return column.atY(y);
 
         level.setBlock(column.atY(-64), Blocks.COBBLESTONE.defaultBlockState(), 3);

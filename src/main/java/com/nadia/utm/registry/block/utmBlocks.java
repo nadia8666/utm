@@ -3,7 +3,6 @@ package com.nadia.utm.registry.block;
 import com.nadia.utm.block.GrateBlock;
 import com.nadia.utm.block.HeavyMetalAnvilBlock;
 import com.nadia.utm.block.InterdictorBlock;
-import com.nadia.utm.block.LaunchContraptionBlock;
 import com.nadia.utm.block.displaylink.utmDisplaySources;
 import com.nadia.utm.block.misc.BluckyBlock;
 import com.nadia.utm.block.misc.aerowall.AerowallBlock;
@@ -19,6 +18,7 @@ import com.nadia.utm.block.misc.oxygen_furnace.OxygenFurnaceBlock;
 import com.nadia.utm.block.misc.regen_disc.RegenDiscBlock;
 import com.nadia.utm.block.misc.sealer.biome.BiomeSealerBlock;
 import com.nadia.utm.block.misc.sealer.porta.PortasealerBlock;
+import com.nadia.utm.block.nav.NavComputerBlock;
 import com.nadia.utm.block.propulsion.ion.IonJetBlock;
 import com.nadia.utm.block.propulsion.liquid.LiquidFuelThrusterBlock;
 import com.nadia.utm.block.propulsion.solid.SolidThrusterBlock;
@@ -101,7 +101,7 @@ public class utmBlocks {
             .destroyTime(3.0f)
             .explosionResistance(25f).sound(SoundType.WOOD)).dropSelf().inheritModel().mineAxe();
 
-    public static final utmBlockContainer<LaunchContraptionBlock, BlockItem> LAUNCH_CONTRAPTION = dualRegister("launch_contraption", LaunchContraptionBlock::new, BlockBehaviour.Properties.of()
+    public static final utmBlockContainer<NavComputerBlock, BlockItem> LAUNCH_CONTRAPTION = dualRegister("launch_contraption", NavComputerBlock::new, BlockBehaviour.Properties.of()
             .destroyTime(3.0f)
             .sound(SoundType.METAL)
             .noOcclusion()

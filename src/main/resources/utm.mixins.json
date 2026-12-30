@@ -39,7 +39,9 @@
     "compat.sable.SwivelBearingBlockEntityMixin",
     "compat.sable.SwivelBearingPlateBlockEntityMixin",
     "compat.sable.SharedPlotSlotMixin",
-    "EnderChestBlockMixin"],
+    "EnderChestBlockMixin",
+    "DimensionTypeDayOffsetMixin",
+    "PlotChunkDropMixin"],
   "client": [
     "renderer.BackpackPivotMixin",
     "renderer.CustomHeadLayerPivotMixin",

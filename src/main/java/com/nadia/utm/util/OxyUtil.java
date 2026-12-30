@@ -85,7 +85,7 @@ public class OxyUtil {
      */
     public static boolean hasOxygen(Level level) {
         utmPlanets.Planet planet = utmPlanets.get(level);
-        return planet == null || planet.HAS_OXYGEN();
+        return planet == null || planet.hasOxygen();
     }
 
     /**
@@ -97,7 +97,7 @@ public class OxyUtil {
      */
     public static boolean hasOxygen(ResourceKey<Level> dimension) {
         utmPlanets.Planet planet = utmPlanets.get(dimension);
-        return planet == null || planet.HAS_OXYGEN();
+        return planet == null || planet.hasOxygen();
     }
 
     /**
@@ -109,7 +109,7 @@ public class OxyUtil {
      */
     public static boolean canBreathe(Entity entity) {
         utmPlanets.Planet planet = utmPlanets.get(entity);
-        return planet == null || planet.HAS_OXYGEN();
+        return planet == null || planet.hasOxygen();
     }
 
     /**

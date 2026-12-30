@@ -6,6 +6,7 @@ import com.nadia.utm.utm;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import dev.ryanhcode.sable.api.SubLevelHelper;
 import dev.ryanhcode.sable.api.block.BlockEntitySubLevelActor;
@@ -16,6 +17,7 @@ import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.SableCompanion;
 import dev.ryanhcode.sable.companion.math.BoundingBox3i;
 import dev.ryanhcode.sable.companion.math.Pose3d;
+import dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.plot.LevelPlot;
@@ -29,6 +31,7 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
@@ -133,7 +136,7 @@ public class SableUtil {
     }
 
     public static class DimensionController {
-        public static void changeDimension(ServerSubLevel originLevel, ServerLevel origin, ServerLevel target) {
+        public static void changeDimension(ServerSubLevel originLevel, ServerLevel origin, ServerLevel target, double arrivalHeight) {
             ServerSubLevelContainer oContainer = SubLevelContainer.getContainer(origin);
             ServerSubLevelContainer container = SubLevelContainer.getContainer(target);
             if (container == null || oContainer == null) return;
@@ -171,6 +174,33 @@ public class SableUtil {
                 });
             }
 
+            double climb = arrivalHeight - originLevel.logicalPose().position().y();
+            Map<Entity, ServerSubLevel> crew = new LinkedHashMap<>();
+            Map<Entity, Vec3> spots = new HashMap<>();
+            Map<Entity, Entity> mounts = new HashMap<>();
+            Map<Entity, Entity> transferred = new HashMap<>();
+            List<Runnable> arrivals = new ArrayList<>();
+
+            for (Entity entity : origin.getAllEntities()) {
+                SubLevel tracked = entity instanceof ServerPlayer ? Sable.HELPER.getTrackingOrVehicleSubLevel(entity) : Sable.HELPER.getTrackingSubLevel(entity);
+                if (!(tracked instanceof ServerSubLevel aboard) || !levelMap.containsKey(aboard)) continue;
+
+                boolean inPlot = aboard.getPlot().contains(entity.position());
+                if (inPlot && !(entity instanceof ServerPlayer)) continue;
+
+                crew.put(entity, aboard);
+                spots.put(entity, inPlot ? entity.position() : aboard.logicalPose().transformPositionInverse(entity.position()));
+            }
+
+            crew.keySet().forEach(entity -> {
+                Entity vehicle = entity.getVehicle();
+                if (vehicle != null && !(vehicle instanceof AbstractContraptionEntity)) {
+                    mounts.put(entity, vehicle);
+                    entity.stopRiding();
+                }
+                ((EntityMovementExtension) entity).sable$setTrackingSubLevel(null);
+            });
+
             for (Map.Entry<ServerSubLevel, ServerSubLevel> entry : levelMap.entrySet()) {
                 ServerSubLevel level = entry.getKey();
                 ServerSubLevel next = entry.getValue();
@@ -191,6 +221,7 @@ public class SableUtil {
                 oPipeline.getLinearVelocity(level, velocity);
                 oPipeline.getAngularVelocity(level, spin);
                 Pose3d pose = new Pose3d(level.logicalPose());
+                pose.position().y += climb;
 
                 for (BlockPos pos : blocks) {
                     ChunkPos chunk = new ChunkPos(transform.apply(pos));
@@ -200,14 +231,14 @@ public class SableUtil {
 
                 for (Entity entity : origin.getEntitiesOfClass(Entity.class, bounds.toAABB().inflate(1),
                         entity -> !(entity instanceof Player) && !(entity instanceof AbstractContraptionEntity))) {
-                    entity.changeDimension(new DimensionTransition(target, transform.apply(entity.position()), entity.getDeltaMovement(),
-                            entity.getYRot(), entity.getXRot(), DimensionTransition.DO_NOTHING));
+                    transferred.put(entity, entity.changeDimension(new DimensionTransition(target, transform.apply(entity.position()),
+                            entity.getDeltaMovement(), entity.getYRot(), entity.getXRot(), DimensionTransition.DO_NOTHING)));
                 }
 
                 List<Runnable> contraptions = new ArrayList<>();
                 for (KinematicContraption contraption : new ArrayList<>(level.getPlot().getContraptions())) {
                     if (contraption instanceof AbstractContraptionEntity previous) {
-                        Runnable restore = captureContraption(previous, origin, target, transform);
+                        Runnable restore = captureContraption(previous, origin, target, transform, arrivals);
                         if (restore != null) contraptions.add(restore);
                     }
                     level.getPlot().removeContraption(contraption);
@@ -228,24 +259,12 @@ public class SableUtil {
                     if (be != null) moved.put(previous, be);
                 });
 
-                for (UUID uuid : level.getTrackingPlayers()) {
-                    Entity passenger = origin.getEntity(uuid);
-                    if (passenger == null) continue;
-
-                    Vec3 local = level.logicalPose().transformPositionInverse(passenger.position());
-                    passenger.changeDimension(new DimensionTransition(target, passenger.position(), passenger.getDeltaMovement(),
-                            passenger.getYRot(), passenger.getXRot(), arrived -> {
-                        arrived.addTag("utm_reentry_landing");
-                        next.getTrackingPlayers().add(arrived.getUUID());
-                        arrived.setPos(next.logicalPose().transformPosition(local));
-                    }));
-                }
-
                 next.updateBoundingBox();
                 pipeline.addLinearAndAngularVelocity(next, velocity, spin);
                 pipeline.teleport(next, pose.position(), pose.orientation());
                 next.updateLastPose();
                 SubLevelAssemblyHelper.moveTrackingPoints(target, bounds, next, transform);
+
             }
 
             moved.forEach((previous, be) -> {
@@ -259,6 +278,20 @@ public class SableUtil {
             levelMap.keySet().forEach(level -> {
                 level.markRemoved();
                 oContainer.removeSubLevel(level, SubLevelRemovalReason.REMOVED);
+            });
+
+            arrivals.forEach(Runnable::run);
+            crew.forEach((entity, aboard) -> {
+                if (entity.level() != origin || !transforms.containsKey(aboard)) return;
+
+                Vec3 arrival = levelMap.get(aboard).logicalPose().transformPosition(transforms.get(aboard).apply(spots.get(entity)));
+                Entity arrived = entity.changeDimension(new DimensionTransition(target, arrival, entity.getDeltaMovement(),
+                        entity.getYRot(), entity.getXRot(), DimensionTransition.DO_NOTHING));
+                if (arrived == null) return;
+
+                arrived.addTag("utm_reentry_landing");
+                Entity vehicle = transferred.get(mounts.get(entity));
+                if (vehicle != null) arrived.startRiding(vehicle, true);
             });
         }
 
@@ -285,7 +318,7 @@ public class SableUtil {
 
         @Nullable
         private static Runnable captureContraption(AbstractContraptionEntity previous, ServerLevel origin, ServerLevel target,
-                                                   SubLevelAssemblyHelper.AssemblyTransform transform) {
+                                                   SubLevelAssemblyHelper.AssemblyTransform transform, List<Runnable> arrivals) {
             Vec3 position = transform.apply(previous.position());
             float yRot = previous.getYRot();
             float xRot = previous.getXRot();
@@ -322,11 +355,11 @@ public class SableUtil {
 
                 for (Entity rider : riders) {
                     int seat = seats.get(rider.getUUID());
-                    rider.changeDimension(new DimensionTransition(target, transform.apply(rider.position()), rider.getDeltaMovement(),
+                    arrivals.add(() -> rider.changeDimension(new DimensionTransition(target, transform.apply(rider.position()), rider.getDeltaMovement(),
                             rider.getYRot(), rider.getXRot(), arrived -> {
                         entity.addSittingPassenger(arrived, seat);
                         arrived.addTag("utm_reentry_landing");
-                    }));
+                    })));
                 }
             };
         }

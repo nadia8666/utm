@@ -80,7 +80,7 @@ public class utmCommands {
                 if (target.dimension().equals(ServerLevel.OVERWORLD))
                     HomePlanet.set((ServerPlayer) player, utmPlanets.EARTH);
 
-                server.execute(() -> SableUtil.DimensionController.changeDimension(level, origin, target));
+                server.execute(() -> SableUtil.DimensionController.changeDimension(level, origin, target, level.logicalPose().position().y()));
             }
 
             return 1;

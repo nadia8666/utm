@@ -1,246 +1,114 @@
 package com.nadia.utm.client.renderer.planets;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
+import com.mojang.blaze3d.vertex.*;
 import com.nadia.utm.config.utmClientConfig;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.utmEventHost;
+import com.nadia.utm.registry.planets.Orbit;
 import com.nadia.utm.registry.planets.utmPlanets;
 import com.nadia.utm.utm;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.GameRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3d;
+import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
 
-import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @ForceLoad(dist = Dist.CLIENT)
 public class PlanetRenderer {
-    public static final List<RenderedPlanet> RENDERED_PLANET_REGISTRY = new ArrayList<>();
-
-    // ordered by relative distance, moon renders over the earth which renders over the sun
-    @ForceLoad(dist = Dist.CLIENT)
-    public static class PLANETS {
-        public static final RenderedPlanet SUN_AG23 = new RenderedPlanet(utm.key("textures/misc/sun.png")) {
-            @Override
-            public float getDistance() {
-                return 300;
-            }
-
-            @Override
-            public float getSize() {
-                return 15;
-            }
-
-            @Override
-            public float[] getColor(long time, float partialTicks) {
-                return new float[]{1, 1, 1};
-            }
-
-            @Override
-            public void transform(PoseStack poseStack, float partialTicks) {
-                Minecraft mc = Minecraft.getInstance();
-                if (mc.level == null) return;
-                long time = mc.level.dayTime();
-                float offset = (((time + partialTicks) % 24000) / 24000) * 360 + 90;
-                poseStack.mulPose(Axis.XP.rotationDegrees(11.2F));
-                poseStack.mulPose(Axis.ZP.rotationDegrees(offset));
-            }
-
-            @Override
-            public boolean shouldPass(RenderLevelStageEvent event, Minecraft mc) {
-                return mc.level != null && utmPlanets.AG23.is(utmPlanets.get(mc.level));
-            }
-        };
-        public static final RenderedPlanet EARTH_AG23 = new RenderedPlanet(utm.key("textures/misc/earth.png")) {
-            @Override
-            public float getDistance() {
-                return 150;
-            }
-
-            @Override
-            public float getSize() {
-                return 8.333333f;
-            }
-
-            @Override
-            public void transform(PoseStack poseStack, float partialTicks) {
-                poseStack.mulPose(Axis.XP.rotationDegrees(11.2F));
-            }
-
-            @Override
-            public boolean shouldPass(RenderLevelStageEvent event, Minecraft mc) {
-                return mc.level != null && utmPlanets.AG23.is(utmPlanets.get(mc.level));
-            }
-        };
-        public static final RenderedPlanet MOON_AG23 = new RenderedPlanet(utm.key("textures/misc/moon.png")) {
-            @Override
-            public float getDistance() {
-                return 150;
-            }
-
-            @Override
-            public float getSize() {
-                return 4.166666666666667F;
-            }
-
-            @Override
-            public float[] getColor(long time, float partialTicks) {
-                float brightness = .25f + PLANETS.EARTH_AG23.getColor(time, partialTicks)[0] / 3;
-
-                return new float[]{brightness, brightness, brightness};
-            }
-
-            @Override
-            public void transform(PoseStack poseStack, float partialTicks) {
-                Minecraft mc = Minecraft.getInstance();
-                if (mc.level == null) return;
-                long time = mc.level.dayTime();
-
-                float progress = ((time + partialTicks) % 24000) / 24000f;
-                float angle = progress * (float) Math.PI * 2;
-                float offset = (float) Math.cos(angle) * 60;
-                float distance = (float) Math.sin(angle) * 60;
-
-                poseStack.mulPose(Axis.XP.rotationDegrees(11.2F));
-                poseStack.translate(offset, distance, 0);
-            }
-
-            @Override
-            public boolean shouldPass(RenderLevelStageEvent event, Minecraft mc) {
-                return mc.level != null && utmPlanets.AG23.is(utmPlanets.get(mc.level));
-            }
-        };
-
-        public static final RenderedPlanet AG23_EARTH = new RenderedPlanet(utm.key("textures/misc/2313ag.png")) {
-            @Override
-            public float getDistance() {
-                return 150;
-            }
-
-            @Override
-            public float getSize() {
-                return 3;
-            }
-
-            @Override
-            public float[] getColor(long time, float partialTicks) {
-                double pTime = (time % 24000L) + partialTicks;
-                double ang = (pTime / 24000.0) * 2.0 * Math.PI;
-                float otherTime = (float) ((Math.sin(ang) + 1.0) / 2.0);
-                float r = 0.7f - (otherTime * 0.4f);
-                float g = 0.7f - (otherTime * 0.4f);
-                float b = 0.7f + (otherTime * 0.3f);
-
-                return new float[]{r, g, b};
-            }
-
-            @Override
-            public float getAlpha(long time, float partialTick) {
-                double pTime = (time % 24000L) + partialTick;
-                double ang = (pTime / 24000.0) * 2.0 * Math.PI;
-                return (float) (0.5 + (.5 * -Math.sin(ang)));
-            }
-
-            @Override
-            public void transform(PoseStack poseStack, float partialTicks) {
-                poseStack.mulPose(Axis.XP.rotationDegrees(32));
-                poseStack.mulPose(Axis.ZP.rotationDegrees(12));
-            }
-
-            @Override
-            public boolean shouldPass(RenderLevelStageEvent event, Minecraft mc) {
-                return mc.level != null && utmPlanets.EARTH.is(utmPlanets.get(mc.level));
-            }
-        };
-        public static final RenderedPlanet EARTH_EARTH = new RenderedPlanet(utm.key("textures/misc/earth.png")) {
-            @Override
-            public float getDistance() {
-                return 10;
-            }
-
-            @Override
-            public float getSize() {
-                return 450;
-            }
-
-            @Override
-            public void transform(PoseStack poseStack, float partialTicks) {
-                poseStack.translate(0, -50, 0);
-                poseStack.mulPose(Axis.XP.rotationDegrees(180));
-
-                Minecraft mc = Minecraft.getInstance();
-                if (mc.player instanceof LocalPlayer player) {
-                    float scalar = Math.max((float) (1 - (player.getY() / 125_000)), 0);
-                    poseStack.scale(scalar, 1, scalar);
-                }
-            }
-
-            @Override
-            public boolean shouldPass(RenderLevelStageEvent event, Minecraft mc) {
-                return mc.level != null && utmPlanets.EARTH.is(utmPlanets.get(mc.level));
-            }
-
-            @Override
-            public float getAlpha(long time, float partialTick) {
-                Minecraft mc = Minecraft.getInstance();
-                if (mc.player instanceof LocalPlayer player) {
-                    double y = player.position().y;
-
-                    if (y > 5000) {
-                        return Math.min((float) ((y - 5000) / 1000), 1);
-                    } else
-                        return 0;
-                }
-
-                return 0;
-            }
-        };
-
-        public static final RenderedPhysicalPlanet SUN_SPACE = new RenderedPhysicalPlanet(
-                utm.key("textures/misc/sun.png"), utmPlanets.SUN.ORBIT(), 2180.0f
-        ) {
-            @Override
-            public float[] getColor(long time, float partialTicks) {
-                return new float[]{1, 1, 1};
-            }
-        };
-
-        public static final RenderedPhysicalPlanet EARTH_SPACE = new RenderedPhysicalPlanet(
-                utm.key("textures/misc/earth.png"),
-                utmPlanets.EARTH.ORBIT(),
-                80.0f
-        );
-
-        public static final RenderedPhysicalPlanet MOON_SPACE = new RenderedPhysicalPlanet(
-                utm.key("textures/misc/moon.png"),
-                utmPlanets.MOON.ORBIT(),
-                20.0f
-        );
-
-        public static final RenderedPhysicalPlanet AG23_SPACE = new RenderedPhysicalPlanet(
-                utm.key("textures/misc/2313ag.png"),
-                utmPlanets.AG23.ORBIT(),
-                30.0f
-        );
-    }
+    private static final float SKY_DISTANCE = 100; // TODO: inline these once they feel good
+    private static final float DEPTH_STEP = 2;
+    private static final float ATMOSPHERE_FADE = 0.7f;
+    private static final float GROUND_SIZE = 450;
+    private static final float GROUND_DISTANCE = 60;
+    private static final double GROUND_FADE_START = 5000;
+    private static final double GROUND_FADE_LENGTH = 2250;
+    private static final double GROUND_SHRINK_HEIGHT = 125000;
 
     static {
         utmEventHost.register(RenderLevelStageEvent.class, event -> {
-            if (!utmClientConfig.RENDER_PLANETS.getAsBoolean()) return;
-            if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
+            if (!utmClientConfig.RENDER_PLANETS.getAsBoolean() || event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY)
+                return;
+
             Minecraft mc = Minecraft.getInstance();
             if (mc.level == null) return;
+            utmPlanets.Planet observer = utmPlanets.of(mc.level);
+            if (observer == null) return;
 
-            long time = mc.level.dayTime();
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+            RenderSystem.setShaderColor(1, 1, 1, 1);
 
-            for (RenderedPlanet planet : RENDERED_PLANET_REGISTRY)
-                planet.onRenderSky(time, mc, event);
+            PoseStack pose = event.getPoseStack();
+            pose.pushPose();
+            pose.mulPose(new Quaternionf(mc.gameRenderer.getMainCamera().rotation()).invert());
+            renderSky(pose.last().pose(), mc, observer, event.getPartialTick().getGameTimeDeltaPartialTick(false));
+            pose.popPose();
 
+            RenderSystem.disableBlend();
             RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         });
+    }
+
+    private static void renderSky(Matrix4f matrix, Minecraft mc, utmPlanets.Planet observer, float partialTick) {
+        long time = mc.level.getDayTime();
+        boolean vanillaSky = observer.is(utmPlanets.EARTH);
+        Vector3d eye = observer.orbit().getPosition(time, partialTick);
+        Orbit reference = observer.orbit() instanceof Orbit.Geostationary geostationary ? geostationary.parent() : observer.orbit();
+        Vector3d star = utmPlanets.SUN.orbit().getPosition(time, partialTick);
+        double zenith = Orbit.zenith(reference.getPosition(time, partialTick), star, time, partialTick, observer.dayOffset());
+        float daylight = Math.max(0, local(new Vector3d(star).sub(eye), zenith).y);
+
+        List<utmPlanets.Planet> bodies = utmPlanets.ALL_PLANETS.stream()
+                .filter(body -> !body.is(observer))
+                .filter(body -> !vanillaSky || !body.is(utmPlanets.SUN) && !body.is(utmPlanets.MOON))
+                .sorted(Comparator.comparingDouble((utmPlanets.Planet body) -> body.orbit().getPosition(time, partialTick).distanceSquared(eye)).reversed())
+                .toList();
+        for (int i = 0; i < bodies.size(); i++) {
+            utmPlanets.Planet body = bodies.get(i);
+            Vector3d offset = body.orbit().getPosition(time, partialTick).sub(eye);
+            float distance = SKY_DISTANCE + (bodies.size() - 1 - i) * DEPTH_STEP;
+            float half = (float) (distance * body.size() * body.skyMagnification() / offset.length());
+            float alpha = observer.hasOxygen() && !body.is(utmPlanets.SUN) ? 1 - ATMOSPHERE_FADE * daylight : 1;
+            quad(matrix, body, local(offset, zenith), distance, half, alpha);
+        }
+
+        double height = mc.gameRenderer.getMainCamera().getPosition().y;
+        if (height > GROUND_FADE_START) {
+            float shrink = (float) Math.max(1 - height / GROUND_SHRINK_HEIGHT, 0);
+            float alpha = (float) Math.min((height - GROUND_FADE_START) / GROUND_FADE_LENGTH, 1);
+            quad(matrix, observer, new Vector3f(0, -1, 0), GROUND_DISTANCE, GROUND_SIZE * shrink, alpha);
+        }
+    }
+
+    private static Vector3f local(Vector3d offset, double zenith) {
+        Vector3d direction = new Vector3d(offset).normalize();
+        double hour = Math.atan2(direction.z, direction.x) - zenith;
+        double flat = Math.hypot(direction.x, direction.z);
+        return new Vector3f((float) (-Math.sin(hour) * flat), (float) (Math.cos(hour) * flat), (float) direction.y);
+    }
+
+    private static void quad(Matrix4f matrix, utmPlanets.Planet body, Vector3f direction, float distance, float half, float alpha) {
+        Vector3f side = direction.cross(Math.abs(direction.z) < 0.99f ? new Vector3f(0, 0, 1) : new Vector3f(1, 0, 0), new Vector3f()).normalize(half);
+        Vector3f up = side.cross(direction, new Vector3f()).normalize(half);
+        Vector3f middle = direction.mul(distance, new Vector3f());
+
+        RenderSystem.setShaderTexture(0, utm.key("textures/misc/" + body.identifier() + ".png"));
+        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        float[][] corners = {{-1, -1, 0, 0}, {1, -1, 1, 0}, {1, 1, 1, 1}, {-1, 1, 0, 1}};
+        for (float[] corner : corners) {
+            Vector3f at = new Vector3f(middle).add(side.x * corner[0], side.y * corner[0], side.z * corner[0])
+                    .add(up.x * corner[1], up.y * corner[1], up.z * corner[1]);
+            buffer.addVertex(matrix, at.x, at.y, at.z).setUv(corner[2], corner[3]).setColor(1, 1, 1, alpha);
+        }
+        BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
 }
