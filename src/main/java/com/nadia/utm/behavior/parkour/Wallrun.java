@@ -12,8 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
-import static com.nadia.utm.behavior.parkour.States.climb;
-import static com.nadia.utm.behavior.parkour.States.wallrun;
+import static com.nadia.utm.behavior.parkour.States.*;
 
 public final class Wallrun extends MovementState {
     public static final double S = Actor.SCALE;
@@ -231,6 +230,8 @@ public final class Wallrun extends MovementState {
         if (lateral) {
             (isLeft ? AnimationList.WALLRUN_L : AnimationList.WALLRUN_R).play(0.2f);
         }
+
+        dropkick.cancel();
     }
 
     private static void stopWallclimbAnimations(float fade) {

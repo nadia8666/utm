@@ -205,7 +205,16 @@ public class NavScreen extends Screen {
             }
             y += 20 + 2;
         }
+
+        graphics.drawString(font, Component.translatable("utm.nav.goggles"), 8, height - 40, LINE_COLOR);
+        for (int i = 0; i < GOGGLE_LINES.length; i++) {
+            boolean shown = computer.showsLine(GOGGLE_LINES[i]);
+            frame(graphics, shown ? "toggle_selected" : "toggle", 8 + i * 74, height - 28, 70, 20, shown ? TEXT_COLOR : LINE_COLOR);
+            graphics.drawCenteredString(font, Component.translatable("utm.nav.line." + GOGGLE_LINES[i]), 43 + i * 74, height - 22, shown ? TEXT_COLOR : LINE_COLOR);
+        }
     }
+
+    private static final String[] GOGGLE_LINES = {"target", "altitude", "countdown", "warnings"};
 
     private boolean inside(double mouseX, double mouseY, int x, int y, int w, int h) {
         return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
@@ -246,6 +255,13 @@ public class NavScreen extends Screen {
         }
 
         if (tab == 1) {
+            for (int i = 0; i < GOGGLE_LINES.length; i++) {
+                if (inside(mouseX, mouseY, 8 + i * 74, height - 28, 70, 20)) {
+                    PacketDistributor.sendToServer(new NavActionPayload(pos, false, "line:" + GOGGLE_LINES[i]));
+                    return true;
+                }
+            }
+
             int y = 20 + 8;
             for (UUID id : computer.knownParts().keySet()) {
                 if (!computer.isConnected(id) && inside(mouseX, mouseY, 280, y, 60, 20)) {

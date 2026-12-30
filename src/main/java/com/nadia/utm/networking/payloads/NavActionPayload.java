@@ -30,6 +30,7 @@ public record NavActionPayload(BlockPos pos, boolean forget, String value) imple
         if (!(player.level().getBlockEntity(pos) instanceof NavComputerBlockEntity computer)) return;
 
         if (forget) computer.forget(UUID.fromString(value));
+        else if (value.startsWith("line:")) computer.toggleLine(value.substring(5));
         else computer.target(value);
     }
 

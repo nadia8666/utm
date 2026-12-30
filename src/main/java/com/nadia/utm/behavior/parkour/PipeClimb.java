@@ -21,8 +21,7 @@ import org.joml.Quaternionf;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.nadia.utm.behavior.parkour.States.climb;
-import static com.nadia.utm.behavior.parkour.States.vault;
+import static com.nadia.utm.behavior.parkour.States.*;
 
 public final class PipeClimb extends MovementState {
     private static final double S = Actor.SCALE;
@@ -138,6 +137,8 @@ public final class PipeClimb extends MovementState {
         slideAnim = false;
         AnimationList.PIPECLIMB.play(0.1f, 1, 0);
         Sounds.play("pipegrab");
+
+        dropkick.cancel();
     }
 
     @Override

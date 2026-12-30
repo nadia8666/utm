@@ -27,6 +27,7 @@ import java.util.*;
 public class NavComputerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
     private final Map<UUID, String> known = new LinkedHashMap<>();
     private final Set<UUID> connected = new HashSet<>();
+    private final Set<String> hiddenLines = new HashSet<>();
     private String target = "";
     private long claimedAt = -1;
     private BlockPos primary;
@@ -120,6 +121,16 @@ public class NavComputerBlockEntity extends SmartBlockEntity implements IHaveGog
         sendData();
     }
 
+    public void toggleLine(String line) {
+        if (!hiddenLines.remove(line)) hiddenLines.add(line);
+        setChanged();
+        sendData();
+    }
+
+    public boolean showsLine(String line) {
+        return !hiddenLines.contains(line);
+    }
+
     public void forget(UUID id) {
         if (connected.contains(id) || known.remove(id) == null) return;
 
@@ -144,7 +155,7 @@ public class NavComputerBlockEntity extends SmartBlockEntity implements IHaveGog
     }
 
     public int countdownSeconds() {
-        return (countdown + 5 - 1) / 5;
+        return (countdown + 20 - 1) / 20;
     }
 
     public Map<UUID, String> knownParts() {
@@ -166,6 +177,7 @@ public class NavComputerBlockEntity extends SmartBlockEntity implements IHaveGog
         known.forEach((id, name) -> parts.putString(id.toString(), name));
         tag.put("Parts", parts);
         tag.putString("Target", target);
+        tag.putString("Hidden", String.join(",", hiddenLines));
         tag.putLong("ClaimedAt", claimedAt);
         if (!clientPacket) return;
 
@@ -186,6 +198,8 @@ public class NavComputerBlockEntity extends SmartBlockEntity implements IHaveGog
         CompoundTag parts = tag.getCompound("Parts");
         parts.getAllKeys().forEach(id -> known.put(UUID.fromString(id), parts.getString(id)));
         target = tag.getString("Target");
+        hiddenLines.clear();
+        hiddenLines.addAll(Arrays.asList(tag.getString("Hidden").split(",")));
         claimedAt = tag.contains("ClaimedAt") ? tag.getLong("ClaimedAt") : -1;
         if (!clientPacket) return;
 
@@ -206,11 +220,13 @@ public class NavComputerBlockEntity extends SmartBlockEntity implements IHaveGog
             return true;
         }
 
-        tooltip.add(Component.translatable("utm.nav.target", target.isEmpty() ? "-" : target.toUpperCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("utm.nav.altitude", altitude, exitHeight).withStyle(ChatFormatting.GRAY));
-        if (countdown > 0)
+        if (showsLine("target"))
+            tooltip.add(Component.translatable("utm.nav.target", target.isEmpty() ? "-" : target.toUpperCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY));
+        if (showsLine("altitude"))
+            tooltip.add(Component.translatable("utm.nav.altitude", altitude, exitHeight).withStyle(ChatFormatting.GRAY));
+        if (countdown > 0 && showsLine("countdown"))
             tooltip.add(Component.translatable("utm.nav.countdown", countdownSeconds()).withStyle(ChatFormatting.GOLD));
-        if (warnings() > 0)
+        if (warnings() > 0 && showsLine("warnings"))
             tooltip.add(Component.translatable("utm.nav.warnings", warnings()).withStyle(ChatFormatting.YELLOW));
         return true;
     }

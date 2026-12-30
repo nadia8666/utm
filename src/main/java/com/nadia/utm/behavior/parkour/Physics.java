@@ -428,8 +428,6 @@ public final class Physics {
 
         var chunk = player.chunkPosition();
         if (!player.level().getChunkSource().hasChunk(chunk.x, chunk.z) || Minecraft.getInstance().screen instanceof ReceivingLevelScreen) {
-            Actor.bodyVelocity = Vec3.ZERO;
-            publish(player, Vec3.ZERO);
             return;
         }
 

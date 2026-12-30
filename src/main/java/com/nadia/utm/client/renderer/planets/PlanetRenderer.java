@@ -9,6 +9,7 @@ import com.nadia.utm.registry.planets.Orbit;
 import com.nadia.utm.registry.planets.utmPlanets;
 import com.nadia.utm.utm;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -56,6 +57,15 @@ public class PlanetRenderer {
             RenderSystem.disableBlend();
             RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         });
+    }
+
+    public static float atmosphere(ClientLevel level) {
+        utmPlanets.Planet planet = utmPlanets.of(level);
+        if (planet == null) return 1;
+        if (!planet.hasOxygen()) return 0;
+
+        double height = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().y;
+        return (float) (1 - Math.clamp((height - GROUND_FADE_START) / GROUND_FADE_LENGTH, 0, 1));
     }
 
     private static void renderSky(Matrix4f matrix, Minecraft mc, utmPlanets.Planet observer, float partialTick) {

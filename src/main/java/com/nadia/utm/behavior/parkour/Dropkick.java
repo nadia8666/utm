@@ -15,7 +15,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.HashSet;
 import java.util.Set;
 
-import static com.nadia.utm.behavior.parkour.States.*;
+import static com.nadia.utm.behavior.parkour.States.powerslide;
+import static com.nadia.utm.behavior.parkour.States.swing;
 
 public final class Dropkick implements ActorFunction {
     private static final double S = Actor.SCALE;
@@ -57,11 +58,12 @@ public final class Dropkick implements ActorFunction {
         AnimationList.DROPKICK.stop();
     }
 
+    public void cancel() {
+        reset();
+    }
+
     @Override
     public void step(LocalPlayer p) {
-        if (pipeClimb.active())
-            reset();
-
         boolean attack = !Binds.captured(Minecraft.getInstance()) && Minecraft.getInstance().options.keyAttack.isDown();
         boolean pressed = attack && !attackHeld;
         attackHeld = attack;
@@ -126,8 +128,9 @@ public final class Dropkick implements ActorFunction {
         }
 
         if (elapsed > LAND_CHECK && p.onGround() || swing.active() || !AnimationList.DROPKICK.isPlaying() || elapsed >= DROPKICK_DURATION) {
-            AnimationList.DROPKICK.safeStop();
-            if (AnimationList.DROPKICK.isPlaying()) {
+            boolean playing = AnimationList.DROPKICK.isPlaying();
+            AnimationList.DROPKICK.stop();
+            if (playing && Actor.ground && !powerslide.active() && start != -1) {
                 Actor.incMomentum(-LAND_SPEED_LOSS);
                 Actor.setVelocity(Actor.velocity.scale(LAND_VELOCITY_KEPT));
             }

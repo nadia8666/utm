@@ -43,6 +43,7 @@
     "DimensionTypeDayOffsetMixin",
     "PlotChunkDropMixin"],
   "client": [
+    "AirlessWeatherMixin",
     "renderer.BackpackPivotMixin",
     "renderer.CustomHeadLayerPivotMixin",
     "renderer.GogglesCurioPivotMixin",

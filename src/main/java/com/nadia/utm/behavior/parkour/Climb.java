@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
 
+import static com.nadia.utm.behavior.parkour.States.dropkick;
 import static com.nadia.utm.behavior.parkour.States.vault;
 
 public final class Climb extends MovementState {
@@ -374,6 +375,8 @@ public final class Climb extends MovementState {
         if (plan == null || !claim()) return;
 
         double now = Sim.time;
+
+        dropkick.cancel();
 
         startTime = now;
         Physics.ship = Cast.shipNear(p, pos);
