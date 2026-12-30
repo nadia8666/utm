@@ -24,6 +24,7 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -49,6 +50,13 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
     public static ItemStack stack(Player player, Gear gear) {
         return CuriosApi.getCuriosInventory(player)
                 .flatMap(inventory -> inventory.findFirstCurio(gear.item()))
+                .map(SlotResult::stack)
+                .orElse(ItemStack.EMPTY);
+    }
+
+    public static ItemStack stack(Player player, Item item) {
+        return CuriosApi.getCuriosInventory(player)
+                .flatMap(inventory -> inventory.findFirstCurio(item))
                 .map(SlotResult::stack)
                 .orElse(ItemStack.EMPTY);
     }

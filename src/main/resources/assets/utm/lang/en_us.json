@@ -109,6 +109,7 @@
   "utm.gui.abandon_desc": "You will lose everything.",
   "utm.gui.abandon_warning": "Inventory and experience will be deleted.\n                 Store your loot.",
   "item.utm.aerowall.tooltip": "Fully seals areas without blocking collision or lighting.",
+  "item.utm.mighty_mass.tooltip": "Fully seals areas without blocking collision or lighting.",
   "block.utm.ion_jet": "Ion Jet",
   "block.utm.liquid_thruster": "Liquid Fuel Thruster",
   "block.utm.solid_thruster": "Solid Rocket Thruster",

@@ -1,13 +1,11 @@
 package com.nadia.utm.behavior.parkour.gear.grappler;
 
-import com.nadia.utm.behavior.parkour.Actor;
-import com.nadia.utm.behavior.parkour.Binds;
-import com.nadia.utm.behavior.parkour.Cast;
-import com.nadia.utm.behavior.parkour.Sim;
+import com.nadia.utm.behavior.parkour.*;
 import com.nadia.utm.behavior.parkour.gear.Gear;
 import com.nadia.utm.behavior.parkour.gear.GearItem;
 import com.nadia.utm.behavior.parkour.gear.GearModel;
 import com.nadia.utm.client.animation.AnimationList;
+import com.nadia.utm.client.renderer.gear.GearLayer;
 import com.nadia.utm.client.renderer.gear.GrappleRopes;
 import com.nadia.utm.config.utmClientConfig;
 import com.nadia.utm.networking.payloads.EntityPullPayload;
@@ -88,10 +86,9 @@ public class Grappler extends Gear {
         }
     }
 
-    public static final double SWING_GRAVITY = 1.6;
     private static final double ENTITY_ANCHOR_HEIGHT = 0.6;
     private static final double ENTITY_AIM_MARGIN = 0.3;
-    public static final double SWING_DRAG = 0.25;
+    public static final double SWING_DRAG = 0.175;
 
     private static final double MAX_DISTANCE = 90 * Actor.SCALE;
     private static final double MIN_DISTANCE = 4 * Actor.SCALE;
@@ -101,18 +98,12 @@ public class Grappler extends Gear {
     private static final double CLEAR_RADIUS = 10 * Actor.SCALE;
     private static final double RESCAN_DISTANCE = 8;
     private static final double RESCAN_INTERVAL = 1;
-    private static final double THROW_SPEED = 300 * Actor.SCALE;
     public static final double WINDUP = 0.2;
     private static final double RECOVERY = 0.3;
     private static final double PULL_FORCE = 35 * Actor.SCALE;
-    private static final double LEVEL_ONE_PULL = 1.25;
     private static final double SLACK_REMOVED = 2 * Actor.SCALE;
     private static final double REEL_SPEED = 50 * Actor.SCALE;
-    private static final double SPEED_LOSS = 0.05;
-    private static final double HALF_BLOCK = 0.5;
-    private static final double TANGENT_ASSIST = 0.1;
     private static final double ROPE_MARGIN = 0.1 * Actor.SCALE;
-    private static final double BIAS = 0.01 * Actor.SCALE;
 
     private final List<Anchor> points = new ArrayList<>();
     private Level scanLevel;
@@ -160,6 +151,8 @@ public class Grappler extends Gear {
     @Override
     public void refillAmmo() {
         if (phase == Phase.IDLE) {
+            if (ammo < maxAmmo[level])
+                Sounds.play("grapplereload");
             super.refillAmmo();
             renderAmmo = ammo;
         }
@@ -176,6 +169,18 @@ public class Grappler extends Gear {
         renderAmmo = ammo;
     }
 
+    public double throwSpeed() {
+        return level >= 1 ? 600 * Actor.SCALE : throwSpeed0();
+    }
+
+    public static double throwSpeed0() {
+        return 300 * Actor.SCALE;
+    }
+
+    public double getSwingGravity() {
+        return GearLayer.stack(Actor.bound, utmItems.MIGHTY_MASS.get()).isEmpty() ? 1.6 : 1.815;
+    }
+
     @Override
     public boolean use(LivingEntity player) {
         if (phase != Phase.IDLE || !canActivate() || Actor.frozen() || target == null) return false;
@@ -185,11 +190,12 @@ public class Grappler extends Gear {
 
         phase = Phase.THROWING;
         throwStart = Sim.time;
-        phaseEnd = throwStart + WINDUP + Actor.rootPos(player).distanceTo(target.position()) / THROW_SPEED;
+        phaseEnd = throwStart + WINDUP + Actor.rootPos(player).distanceTo(target.position()) / throwSpeed();
         offsetScale = (Actor.rootPos(player).distanceTo(target.position()) / (90 * Actor.SCALE)) * (80 * Actor.SCALE);
         AnimationList.GRAPPLE_THROW.safePlay();
         sync(RopePayload.State.THROW, (float) (phaseEnd - throwStart));
-        // Sounds.play("grapple_throw");
+        Sounds.play("grapplethrow");
+        Sounds.play("grapplespring");
         return true;
     }
 
@@ -248,7 +254,7 @@ public class Grappler extends Gear {
         sync(yank ? RopePayload.State.YANK : RopePayload.State.NONE, 0);
         if (!yank) return;
 
-        double force = PULL_FORCE * (level >= 1 ? LEVEL_ONE_PULL : 1);
+        double force = 35 * Actor.SCALE * (level >= 1 ? 1.5 : 1);
         Vec3 pull = Actor.unit(target.position().subtract(Actor.rootPos(player))).scale(force);
         Vec3 velocity = Actor.bodyVelocity;
         double kept = Math.max(0, velocity.length() - force);
@@ -258,7 +264,7 @@ public class Grappler extends Gear {
         if (target.entity() != null)
             PacketDistributor.sendToServer(new EntityPullPayload(target.entity().getId(), (float) force));
         AnimationList.GRAPPLE_PULL.safePlay();
-        // Sounds.play("grapple_pull");
+        Sounds.play("grapplepull");
         renderAmmo = ammo;
     }
 
@@ -275,9 +281,9 @@ public class Grappler extends Gear {
         double wanted = Math.clamp(length, previous - REEL_SPEED * delta, previous + REEL_SPEED * delta);
 
         Vec3 end = !target.swingable() || target.entity() != null ? anchor : new Vec3(
-                Math.clamp(root.x, anchor.x - HALF_BLOCK, anchor.x + HALF_BLOCK),
-                Math.clamp(root.y, anchor.y - HALF_BLOCK, anchor.y + HALF_BLOCK),
-                Math.clamp(root.z, anchor.z - HALF_BLOCK, anchor.z + HALF_BLOCK));
+                Math.clamp(root.x, anchor.x - 0.5, anchor.x + 0.5),
+                Math.clamp(root.y, anchor.y - 0.5, anchor.y + 0.5),
+                Math.clamp(root.z, anchor.z - 0.5, anchor.z + 0.5));
         Cast.Hit obstruction = Cast.ray(root, end.subtract(root));
         if (obstruction.hit() && obstruction.length() < root.distanceTo(end) - ROPE_MARGIN && obstruction.pos().distanceTo(anchor) > 1)
             wanted = Math.max(wanted, distance);
@@ -288,13 +294,13 @@ public class Grappler extends Gear {
 
         Vec3 rope = next.normalize();
         double outward = relative.dot(rope);
-        double retained = relative.length() * Math.pow(1 - SPEED_LOSS, delta);
+        double retained = relative.length() * Math.pow(1 - 0.05, delta);
         double reel = Math.min(REEL_SPEED, Math.max(previous - wanted, 0) / delta);
         double radialSpeed = Math.min(Math.min(outward, 0), -reel);
 
         Vec3 tangent = relative.subtract(rope.scale(outward));
-        if (outward > 0 && tangent.length() > BIAS)
-            tangent = tangent.add(tangent.normalize().scale(Math.min(outward * TANGENT_ASSIST, REEL_SPEED)));
+        if (outward > 0 && tangent.length() > (0.01 * Actor.SCALE))
+            tangent = tangent.add(tangent.normalize().scale(Math.min(outward * 0.1, REEL_SPEED)));
 
         double swingSpeed = Math.min(outward, 0);
         double maxTangent = Math.sqrt(Math.max(retained * retained - swingSpeed * swingSpeed, 0));
@@ -331,7 +337,7 @@ public class Grappler extends Gear {
         if (point != null) return point;
 
         Cast.Hit hit = Cast.ray(origin, look.scale(MAX_DISTANCE + AIM_EXTRA));
-        if (!hit.hit() || !reachable(player, hit.pos())) return null;
+        if (!hit.hit() || unreachable(player, hit.pos())) return null;
         return new Anchor(hit.pos(), null, false, false);
     }
 
@@ -388,16 +394,16 @@ public class Grappler extends Gear {
     }
 
     private static boolean visible(LivingEntity player, Vec3 origin, Vec3 point) {
-        if (!reachable(player, point)) return false;
+        if (unreachable(player, point)) return false;
         Cast.Hit hit = Cast.ray(origin, point.subtract(origin));
         return !hit.hit() || hit.pos().distanceTo(point) <= CLEAR_RADIUS;
     }
 
-    private static boolean reachable(LivingEntity player, Vec3 point) {
+    private static boolean unreachable(LivingEntity player, Vec3 point) {
         Vec3 root = Actor.rootPos(player);
-        double time = root.distanceTo(point) / THROW_SPEED + WINDUP;
+        double time = root.distanceTo(point) / throwSpeed0() + WINDUP;
         double distance = root.add(Actor.bodyVelocity.scale(time)).distanceTo(point);
-        return distance < MAX_DISTANCE && distance > MIN_DISTANCE;
+        return !(distance < MAX_DISTANCE) || !(distance > MIN_DISTANCE);
     }
 
     private void rescan(LivingEntity player, Vec3 origin) {

@@ -485,7 +485,7 @@ public final class Physics {
 
         boolean swinging = Gear.GRAPPLER.swinging();
         if (!bubbled && !swim.active())
-            working = working.subtract(0, Actor.gravity * (swinging ? Grappler.SWING_GRAVITY : 1) * delta, 0);
+            working = working.subtract(0, Actor.gravity * (swinging ? (Gear.GRAPPLER.getSwingGravity()) : 1) * delta, 0);
 
         // ground
         grounded = isGrounded(player);

@@ -14,6 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.EnumMap;
 import java.util.EnumSet;
 
+import static com.nadia.utm.behavior.parkour.States.pipeClimb;
 import static com.nadia.utm.behavior.parkour.States.wallrun;
 
 public final class Binds {
@@ -108,7 +109,7 @@ public final class Binds {
                 if (!Actor.frozenInputsDisabled()) Dash.press();
             }
             case GEAR -> {
-                if (!Actor.frozenInputsDisabled()) Gear.useEquipped(p);
+                if (!Actor.frozenInputsDisabled() && !pipeClimb.active()) Gear.useEquipped(p);
             }
             case TOGGLE_LANTERN -> LanternLights.enabled = !LanternLights.enabled;
         }

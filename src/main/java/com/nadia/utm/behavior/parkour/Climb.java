@@ -388,8 +388,8 @@ public final class Climb extends MovementState {
         double climbSpeedAlpha = Actor.alphaFromRange(Actor.speed(), Actor.BASE_MOMENTUM, Actor.MAX_MOMENTUM, 0, 1);
         double climbSpeed = 1 - Math.cos(climbSpeedAlpha * Math.PI / 2);
 
-        double length = 0;
-        double animSpeed = 1;
+        double length;
+        double animSpeed;
         double fadeIn = 0.1;
         double skipTime = 0;
 
@@ -440,7 +440,7 @@ public final class Climb extends MovementState {
         tweenStart = now;
         animEndAt = now + Math.max(0, length - skipTime) / animSpeed;
         if (sweepPath && ("Mantle".equals(resolved) || "FastMantle".equals(resolved)))
-            tweenDuration = Math.min(tweenDuration, Math.max(fadeIn, animEndAt - now));
+            tweenDuration = Math.clamp(animEndAt - now, fadeIn, tweenDuration);
         phase = Phase.TWEEN;
 
         AnimHandle anim = switch (resolved) {
@@ -462,6 +462,8 @@ public final class Climb extends MovementState {
         anim.safeStop();
         anim.play(anim == AnimationList.FASTMANTLE ? 0.05f : 0.1f, 1, (float) animSpeed, (float) skipTime);
 
+        if (barrierVault)
+            Sounds.play("fencevault", 0.9f, Sounds.vary(1, 0.05));
         Sounds.play("grab1", 0.5f, Sounds.vary(1, 0.05));
         Sounds.play("grab2", 0.75f, Sounds.vary(1.1, 0.05));
         Sounds.cloth(0.075, 0.5f);
@@ -514,15 +516,7 @@ public final class Climb extends MovementState {
                         tweenFrom.y + (tweenTo.y - tweenFrom.y) * rise,
                         tweenFrom.z + (tweenTo.z - tweenFrom.z) * slide));
             } else if (sweepPath) {
-                Vec3 target;
-                if (alpha < PATH_SPLIT) {
-                    double rise = alpha / PATH_SPLIT;
-                    target = new Vec3(tweenFrom.x, tweenFrom.y + (tweenTo.y - tweenFrom.y) * rise, tweenFrom.z);
-                } else {
-                    double slide = (alpha - PATH_SPLIT) / (1 - PATH_SPLIT);
-                    target = new Vec3(tweenFrom.x + (tweenTo.x - tweenFrom.x) * slide, tweenTo.y,
-                            tweenFrom.z + (tweenTo.z - tweenFrom.z) * slide);
-                }
+                Vec3 target = getTarget(alpha);
                 Actor.setRootPos(p, target);
             } else {
                 Actor.setRootPos(p, tweenFrom.lerp(tweenTo, alpha));
@@ -560,6 +554,19 @@ public final class Climb extends MovementState {
         Runnable after = followup;
         followup = null;
         if (after != null) after.run();
+    }
+
+    private static Vec3 getTarget(double alpha) {
+        Vec3 target;
+        if (alpha < PATH_SPLIT) {
+            double rise = alpha / PATH_SPLIT;
+            target = new Vec3(tweenFrom.x, tweenFrom.y + (tweenTo.y - tweenFrom.y) * rise, tweenFrom.z);
+        } else {
+            double slide = (alpha - PATH_SPLIT) / (1 - PATH_SPLIT);
+            target = new Vec3(tweenFrom.x + (tweenTo.x - tweenFrom.x) * slide, tweenTo.y,
+                    tweenFrom.z + (tweenTo.z - tweenFrom.z) * slide);
+        }
+        return target;
     }
 
     public void startMantle(LocalPlayer p, Vec3 dir, double speed, Args args, Cast.Hit hips) {

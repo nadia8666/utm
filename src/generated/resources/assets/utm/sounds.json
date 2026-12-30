@@ -114,11 +114,43 @@
       }
     ]
   },
+  "parkour.dropkickcloth": {
+    "sounds": [
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/dropkickcloth"
+      }
+    ]
+  },
+  "parkour.dropkickhit": {
+    "sounds": [
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/dropkickhit"
+      }
+    ]
+  },
   "parkour.fast_wind": {
     "sounds": [
       {
         "attenuation_distance": 28,
         "name": "utm:parkour/fast_wind"
+      }
+    ]
+  },
+  "parkour.fencevault": {
+    "sounds": [
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/fencevault_1"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/fencevault_2"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/fencevault_3"
       }
     ]
   },
@@ -135,6 +167,82 @@
       {
         "attenuation_distance": 14,
         "name": "utm:parkour/grab2"
+      }
+    ]
+  },
+  "parkour.grapplepull": {
+    "sounds": [
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/grapplepull_1"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/grapplepull_2"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/grapplepull_3"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/grapplepull_4"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/grapplepull_5"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/grapplepull_6"
+      }
+    ]
+  },
+  "parkour.grapplereload": {
+    "sounds": [
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/grapplereload"
+      }
+    ]
+  },
+  "parkour.grapplespring": {
+    "sounds": [
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/grapplespring_1"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/grapplespring_2"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/grapplespring_3"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/grapplespring_4"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/grapplespring_5"
+      }
+    ]
+  },
+  "parkour.grapplethrow": {
+    "sounds": [
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/grapplethrow_1"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/grapplethrow_2"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/grapplethrow_3"
       }
     ]
   },
@@ -326,6 +434,74 @@
       }
     ]
   },
+  "parkour.pipegrab": {
+    "sounds": [
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/pipegrab_1"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/pipegrab_2"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/pipegrab_3"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/pipegrab_4"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/pipegrab_5"
+      }
+    ]
+  },
+  "parkour.pipejump": {
+    "sounds": [
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/pipejump_1"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/pipejump_2"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/pipejump_3"
+      }
+    ]
+  },
+  "parkour.pipestep": {
+    "sounds": [
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/pipestep_1"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/pipestep_2"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/pipestep_3"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/pipestep_4"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/pipestep_5"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/pipestep_6"
+      }
+    ]
+  },
   "parkour.precise_landing": {
     "sounds": [
       {
@@ -407,6 +583,22 @@
       {
         "attenuation_distance": 28,
         "name": "utm:parkour/slow_wind"
+      }
+    ]
+  },
+  "parkour.swinggrab": {
+    "sounds": [
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/swinggrab_1"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/swinggrab_2"
+      },
+      {
+        "attenuation_distance": 21,
+        "name": "utm:parkour/swinggrab_3"
       }
     ]
   },

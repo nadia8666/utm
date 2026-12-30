@@ -22,8 +22,6 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import top.theillusivec4.curios.Curios;
-import top.theillusivec4.curios.common.capability.CurioInventory;
 
 import java.util.function.Supplier;
 
@@ -193,7 +191,7 @@ public class utmItems {
         MIRACLE_WEB = register("miracle_web").generated(),
         CREEPER_SOUL = register("creeper_soul").generated();
     /// advanced
-    public static final utmItemContainer<Item> MIGHTY_MASS = register("mighty_mass"),
+    public static final utmItemContainer<Item> MIGHTY_MASS = register("mighty_mass").tooltip("item.utm.mighty_mass.tooltip"),
         FORBIDDEN_APPLE = register("forbidden_apple"),
         GOLDEN_TOOTH = register("golden_tooth"),
 

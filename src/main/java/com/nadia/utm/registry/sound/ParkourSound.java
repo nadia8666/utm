@@ -26,7 +26,23 @@ public record ParkourSound(String name, DeferredHolder<SoundEvent, SoundEvent> e
         add("slide", 14, 3, 1, 75);
         add("land", 12, 1.5f, 0.75f, 75);
         add("hard", 4, 1, 1, 75);
-        add("jump", 24, 0.7f, 1, 75);
+        add("jump", 24, 0.9f, 1, 75);
+
+        add("swinggrab", 3, 0.9f, 1, 75);
+
+        add("dropkickhit", 1, 0.8f, 1, 75);
+        add("dropkickcloth", 1, 0.8f, 1, 75);
+
+        add("pipestep", 6, 1.8f, 1, 75);
+        add("pipejump", 3, 0.7f, 1, 75);
+        add("pipegrab", 5, 1.25f, 1, 75);
+
+        add("grapplepull", 6, 0.4f, 1, 75);
+        add("grapplethrow", 3, 0.3f, 1.5f, 75);
+        add("grapplespring", 5, 0.7f, 1, 75);
+        add("grapplereload", 1, 0.7f, 1, 75);
+
+        add("fencevault", 3, 0.7f, 1, 75);
     }
 
     private static void add(String name, int variants, float volume, float speed, int studs) {

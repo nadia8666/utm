@@ -137,7 +137,7 @@ public final class PipeClimb extends MovementState {
         lookSide = 0;
         slideAnim = false;
         AnimationList.PIPECLIMB.play(0.1f, 1, 0);
-        // Sounds.play("PipeGrab");
+        Sounds.play("pipegrab");
     }
 
     @Override
@@ -146,6 +146,8 @@ public final class PipeClimb extends MovementState {
             end();
             return;
         }
+
+        Actor.resetAmmo();
 
         int bottom = ladder.getY();
         int top = ladder.getY();
@@ -179,11 +181,17 @@ public final class PipeClimb extends MovementState {
         }
         height = Actor.clamp(height, bottom, maxHeight);
 
+        float timePos = AnimationList.PIPECLIMB.time();
         if (sliding) cycle += ((cycle > 0.5 ? 0.75 : 0.25) - cycle) * Math.min(1, delta * 10);
         else cycle += (height - previousHeight) / S * CYCLE_PER_STUD;
         cycle -= Math.floor(cycle);
         if (AnimationList.PIPECLIMB.isPlaying()) AnimationList.PIPECLIMB.track().setTime((float) cycle);
-        // if (passedGrasp && Math.abs(alpha) > 0.35 && !jumping) Sounds.play("PipeStep");
+
+        float min = (float) Math.min(timePos, cycle);
+        float max = (float) Math.max(timePos, cycle);
+        boolean passedGrasp = (min < 0.83f && max > 0.83f) || (min < 0.33f && max > 0.33f);
+        if (passedGrasp && Math.abs(cycle - timePos) < 0.5 && Math.abs(alpha) > 0.35 && !jumping)
+            Sounds.play("pipestep");
 
         if (sliding != slideAnim) {
             slideAnim = sliding;
@@ -213,7 +221,7 @@ public final class PipeClimb extends MovementState {
         if (Binds.sticky(Binds.Bind.UPMOVE)) {
             Binds.clearSticky(Binds.Bind.UPMOVE);
             if (look.dot(into) < LOOK_AWAY_LIMIT) {
-                // Sounds.play("PipeJump");
+                Sounds.play("pipejump");
                 end();
                 Wallrun.wallJump(p, look, null, Actor.alphaFromRange(LEAVE_JUMP_SPEED, 0, Actor.SPRINT_THRESHOLD, 0, 1), null);
                 return;
@@ -222,7 +230,7 @@ public final class PipeClimb extends MovementState {
                 jumpStart = Sim.time;
                 jumpBase = height;
                 (cycle < 3.0 / 30 || cycle > 16.0 / 30 ? AnimationList.PIPEJUMPRIGHT : AnimationList.PIPEJUMPLEFT).play();
-                // Sounds.play("PipeJump");
+                Sounds.play("pipejump");
             }
         }
 

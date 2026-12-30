@@ -1,6 +1,7 @@
 package com.nadia.utm.behavior.parkour;
 
 import com.nadia.utm.client.animation.AnimationList;
+import com.nadia.utm.event.utmEventHost;
 import com.nadia.utm.networking.payloads.DropkickPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -9,14 +10,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.HashSet;
 import java.util.Set;
 
-import static com.nadia.utm.behavior.parkour.States.powerslide;
-import static com.nadia.utm.behavior.parkour.States.swing;
+import static com.nadia.utm.behavior.parkour.States.*;
 
 public final class Dropkick implements ActorFunction {
     private static final double S = Actor.SCALE;
@@ -38,7 +37,7 @@ public final class Dropkick implements ActorFunction {
     private boolean frozen = false;
 
     Dropkick() {
-        NeoForge.EVENT_BUS.addListener((InputEvent.InteractionKeyMappingTriggered event) -> {
+        utmEventHost.register(InputEvent.InteractionKeyMappingTriggered.class, event -> {
             LocalPlayer p = Minecraft.getInstance().player;
             if (!event.isAttack() || !Physics.controls(p) || !absorbing && !(start < 0 && ready(p))) return;
 
@@ -55,10 +54,14 @@ public final class Dropkick implements ActorFunction {
     public void reset() {
         start = -1;
         hit.clear();
+        AnimationList.DROPKICK.stop();
     }
 
     @Override
     public void step(LocalPlayer p) {
+        if (pipeClimb.active())
+            reset();
+
         boolean attack = !Binds.captured(Minecraft.getInstance()) && Minecraft.getInstance().options.keyAttack.isDown();
         boolean pressed = attack && !attackHeld;
         attackHeld = attack;
@@ -96,7 +99,7 @@ public final class Dropkick implements ActorFunction {
 
             Actor.setVelocity(dir.scale(Math.max(mag, diff + boost)).add(0, Math.min(maxVertical, maxVerticalDampened), 0));
 
-            // Sounds.play("DropkickCloth");
+            Sounds.play("dropkickcloth");
             return;
         }
 
@@ -106,7 +109,7 @@ public final class Dropkick implements ActorFunction {
                 if (!hit.add(target.getId())) continue;
 
                 double speed = Actor.velocity.length();
-                // if (hit.size() == 1) Sounds.play("DropkickHit");
+                if (hit.size() == 1) Sounds.play("dropkickhit");
                 PacketDistributor.sendToServer(new DropkickPayload(target.getId(), (float) speed));
                 if (hit.size() == 1) {
                     Vec3 back = Actor.flat(p.getLookAngle()).normalize().scale(-(speed / 2 + RECOIL));
