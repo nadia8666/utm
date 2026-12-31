@@ -9,7 +9,6 @@ import static com.nadia.utm.behavior.parkour.States.swing;
 public final class Coil extends MovementState {
     public static final double SCALE = Actor.SCALE;
     public static final double LIFT = 1.5 * SCALE;
-    public static final double LIFT_LENGTH = 0.1;
 
     private enum Phase {NONE, RISE, HOLD, LOWER}
 
@@ -57,7 +56,7 @@ public final class Coil extends MovementState {
     protected void update(LocalPlayer p) {
         double delta = Sim.TICK_DELTA;
         double now = Sim.time;
-        double perStep = delta / LIFT_LENGTH * SCALE;
+        double perStep = delta / 0.1 * SCALE;
 
         switch (phase) {
             case RISE -> {

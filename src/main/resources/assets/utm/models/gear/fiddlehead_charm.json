@@ -1,0 +1,11 @@
+{
+  "parent": "block/block",
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "model": "utm:models/gear/fiddlehead_charm.obj",
+  "textures": {
+    "1": "utm:item/fiddlehead_charm_texture",
+    "particle": "#1"
+  }
+}

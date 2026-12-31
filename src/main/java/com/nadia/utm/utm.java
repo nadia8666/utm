@@ -9,6 +9,7 @@ import com.nadia.utm.registry.attribute.utmAttributes;
 import com.nadia.utm.registry.utmRegistry;
 import com.nadia.utm.updater.AutoUpdater;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -121,6 +122,10 @@ public class utm {
 
     public static boolean isClient() {
         return FMLEnvironment.dist.isClient();
+    }
+
+    public static boolean isLogicalClient(Level level) {
+        return level.isClientSide();
     }
 
     public static boolean isServer() {

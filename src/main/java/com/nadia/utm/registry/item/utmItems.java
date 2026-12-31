@@ -218,8 +218,6 @@ public class utmItems {
         SHAKY_TRAP = register("shaky_trap"),
         TUFF_SCALE = register("tuff_scale");
 
-
-
     //TODO: IMPORTANT!!!! START PUTTING WATER AS OUTPUT IN ANTIWATER RECIPES! IMPORTANT! START DOING THAT!
     //ok
     //no
@@ -231,7 +229,8 @@ public class utmItems {
             SWORD_HAX = registerGear("sword_hax", () -> new GearItem(new Item.Properties().attributes(ItemAttributeModifiers.builder().add(
                     Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(ResourceLocation.withDefaultNamespace("utility.sh"),
                             0.50, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.BODY).build()
-            ).stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.SWORD_HAX)).generated()
+            ).stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.SWORD_HAX)).generated(),
+            FIDDLEHEAD_CHARM = registerGear("fiddlehead_charm", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.FIDDLEHEAD_CHARM)).generated().tooltip("item.utm.fiddlehead_charm.tooltip")
     ;
 
 }

@@ -7,8 +7,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import static com.nadia.utm.behavior.parkour.States.dropdown;
-import static com.nadia.utm.behavior.parkour.States.powerslide;
+import static com.nadia.utm.behavior.parkour.States.*;
 
 public final class Powerslide extends MovementState {
     public static final double S = Actor.SCALE;
@@ -82,6 +81,9 @@ public final class Powerslide extends MovementState {
         AnimationList.POWERSLIDE_IN.play(0.1f);
         Sounds.play("slide");
         last = now;
+
+        dropkick.cancel();
+
         return true;
     }
 

@@ -8,7 +8,7 @@ import com.nadia.utm.registry.model.utmModels;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.minecraft.world.phys.Vec3;
 
-public class Sword_Hax extends Gear {
+public class SwordHax extends Gear {
     public record Part(PartialModel model, GearModel.Limb limb) implements GearModel.PartBase {
         @Override
         public Vec3 offset() {
@@ -26,7 +26,7 @@ public class Sword_Hax extends Gear {
         return utmItems.SWORD_HAX.get();
     }
 
-    public Sword_Hax() {
+    public SwordHax() {
         super(0, new int[]{0}, Slot.UTILITY, new GearModel(new Part(utmModels.BOUNCE_RAIL, GearModel.Limb.HEAD)));
     }
 }

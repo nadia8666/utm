@@ -1,16 +1,16 @@
-// 1.21.1	2026-12-27T21:09:56.741587673	Item Models: utm
+// 1.21.1	2026-12-30T15:02:15.5151234	Item Models: utm
 6d60e0d2b0873e138bcfa8f5db0ca9cb6d7cd4fa assets/utm/models/item/adv_goggles.json
 0c35c7686bdc2e520fa2ede79bfa3e5855ad5ffc assets/utm/models/item/air_compressor.json
 9d13b4b18c25ee3c81b1cc65fd86954c95187339 assets/utm/models/item/aluminum_ingot.json
 8be274730d1ff844e99a3948cef3e6ec5d0d1e1c assets/utm/models/item/aluminum_ore.json
 ac40583efcb0098da55da342d789a331c75c5c1a assets/utm/models/item/aluminum_sheet.json
 f85ad09360d471517691bb8e41bd27134f3c04e9 assets/utm/models/item/ancient_apple.json
-187fe07df6ba4b6f92c44f0da065972bac46c491 assets/utm/models/item/anti_scythe.json
-96ff0623408d00db41bc7912abb94bc68e079228 assets/utm/models/item/anti_slingshot.json
 17a1762413883e806058bc2d0cc8d5a35747e4f1 assets/utm/models/item/antiwater_bucket.json
 d00e8bbfc690b4038dc14ac052a6dac3f8578493 assets/utm/models/item/antiwater_canister.json
 894361477482d77d828402f23c49c7fdbaec4171 assets/utm/models/item/antiwater_canister_light.json
 afded1bb03411dbf8693280811f28dbf45568295 assets/utm/models/item/antiwater_conduit.json
+187fe07df6ba4b6f92c44f0da065972bac46c491 assets/utm/models/item/anti_scythe.json
+96ff0623408d00db41bc7912abb94bc68e079228 assets/utm/models/item/anti_slingshot.json
 946a4a205825085440a2fadbc47be3d37c772364 assets/utm/models/item/apple_plus.json
 bb1ba93db1dc88314460ba6eefb89efc19ceeedb assets/utm/models/item/apple_upgrader.json
 679773fb2dc807de14de241f634f4748c3b5e0e4 assets/utm/models/item/arid_axe.json
@@ -52,9 +52,9 @@ aa5fa2ab1c1678079dbcf43533a18f744445a67e assets/utm/models/item/cyclesword_dull.
 52acf82910dae5e65a7e241776a423402a486e8d assets/utm/models/item/dec_sling.json
 2457e350db52c51f9e00b8c012b9dfa785d5d246 assets/utm/models/item/diamond_piker.json
 a49b44fb09b01d0016ad92420e4bbbc8d750c2bb assets/utm/models/item/electrase.json
+c75c3d20965f4de54cb4e2796b9689335190d361 assets/utm/models/item/electromagneticcore.json
 ed016039ee06c74188b9bb6033d5c24f91bf8d3e assets/utm/models/item/electro_canister.json
 bb3028e9b8f14d373c1a0487e04fdadf713bbf6f assets/utm/models/item/electro_canister_light.json
-c75c3d20965f4de54cb4e2796b9689335190d361 assets/utm/models/item/electromagneticcore.json
 ceafd2066417f1a8f93c0d45bab1628d1df45c81 assets/utm/models/item/elytra_trim_ecologist.json
 22e1fac4c57ae8fe6cb7c6d3a3be407a7658e072 assets/utm/models/item/elytra_trim_heartstwings.json
 9a8330762b9da0d24e32cd93732263ecc3a2cf66 assets/utm/models/item/elytra_trim_lesser.json
@@ -66,6 +66,7 @@ b6912f8a34e5f47793b3a45056355b5c11880109 assets/utm/models/item/enchanted_sword_
 8d14b0314f834aaad1854d850f9b7c043a413997 assets/utm/models/item/enchanted_sword_green.json
 a4495964b84cc59be5e289d9966f9ee877a88a18 assets/utm/models/item/enchanted_sword_red.json
 0e08ce62563cfd1766ab57f2472b2d0843132d30 assets/utm/models/item/fiddlecore.json
+41351815f8a574d0fb84874b4eac45bb3535eb76 assets/utm/models/item/fiddlehead_charm.json
 92fcaec4bf4c4e0d70ec342a344a87fc8c646f5f assets/utm/models/item/flint_block.json
 192ecb9b1b7a99765794b5b804b5972e54f4af1d assets/utm/models/item/flint_block_block.json
 db65c6b4682f2bc9e386e94687208a0448fdcaf5 assets/utm/models/item/flint_knife.json

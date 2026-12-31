@@ -45,6 +45,7 @@ public class utmModels {
     public static final PartialModel GRAPPLER_ANTENNAE = gearModel("grappler_antennae");
     public static final PartialModel BOUNCE_RAIL = gearModel("bounce_rail");
     public static final PartialModel LANTERN = gearModel("lantern");
+    public static final PartialModel FIDDLEHEAD_CHARM = gearModel("fiddlehead_charm");
 
     private static PartialModel gearModel(String key) {
         return PartialModel.of(utm.key("gear/" + key));

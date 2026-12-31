@@ -38,7 +38,7 @@ public record ParkourSound(String name, DeferredHolder<SoundEvent, SoundEvent> e
         add("pipegrab", 5, 1.25f, 1, 75);
 
         add("grapplepull", 6, 0.4f, 1, 75);
-        add("grapplethrow", 3, 0.3f, 1.5f, 75);
+        add("grapplethrow", 3, 0.3f, 1f, 75);
         add("grapplespring", 5, 0.7f, 1, 75);
         add("grapplereload", 1, 0.7f, 1, 75);
 
