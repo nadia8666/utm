@@ -350,9 +350,9 @@ public final class Cast {
     private record Obb(Vec3 center, Vec3[] axes, double[] half, Object owner) {
     }
 
-    static Vec3 placementLift(LocalPlayer player, BlockPos pos, SubLevel placed) {
+    static Vec3 placementLift(LocalPlayer player, BlockPos pos, SubLevel placed, Direction face) {
         Pose3dc pose = pose(placed);
-        Vec3 up = pose.transformNormal(new Vec3(0, 1, 0)).normalize();
+        Vec3 up = pose.transformNormal(Vec3.atLowerCornerOf(face.getNormal())).normalize();
         List<Obb> boxes = new ArrayList<>();
         VoxelShape shape = player.level().getBlockState(pos).getCollisionShape(player.level(), pos, CollisionContext.of(player));
         addBoxes(boxes, placed, pose, movementFrame(player), shape.move(pos.getX(), pos.getY(), pos.getZ()));

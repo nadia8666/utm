@@ -21,6 +21,40 @@ public final class Crouch {
 
     private static boolean autoCrawl = false;
     private static double lowCeilingTime = 0;
+    private static SubLevel edgeShip = null;
+    private static Vec3 edgeSpot = Vec3.ZERO;
+
+    static boolean holdEdge(LocalPlayer player, boolean jumping) {
+        SubLevel ship = Physics.ship instanceof SubLevel current ? current : edgeShip;
+        if (!edgeProtected() || jumping || ship == null || ship.isRemoved()) {
+            edgeShip = null;
+            return false;
+        }
+
+        Pose3d pose = Cast.pose(ship);
+        Vec3 feet = pose.transformPositionInverse(player.position());
+        if (supported(player, feet)) {
+            edgeShip = ship;
+            edgeSpot = feet;
+            return false;
+        }
+
+        AABB below = player.getBoundingBox().move(0, -player.maxUpStep(), 0);
+        if (edgeShip != ship || edgeSpot.distanceTo(feet) > 1.5 || player.level().getBlockCollisions(player, below).iterator().hasNext()) {
+            edgeShip = null;
+            return false;
+        }
+
+        player.setPos(pose.transformPosition(edgeSpot));
+        Physics.ship = ship;
+        return true;
+    }
+
+    private static boolean supported(LocalPlayer player, Vec3 feet) {
+        double half = player.getBbWidth() / 2;
+        return player.level().getBlockCollisions(player, new AABB(feet.x - half, feet.y - player.maxUpStep(), feet.z - half,
+                feet.x + half, feet.y, feet.z + half)).iterator().hasNext();
+    }
 
     public static void update(LocalPlayer player) {
         boolean down = Binds.isDown(Binds.Bind.CROUCH);
@@ -82,10 +116,7 @@ public final class Crouch {
         AABB box = player.getBoundingBox();
         double drop = player.maxUpStep();
         if (pose != null) {
-            Vec3 feet = pose.transformPositionInverse(player.position().add(pose.transformNormal(new Vec3(x, 0, z))));
-            double half = player.getBbWidth() / 2;
-            return !player.level().getBlockCollisions(player, new AABB(feet.x - half, feet.y - drop, feet.z - half,
-                    feet.x + half, feet.y, feet.z + half)).iterator().hasNext();
+            return !supported(player, pose.transformPositionInverse(player.position().add(pose.transformNormal(new Vec3(x, 0, z)))));
         }
         return Cast.boxFree(player, new AABB(box.minX + x, box.minY - drop - FALL_EPSILON, box.minZ + z,
                 box.maxX + x, box.minY, box.maxZ + z).deflate(FALL_EPSILON, 0, FALL_EPSILON));

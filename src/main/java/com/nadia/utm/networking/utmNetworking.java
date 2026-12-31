@@ -225,6 +225,9 @@ public class utmNetworking {
             else Eyes.clear(context.player().getUUID());
         }));
 
+        REGISTRAR.playToServer(GlideStopPayload.TYPE, GlideStopPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> context.player().stopFallFlying()));
+
         REGISTRAR.playBidirectional(ShatterPayload.TYPE, ShatterPayload.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.flow() == PacketFlow.CLIENTBOUND) Shatter.shatter(payload.pos());
             else if (context.player() instanceof ServerPlayer player) payload.apply(player);

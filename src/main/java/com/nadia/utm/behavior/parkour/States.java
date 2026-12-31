@@ -11,4 +11,5 @@ public final class States {
     public static final Swing swing = new Swing();
     public static final PipeClimb pipeClimb = new PipeClimb();
     public static final Dropkick dropkick = new Dropkick();
+    public static final Glide glide = new Glide();
 }

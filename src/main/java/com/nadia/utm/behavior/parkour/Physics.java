@@ -12,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -102,6 +103,7 @@ public final class Physics {
     private static final List<Vec3> nudges = new ArrayList<>();
     private static final List<BounceListener> bounceListeners = new ArrayList<>();
     private static BlockPos placementPushOut = null;
+    private static Direction placementFace = Direction.UP;
     private static Vec3 wind = Vec3.ZERO;
     private static double windUntil = -1;
     private static Vec3 platform = Vec3.ZERO;
@@ -155,7 +157,7 @@ public final class Physics {
 
         SubLevel placed = placementPushOut == null ? null : Sable.HELPER.getContaining(player.level(), placementPushOut);
         if (placed != null) {
-            Vec3 lift = Cast.placementLift(player, placementPushOut, placed);
+            Vec3 lift = Cast.placementLift(player, placementPushOut, placed, placementFace);
             placementPushOut = null;
             if (lift.lengthSqr() > 0) {
                 player.setPos(player.position().add(lift));
@@ -243,7 +245,8 @@ public final class Physics {
         nudges.add(impulse);
     }
 
-    public static void queuePushFromPlace(BlockPos pos) { // i named this function good
+    public static void queuePushFromPlace(BlockPos pos, Direction face) {
+        placementFace = face;
         placementPushOut = pos.immutable();
     }
 
@@ -515,7 +518,8 @@ public final class Physics {
         boolean bubbled = column.is(Blocks.BUBBLE_COLUMN);
 
         boolean swinging = Gear.GRAPPLER.swinging();
-        if (!bubbled && !swim.active())
+        boolean gliding = States.glide.active();
+        if (!bubbled && !swim.active() && !gliding)
             working = working.subtract(0, Actor.gravity * (swinging ? (Gear.GRAPPLER.getSwingGravity()) : 1) * delta, 0);
 
         // ground
@@ -550,14 +554,10 @@ public final class Physics {
         }
 
         if (swim.active()) working = Swim.modifyVelocity(player, working, delta);
-
-        if (Sim.time < platformUntil && (jumping || Sim.time - lastGroundedTime > 0.05)) {
-            working = working.add(platform);
-            platformUntil = -1;
-        }
+        if (gliding) working = Glide.modifyVelocity(player, working, delta);
 
         // drag
-        if (!swim.active() && working.length() > 0 && (!grounded || Sim.time - lastUngroundedTime > BUNNY_HOP_WINDOW)) {
+        if (!swim.active() && !gliding && working.length() > 0 && (!grounded || Sim.time - lastUngroundedTime > BUNNY_HOP_WINDOW)) {
             double drag = grounded ? Actor.groundedDrag * grip : Actor.airDrag;
             if (swinging) drag *= Grappler.SWING_DRAG;
 
@@ -573,7 +573,7 @@ public final class Physics {
 
         if (horizontal.length() > Actor.walkSpeed) angledInfluence = Math.min(1 - horizontal.normalize().dot(goal), 1);
 
-        if (goal.lengthSqr() > 0 && !swinging && !swim.active()) {
+        if (goal.lengthSqr() > 0 && !swinging && !swim.active() && !gliding) {
             Vec3 dir = goal.normalize().scale(Actor.walkSpeed * Actor.inputScale);
             double speed = Math.min(delta * RAW_INFLUENCE_FACTOR * influence * angledInfluence, 1);
 
@@ -699,6 +699,12 @@ public final class Physics {
         }
         nudges.clear();
 
+        if (Sim.time < platformUntil && (jumping || !grounded)) {
+            working = working.add(platform);
+            target = target.add(platform);
+            platformUntil = -1;
+        }
+
         if (Double.isNaN(target.x + target.y + target.z)) target = last;
 
         if (!grounded && moved.onGround() && last.y < -6 && !Binds.isDown(Binds.Bind.CROUCH)) {
@@ -716,6 +722,13 @@ public final class Physics {
         }
 
         if (onGround && target.y < 0) target = target.with(Axis.Y, 0);
+
+        if (Crouch.holdEdge(player, jumping)) {
+            target = Vec3.ZERO;
+            working = Vec3.ZERO;
+            onGround = true;
+            player.setOnGround(true);
+        }
 
         Actor.bodyVelocity = target;
         publish(player, target);

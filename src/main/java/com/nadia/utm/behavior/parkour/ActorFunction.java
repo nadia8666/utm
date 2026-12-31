@@ -24,6 +24,7 @@ public interface ActorFunction {
             swing,
             pipeClimb,
             dropkick,
+            glide,
             of(Gear::step, () -> {
             }),
             of(Sounds::step, Sounds::reset)

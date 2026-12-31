@@ -1,6 +1,7 @@
 package com.nadia.utm.block.misc.aerowall;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.nadia.utm.behavior.parkour.Shatter;
 import com.nadia.utm.client.renderer.IBlockstateRotatedRenderer;
 import com.nadia.utm.client.renderer.utmRenderTypes;
 import com.nadia.utm.event.ForceLoad;
@@ -28,6 +29,7 @@ public class AerowallRenderer implements BlockEntityRenderer<AerowallBlockEntity
     public void render(@NotNull AerowallBlockEntity be, float partialTicks, @NotNull PoseStack ms, @NotNull MultiBufferSource buffer, int light, int overlay) {
         RenderType rt = VeilRenderType.get(utmRenderTypes.AEROWALL);
         if (rt == null) return;
+        if (Shatter.broken(be.getBlockPos())) return;
         SuperByteBuffer wall = CachedBuffers.partial(utmModels.AEROWALL, be.getBlockState());
 
         new PoseUtil(ms).push().run(() -> rotateByFacing(be, ms)).run(() -> wall.light(light).renderInto(ms, buffer.getBuffer(rt))).pop();

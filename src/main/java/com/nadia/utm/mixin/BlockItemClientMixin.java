@@ -21,6 +21,6 @@ public abstract class BlockItemClientMixin {
         if (!(context.getPlayer() instanceof LocalPlayer player) || player != Actor.bound) return;
 
         BlockPos pos = context.getClickedPos();
-        Physics.queuePushFromPlace(pos);
+        Physics.queuePushFromPlace(pos, context.getClickedFace());
     }
 }
