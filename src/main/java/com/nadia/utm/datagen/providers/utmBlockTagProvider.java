@@ -1,5 +1,6 @@
 package com.nadia.utm.datagen.providers;
 
+import com.mk2525.vsfluidlink.registry.ModBlocks;
 import com.nadia.utm.behavior.space.SpaceStateHandler;
 import com.nadia.utm.registry.block.utmBlockContainer;
 import com.nadia.utm.registry.tags.utmTags;
@@ -73,7 +74,7 @@ public class utmBlockTagProvider extends BlockTagsProvider {
                 Blocks.COAL_BLOCK
         );
 
-        tag(utmTags.BLOCK.BYPASS_RPM).add(
+        tag(utmTags.BLOCK.BYPASS_RPM).add( // replace both cogs & shaft with sturdy variants once Made
                 SimBlocks.SWIVEL_BEARING.get(),
                 SimBlocks.SWIVEL_BEARING_LINK_BLOCK.get(),
                 AllBlocks.SHAFT.get(),
@@ -82,6 +83,14 @@ public class utmBlockTagProvider extends BlockTagsProvider {
                 AllBlocks.GEARSHIFT.get(),
                 AllBlocks.ENCASED_CHAIN_DRIVE.get(),
                 AllBlocks.ENCASED_FAN.get(),
+                AllBlocks.COGWHEEL.get(),
+                AllBlocks.MECHANICAL_PUMP.get(),
+                AllBlocks.MECHANICAL_PRESS.get(),
+                AllBlocks.ROTATION_SPEED_CONTROLLER.get(),
+
+                ModBlocks.HOSE_CONNECTOR.get(),
+                ModBlocks.CHAIN_CONNECTOR.get(),
+                ModBlocks.HOSE_DECORATION.get(),
 
                 AllBlocks.FLYWHEEL.get()
         );

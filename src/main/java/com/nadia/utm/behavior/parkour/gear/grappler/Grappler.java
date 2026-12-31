@@ -150,8 +150,8 @@ public class Grappler extends Gear {
 
     @Override
     public void refillAmmo() {
-        if (phase == Phase.IDLE) {
-            if (ammo < maxAmmo[level])
+        if (phase == Phase.IDLE || level >= 1) {
+            if (ammo < maxAmmo[level] && phase == Phase.IDLE)
                 Sounds.play("grapplereload");
             super.refillAmmo();
             renderAmmo = ammo;
