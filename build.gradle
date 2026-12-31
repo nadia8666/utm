@@ -54,6 +54,11 @@ repositories {
     }
 
     maven {
+        name = "Sleeping Town"
+        url = "https://repo.sleeping.town/"
+    }
+
+    maven {
         name = "ModMaven"
         url = "https://modmaven.dev/"
     }

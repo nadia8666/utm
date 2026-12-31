@@ -1,6 +1,9 @@
 package com.nadia.utm.client.renderer.advanced_goggles;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.nadia.utm.behavior.parkour.Actor;
+import com.nadia.utm.config.utmClientConfig;
+import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.events.OxygenPayloadEvent;
 import com.nadia.utm.event.utmEventHost;
@@ -50,6 +53,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -73,6 +77,8 @@ public class AdvancedGogglesRenderer {
     public static int LAST_Y = 0;
     public static int LAST_X = 0;
     public static String GAP = "    ";
+
+    public static PinnedPanel ADVANCED_HUD = new PinnedPanel(731, 0, 0);
 
     public static void renderOverlay(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
@@ -104,8 +110,7 @@ public class AdvancedGogglesRenderer {
 
             if (be instanceof IHaveCustomOverlayIcon customOverlayIcon) {
                 item = customOverlayIcon.getIcon(crouching);
-                if (item.is(AllItems.GOGGLES))
-                    item = utmItems.GOGGLES.ITEM.toStack();
+                if (item.is(AllItems.GOGGLES)) item = utmItems.GOGGLES.ITEM.toStack();
             }
 
             if (!blockTooltip(world, pos, be, tooltip, crouching)) {
@@ -149,19 +154,19 @@ public class AdvancedGogglesRenderer {
     private static void renderPanels(GuiGraphics guiGraphics, Minecraft mc, ClientLevel world, boolean crouching) {
         List<PinnedPanel> forRemoval = new ArrayList<>();
 
+        ItemStack item = utmItems.GOGGLES.ITEM().toStack();
         for (PinnedPanel panel : PINNED_PANELS) {
             List<Component> tooltip = new ArrayList<>();
-            ItemStack item = utmItems.GOGGLES.ITEM().toStack();
 
-            if (panel.IS_ENTITY) {
-                Entity entity = getEntity(world, panel.ENTITY_ID);
+            if (panel.isEntity) {
+                Entity entity = getEntity(world, panel.entityId);
                 if (entity == null || !entity.isAlive()) {
                     forRemoval.add(panel);
                     continue;
                 }
                 entityTooltip(entity, tooltip, crouching);
             } else {
-                BlockPos pos = getPos(world, panel.POS);
+                BlockPos pos = getPos(world, panel.pos);
                 BlockEntity be = world.getBlockEntity(pos);
                 if (be == null) {
                     forRemoval.add(panel);
@@ -169,19 +174,39 @@ public class AdvancedGogglesRenderer {
                 }
                 if (be instanceof IHaveCustomOverlayIcon customOverlayIcon) {
                     item = customOverlayIcon.getIcon(crouching);
-                    if (item.is(AllItems.GOGGLES))
-                        item = utmItems.GOGGLES.ITEM.toStack();
+                    if (item.is(AllItems.GOGGLES)) item = utmItems.GOGGLES.ITEM.toStack();
                 }
                 blockTooltip(world, pos, be, tooltip, crouching);
             }
 
             if (tooltip.isEmpty()) continue;
 
-            drawTooltip(guiGraphics, mc, tooltip, item, panel.X, panel.Y, 1.0f, true, panel);
+            drawTooltip(guiGraphics, mc, tooltip, item, panel.x, panel.y, 1.0f, true, panel);
+        }
+
+        if (utmServerConfig.parkourEnabled() && utmClientConfig.advancedHud()) {
+            List<Component> tooltip = new ArrayList<>();
+
+            Vec3 vel = Actor.velocity;
+
+            double x = vel.x;
+            double y = vel.y;
+            double z = vel.z;
+            double hz = Math.sqrt(x * x + z * z);
+
+            utmLang.text("vel3d: %s %s %s".formatted(formatVelocity(x), formatVelocity(y), formatVelocity(z))).addTo(tooltip);
+            utmLang.text("vel2d: %s %s".formatted(formatVelocity(hz), formatVelocity(y))).addTo(tooltip);
+            utmLang.text("vel1d: %s".formatted(formatVelocity(vel.length()))).addTo(tooltip);
+
+            drawTooltip(guiGraphics, mc, tooltip, ItemStack.EMPTY, ADVANCED_HUD.x, ADVANCED_HUD.y, 1, false, ADVANCED_HUD);
         }
 
         for (PinnedPanel panel : forRemoval)
             PINNED_PANELS.remove(panel);
+    }
+
+    private static String formatVelocity(double value) {
+        return String.format(Locale.ROOT, "%06.1f", Math.floor(value * 10) / 10);
     }
 
     private static void drawTooltip(GuiGraphics guiGraphics, Minecraft mc, List<Component> tooltip, ItemStack item, int posX, int posY, float fade, boolean pinned, PinnedPanel panel) {
@@ -191,8 +216,7 @@ public class AdvancedGogglesRenderer {
         int tooltipTextWidth = 0;
         for (FormattedText textLine : tooltip) {
             int textLineWidth = mc.font.width(textLine);
-            if (textLineWidth > tooltipTextWidth)
-                tooltipTextWidth = textLineWidth;
+            if (textLineWidth > tooltipTextWidth) tooltipTextWidth = textLineWidth;
         }
 
         int tooltipHeight = 8;
@@ -209,11 +233,11 @@ public class AdvancedGogglesRenderer {
         posX = Math.max(posX, -5);
         posY = Math.max(posY, 20);
 
-        if (pinned && panel != null) {
-            panel.WIDTH = tooltipTextWidth;
-            panel.HEIGHT = tooltipHeight - 10;
-            panel.RENDER_X = posX;
-            panel.RENDER_Y = posY;
+        if (pinned && panel != null || panel == ADVANCED_HUD) {
+            panel.width = tooltipTextWidth;
+            panel.height = tooltipHeight - 10;
+            panel.renderX = posX;
+            panel.renderY = posY;
         }
 
         CClient cfg = AllConfigs.client();
@@ -230,8 +254,7 @@ public class AdvancedGogglesRenderer {
         }
 
         GuiGameElement.of(item).at(posX + 10, posY - 16, 450).render(guiGraphics);
-        if (pinned)
-            guiGraphics.drawString(mc.font, "x", posX + 12, posY + tooltipHeight - 19, 0xFFFF5555);
+        if (pinned) guiGraphics.drawString(mc.font, "x", posX + 12, posY + tooltipHeight - 19, 0xFFFF5555);
         RemovedGuiUtils.drawHoveringText(guiGraphics, tooltip, posX, posY, width, height, -1, colorBackground.getRGB(), colorBorderTop.getRGB(), colorBorderBot.getRGB(), mc.font);
 
         pose.popPose();
@@ -294,12 +317,11 @@ public class AdvancedGogglesRenderer {
 
     private static void entityTooltip(Entity entity, List<Component> tooltip, boolean isShifting) {
         Integer oxygen = entity.getExistingDataOrNull(utmAttachments.TEMPORARY_OXYGEN);
-        if (oxygen != null) {
+        if (oxygen != null && oxygen > 0)
             utmLang.text((oxygen / 20) + "s").style(ChatFormatting.AQUA).space().add(utmLang.text("of oxygen remaining").style(ChatFormatting.GRAY)).forGoggles(tooltip);
-        }
 
         if (!tooltip.isEmpty()) {
-            utmLang.text("").add(entity.getDisplayName()).space().text("Info:").forGoggles(tooltip);
+            utmLang.text(entity.getDisplayName().getString()).space().text("Info:").forGoggles(tooltip);
 
             tooltip.addFirst(tooltip.getLast());
             tooltip.removeLast();
@@ -326,33 +348,45 @@ public class AdvancedGogglesRenderer {
     }
 
     private static boolean isPinned(BlockPos pos) {
-        return PINNED_PANELS.stream().anyMatch(p -> !p.IS_ENTITY && p.POS.equals(pos));
+        return PINNED_PANELS.stream().anyMatch(p -> !p.isEntity && p.pos.equals(pos));
     }
 
     private static boolean isPinned(UUID uuid) {
-        return PINNED_PANELS.stream().anyMatch(p -> p.IS_ENTITY && p.ENTITY_ID.equals(uuid));
+        return PINNED_PANELS.stream().anyMatch(p -> p.isEntity && p.entityId.equals(uuid));
     }
 
     public static class PinnedPanel {
-        public final boolean IS_ENTITY;
-        public BlockPos POS;
-        public UUID ENTITY_ID;
-        public int X, Y;
-        public int RENDER_X = 0, RENDER_Y = 0;
-        public int WIDTH, HEIGHT;
+        public final boolean isEntity;
+        public final boolean isUnique;
+        public BlockPos pos;
+        public UUID entityId;
+        public int x, y;
+        public int renderX = 0, renderY = 0;
+        public int width, height;
+        public int uniqueId;
 
         public PinnedPanel(BlockPos pos, int x, int y) {
-            this.IS_ENTITY = false;
-            this.POS = pos;
-            this.X = x;
-            this.Y = y;
+            this.isEntity = false;
+            this.isUnique = false;
+            this.pos = pos;
+            this.x = x;
+            this.y = y;
         }
 
         public PinnedPanel(UUID entityId, int x, int y) {
-            this.IS_ENTITY = true;
-            this.ENTITY_ID = entityId;
-            this.X = x;
-            this.Y = y;
+            this.isEntity = true;
+            this.isUnique = false;
+            this.entityId = entityId;
+            this.x = x;
+            this.y = y;
+        }
+
+        public PinnedPanel(int uniqueID, int x, int y) {
+            this.isEntity = true;
+            this.isUnique = false;
+            this.uniqueId = uniqueID;
+            this.x = x;
+            this.y = y;
         }
     }
 
@@ -367,10 +401,8 @@ public class AdvancedGogglesRenderer {
             if (mc.level != null) {
                 Entity entity = getEntity(mc.level, uuid);
                 if (entity != null) {
-                    if (oxygen == -1)
-                        entity.removeData(utmAttachments.TEMPORARY_OXYGEN);
-                    else
-                        entity.setData(utmAttachments.TEMPORARY_OXYGEN, oxygen);
+                    if (oxygen == -1) entity.removeData(utmAttachments.TEMPORARY_OXYGEN);
+                    else entity.setData(utmAttachments.TEMPORARY_OXYGEN, oxygen);
                 }
             }
         });

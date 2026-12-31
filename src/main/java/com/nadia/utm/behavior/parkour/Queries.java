@@ -289,11 +289,13 @@ public final class Queries {
     public static Response queryDown() {
         if (Actor.frozen()) return null;
 
+        Powerslide.lastTry = Sim.now();
+
         if (!Actor.ground) {
             Actor.preparing = Sim.time;
 
             if (!Actor.isJumping()
-                    && (Actor.ground || Actor.withinCoyote())
+                    && Actor.withinCoyote()
                     && Actor.velocity.length() > Powerslide.MIN_SPEED
                     && Actor.velocity.y > 30 * S) {
                 return new Response(Kind.POWERSLIDE, null, true, null, Vec3.ZERO, 0);

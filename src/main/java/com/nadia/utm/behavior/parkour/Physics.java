@@ -5,6 +5,7 @@ import com.nadia.utm.behavior.parkour.gear.grappler.Grappler;
 import com.nadia.utm.config.utmServerConfig;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.Pose3d;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.client.Minecraft;
@@ -89,6 +90,7 @@ public final class Physics {
     static SubLevel standShip = null;
     static Vec3 standSpot = Vec3.ZERO;
     static double pinUntil = -1;
+    private static int lostSteps = 0;
     private static Object anchorOwner = null;
     private static Pose3d anchor = null;
 
@@ -131,7 +133,23 @@ public final class Physics {
             player.setPos(Cast.pose(plot).transformPosition(player.position()));
             return;
         }
-        if (ship != null && Cast.removed(ship)) ship = null;
+        if (ship != null && Cast.removed(ship)) {
+            SubLevel lost = ship instanceof SubLevel subLevel && subLevel.getLevel() == player.level() && lostSteps++ < 600 ? subLevel : null;
+            SubLevelContainer container = SubLevelContainer.getContainer(player.level());
+            SubLevel found = lost == null || container == null ? null : container.getSubLevel(lost.getUniqueId());
+
+            if (lost == null) ship = null;
+            else if (found == null || found.isRemoved()) {
+                Actor.bodyVelocity = Vec3.ZERO;
+                publish(player, Actor.bodyVelocity);
+                return;
+            } else {
+                player.setPos(Cast.pose(found).transformPosition(lost.logicalPose().transformPositionInverse(player.position())));
+                ship = found;
+                anchorOwner = null;
+            }
+        }
+        lostSteps = 0;
         if (ship != null) ride(player);
 
         Vec3 push = Cast.shipPush(player, ship);
@@ -172,7 +190,7 @@ public final class Physics {
     static void attach(LocalPlayer player) {
         standShip = ship instanceof SubLevel standing ? standing : null;
         if (standShip != null) standSpot = Cast.pose(standShip).transformPositionInverse(player.position());
-        if (climb.active() || States.pipeClimb.active()) return;
+        if (lostSteps > 0 || climb.active() || States.pipeClimb.active()) return;
 
         Object next;
         if (wallrun.active()) next = Cast.shipNear(player, Wallrun.pos);
@@ -423,6 +441,7 @@ public final class Physics {
 
     // step
     public static void step(LocalPlayer player) {
+        if (lostSteps > 0) return;
         double delta = Sim.TICK_DELTA;
         stepOffset -= stepOffset * Math.min(delta * STAIR_INFLUENCE, 1);
 

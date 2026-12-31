@@ -17,6 +17,7 @@ public class utmClientConfig {
     public static final ModConfigSpec.BooleanValue HOLD_TO_WALL_RUN;
     public static final ModConfigSpec.BooleanValue COIL_LAND_POWERSLIDE;
     public static final ModConfigSpec.BooleanValue GRAPPLER_BABY_AIM;
+    public static final ModConfigSpec.BooleanValue PARKOUR_ADVANCED_HUD;
     public static final ModConfigSpec SPEC;
 
     static {
@@ -31,6 +32,7 @@ public class utmClientConfig {
         BUILDER.push("client_ui");
         ALTERNATE_TAB_MENU = BUILDER.define("altTabMenu", true);
         AMMO_HUD_ENABLED = BUILDER.define("ammoHudEnabled", true);
+        PARKOUR_ADVANCED_HUD = BUILDER.define("parkourAdvancedHud", false);
         BUILDER.pop();
 
         BUILDER.push("client_visual");
@@ -58,6 +60,10 @@ public class utmClientConfig {
 
     public static boolean ammoEnabled() {
         return SPEC.isLoaded() && AMMO_HUD_ENABLED.getAsBoolean();
+    }
+
+    public static boolean advancedHud() {
+        return SPEC.isLoaded() && PARKOUR_ADVANCED_HUD.getAsBoolean();
     }
 
     public static boolean grapplerBabyAimEnabled() {

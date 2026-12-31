@@ -33,6 +33,8 @@
   "utm.configuration.altTabMenu.tooltip": "Should utm replace the tab menu with a more detailed varaint?",
   "utm.configuration.ammoHudEnabled": "Actor Ammo Display",
   "utm.configuration.ammoHudEnabled.tooltip": "Should player ammo arrows be displayed on the HUD",
+  "utm.configuration.parkourAdvancedHud": "Parkour Adv. HUD",
+  "utm.configuration.parkourAdvancedHud.tooltip": "With the Advanced Goggles equipped, should you see the advanced movement hud?",
   "utm.configuration.autoUpdate": "Auto Update Enabled",
   "utm.configuration.autoUpdate.tooltip": "Should utm automatically update.",
   "utm.configuration.heavyMetalAnvilLV": "Heavy-Metal Anvil Reinforcement Req.",

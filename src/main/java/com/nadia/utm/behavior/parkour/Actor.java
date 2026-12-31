@@ -618,6 +618,7 @@ public final class Actor {
                 AnimationList.safeStopAll();
                 if (!holding) player.setDeltaMovement(Vec3.ZERO);
                 bedShip = player.isSleeping() ? Physics.standShip : null;
+                Physics.pinUntil = -1;
                 lastRiding = true;
             }
             heldHandle = holding;
@@ -646,8 +647,11 @@ public final class Actor {
                 Physics.pinShip = bedShip;
                 Physics.pinSpot = Physics.standSpot;
                 Physics.pinUntil = Sim.time + BED_PIN_TIME;
-            } else if (mountedShip != null && !mountedShip.isRemoved()) {
-                if (Sable.HELPER.getContaining(player.level(), player.position()) == null)
+            } else if (mountedShip != null && mountedShip.getLevel() == player.level()) {
+                if (mountedShip.isRemoved()) {
+                    if (mountedShip.getPlot().contains(player.position()))
+                        player.setPos(mountedShip.logicalPose().transformPosition(player.position()));
+                } else if (Sable.HELPER.getContaining(player.level(), player.position()) == null)
                     player.setPos(Cast.pose(mountedShip).transformPosition(mountedShip.logicalPose().transformPositionInverse(player.position())));
                 Physics.ship = mountedShip;
             }

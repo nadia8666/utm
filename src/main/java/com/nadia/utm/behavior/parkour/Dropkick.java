@@ -22,7 +22,7 @@ public final class Dropkick implements ActorFunction {
     private static final double S = Actor.SCALE;
     private static final double HIT_START = 14.0 / 60;
     private static final double HIT_LENGTH = 0.5;
-    private static final double LAND_CHECK = 29.0 / 60;
+    private static final double LAND_CHECK = .1;
     private static final double HIT_RADIUS = 2.5 * S;
     private static final double DROPKICK_DURATION = 2.15; // deviation
     private static final double LAND_SPEED_LOSS = 4;
@@ -74,6 +74,8 @@ public final class Dropkick implements ActorFunction {
             if (!pressed || !ready(p)) return;
             absorbing = true;
 
+
+            Vec3 vel = powerslide.active() ? Powerslide.velocity : Actor.velocity;
             if (powerslide.active()) powerslide.end();
             start = Sim.time;
             last = root;
@@ -82,17 +84,16 @@ public final class Dropkick implements ActorFunction {
             AnimationList.DROPKICK.play(0);
             AnimationList.COIL.stop();
 
-            Vec3 flat = Actor.velocity.with(Direction.Axis.Y, 0);
+            Vec3 flat = vel.with(Direction.Axis.Y, 0);
             double mag = flat.length();
-            Vec3 dir = mag > 0.001 ? flat.normalize() : Actor.rootLook(Actor.bound);
+            Vec3 dir = Actor.rootLook(Actor.bound);
 
             if (swing.active()) {
                 mag = Math.max(mag + 12 * Actor.SCALE, mag * 1.1);
-                dir = Actor.rootLook(Actor.bound);
                 swing.stop();
             }
 
-            double y = Actor.velocity.y;
+            double y = vel.y;
             double maxVertical = 16 * Actor.SCALE;
             double maxVerticalDampened = y > maxVertical ? maxVertical + (y - maxVertical) / (5 * Actor.SCALE) : y;
 
@@ -122,12 +123,12 @@ public final class Dropkick implements ActorFunction {
 
         last = root;
 
-        if (!frozen && elapsed > LAND_CHECK) {
+        if (!frozen && elapsed > 0.483) {
             frozen = true;
             AnimationList.DROPKICK.adjustSpeed(0);
         }
 
-        if (elapsed > LAND_CHECK && p.onGround() || swing.active() || !AnimationList.DROPKICK.isPlaying() || elapsed >= DROPKICK_DURATION) {
+        if (elapsed > 0.125 && p.onGround() || swing.active() || !AnimationList.DROPKICK.isPlaying() || elapsed >= DROPKICK_DURATION) {
             boolean playing = AnimationList.DROPKICK.isPlaying();
             AnimationList.DROPKICK.stop();
             if (playing && Actor.ground && !powerslide.active() && start != -1) {

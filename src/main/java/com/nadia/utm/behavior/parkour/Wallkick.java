@@ -3,6 +3,7 @@ package com.nadia.utm.behavior.parkour;
 import com.nadia.utm.client.animation.AnimationDef;
 import com.nadia.utm.client.animation.AnimationList;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 public final class Wallkick {
@@ -16,8 +17,9 @@ public final class Wallkick {
     public static boolean canKick(LocalPlayer p, Vec3 root, Vec3 dir) {
         if (!Actor.air || Actor.ammoWallkick <= 0 || !Dash.airActive) return false;
         if (Actor.velocity.y <= -75 * SCALE || Sim.time - Dash.lastAirUse >= Dash.WALLKICK_WINDOW) return false;
-
-        return Cast.ray(root.add(0, -Actor.scaledHeight(p, 2 * SCALE), 0), dir.scale(-6 * SCALE)).hit();
+        Vec3 look = Actor.rootLook(Actor.bound);
+        Vec3 rootRight = new Vec3(look.z, 0, -look.x);
+        return Cast.ray(root.add(0, -Actor.scaledHeight(p, 2 * SCALE), 0), dir.scale(-6 * SCALE)).hit() || Cast.ray(root.add(0, -Actor.scaledHeight(p, 2 * SCALE), 0).add(rootRight), dir.scale(-6 * SCALE)).hit() || Cast.ray(root.add(0, -Actor.scaledHeight(p, 2 * SCALE), 0).add(rootRight.scale(-1)), dir.scale(-6 * SCALE)).hit();
     }
 
     public static void perform(Vec3 dir) {
@@ -35,7 +37,10 @@ public final class Wallkick {
         double speed = Actor.alphaFromRange(Actor.speed(), MIN_SPEED, MAX_SPEED, MIN_MOMENTUM, MAX_MOMENTUM);
         Vec3 velocity = dir.scale(speed);
 
-        Actor.setVelocity(new Vec3(velocity.x, UP_MOMENTUM, velocity.z));
+        Vec3 add = Actor.velocity.normalize().scale(Math.max(0, Actor.velocity.length() - velocity.length())).add(velocity);
+        Vec3 target = add.normalize().scale(Math.max(Actor.velocity.length(), velocity.length()));
+
+        Actor.setVelocity(target.with(Direction.Axis.Y, UP_MOMENTUM));
         Actor.speedBoost();
         Sounds.cloth(0.05, 0.75f);
 

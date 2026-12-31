@@ -19,6 +19,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = ServerGamePacketListenerImpl.class, remap = false)
 public class ServerGamePacketListenerImplMixin {
     @Shadow
+    private boolean updateAwaitingTeleport() {
+        return false;
+    }
+
+    @Shadow
     private boolean clientIsFloating;
 
     @Shadow
@@ -50,6 +55,10 @@ public class ServerGamePacketListenerImplMixin {
         ServerPlayer player = sgpl.player;
         PacketUtils.ensureRunningOnSameThread(packet, sgpl, player.serverLevel());
         ServerLevel serverlevel = player.serverLevel();
+        if (updateAwaitingTeleport()) {
+            ci.cancel();
+            return;
+        }
         ((ServerboundMovePlayerPacketExtension) packet).sable$handle(player);
         if (player.isPassenger()) return;
         double x = utm$clampH(packet.getX(player.getX()));

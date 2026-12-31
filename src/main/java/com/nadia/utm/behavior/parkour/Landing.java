@@ -10,6 +10,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.function.Consumer;
 
+import static com.nadia.utm.behavior.parkour.States.dropkick;
 import static com.nadia.utm.behavior.parkour.States.powerslide;
 
 public final class Landing {
@@ -171,17 +172,23 @@ public final class Landing {
 
                 float length = AnimationList.LAND4S.length();
                 if (length > 0 && fourSpeed > 0) AnimationList.LAND4S.stopAfter(length * 0.75 / fourSpeed, 0.1f, now);
+                dropkick.cancel();
             } else if ("hard".equals(type)) {
                 Actor.freeze("land", false);
 
                 boolean forward = Actor.velocity.dot(Actor.rootLook(p)) >= 0;
                 (forward ? AnimationList.LANDHARD : AnimationList.LANDHARD_BACKWARDS).play(0.1f);
+                dropkick.cancel();
             }
+
 
             if (damage > 0)
                 PacketDistributor.sendToServer(new ParkourDamagePayload(damage));
 
             onLand.accept(new Result(type, damage, rawDamage, studsFallen, prepMs));
+            if (damage <= 0 && (type == null || type.equals("stumble")))
+                if (Sim.now() - Powerslide.lastTry <= .3 && Actor.velocity.length() > Powerslide.MIN_SPEED)
+                    powerslide.start(Actor.bound);
         }
 
         double bufferTime = Binds.isDown(Binds.Bind.UPMOVE) ? Jump.HELD_BUFFER_TIME : Jump.JUMP_BUFFER_TIME;

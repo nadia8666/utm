@@ -11,6 +11,8 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.stream.Stream;
+
 @ForceLoad(dist = Dist.CLIENT)
 public class GoggleInputHandler {
     static {
@@ -26,8 +28,8 @@ public class GoggleInputHandler {
 
         utmEventHost.register(ScreenEvent.MouseDragged.Pre.class, event -> {
             if (AdvancedGogglesRenderer.CURRENT_PANEL != null) {
-                AdvancedGogglesRenderer.CURRENT_PANEL.X = (int) event.getMouseX() - AdvancedGogglesRenderer.OFF_X;
-                AdvancedGogglesRenderer.CURRENT_PANEL.Y = (int) event.getMouseY() - AdvancedGogglesRenderer.OFF_Y;
+                AdvancedGogglesRenderer.CURRENT_PANEL.x = (int) event.getMouseX() - AdvancedGogglesRenderer.OFF_X;
+                AdvancedGogglesRenderer.CURRENT_PANEL.y = (int) event.getMouseY() - AdvancedGogglesRenderer.OFF_Y;
                 event.setCanceled(true);
             }
         });
@@ -64,14 +66,14 @@ public class GoggleInputHandler {
 
         if (action == GLFW.GLFW_PRESS) {
             if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-                for (AdvancedGogglesRenderer.PinnedPanel panel : AdvancedGogglesRenderer.PINNED_PANELS) {
-                    if (mouseX >= panel.RENDER_X + 10 && mouseX <= panel.RENDER_X + panel.WIDTH + 15 && mouseY >= panel.RENDER_Y - 16 && mouseY <= panel.RENDER_Y + panel.HEIGHT) {
-                        if (mouseX <= panel.RENDER_X + 10 + (mc.font.width("x")) && mouseY >= panel.RENDER_Y + panel.HEIGHT - mc.font.lineHeight) {
+                for (AdvancedGogglesRenderer.PinnedPanel panel : Stream.concat(AdvancedGogglesRenderer.PINNED_PANELS.stream(), Stream.of(AdvancedGogglesRenderer.ADVANCED_HUD)).toList()) {
+                    if (mouseX >= panel.renderX + 10 && mouseX <= panel.renderX + panel.width + 15 && mouseY >= panel.renderY - 16 && mouseY <= panel.renderY + panel.height) {
+                        if (mouseX <= panel.renderX + 10 + (mc.font.width("x")) && mouseY >= panel.renderY + panel.height - mc.font.lineHeight && panel != AdvancedGogglesRenderer.ADVANCED_HUD) {
                             AdvancedGogglesRenderer.PINNED_PANELS.remove(panel);
                         } else {
                             AdvancedGogglesRenderer.CURRENT_PANEL = panel;
-                            AdvancedGogglesRenderer.OFF_X = mouseX - panel.X;
-                            AdvancedGogglesRenderer.OFF_Y = mouseY - panel.Y;
+                            AdvancedGogglesRenderer.OFF_X = mouseX - panel.x;
+                            AdvancedGogglesRenderer.OFF_Y = mouseY - panel.y;
                         }
                         return true;
                     }

@@ -19,6 +19,7 @@ public final class Powerslide extends MovementState {
     public static Vec3 velocity = Vec3.ZERO;
     public static double last = 0;
     public static double entrySpeed = 0;
+    public static double lastTry = 0;
 
     private static double lastPowerslide = 0;
 
