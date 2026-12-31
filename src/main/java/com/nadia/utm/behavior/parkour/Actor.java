@@ -576,6 +576,7 @@ public final class Actor {
         ActorFunction.ALL.forEach(function -> function.step(bound));
 
         prePhysics(mc, bound);
+        Shatter.touch(bound);
         Physics.step(bound);
         postPhysics(mc);
         Physics.attach(bound);

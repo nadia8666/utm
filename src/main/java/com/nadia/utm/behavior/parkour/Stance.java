@@ -19,10 +19,11 @@ public final class Stance {
     private static final double LOW_HEIGHT_MARGIN = 0.15;
 
     private static double sent = 0;
+    private static boolean sentProne = false;
 
     public static double height() {
         if (powerslide.active()) return 0;
-        if (Crouch.crawling || swim.active()) return LOW_HEIGHT;
+        if (Crouch.crawling || swim.active() || Climb.low) return LOW_HEIGHT;
         return Crouch.active ? CROUCH_HEIGHT : 0;
     }
 
@@ -43,9 +44,11 @@ public final class Stance {
 
     public static void update(LocalPlayer player) {
         double height = height();
-        if (height == sent) return;
+        boolean prone = swim.active() || Climb.wet;
+        if (height == sent && prone == sentProne) return;
 
         sent = height;
+        sentProne = prone;
         player.refreshDimensions();
         PacketDistributor.sendToServer(new StanceHeightPayload((float) height));
     }

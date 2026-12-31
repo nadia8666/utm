@@ -4,6 +4,10 @@ import com.nadia.utm.behavior.parkour.gear.Gear;
 import com.nadia.utm.client.animation.AnimationController;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.event.utmEventHost;
+import com.nadia.utm.networking.payloads.LanternStatePayload;
+import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.sublevel.ClientSubLevel;
+import dev.ryanhcode.sable.sublevel.SubLevel;
 import foundry.veil.api.client.render.VeilRenderSystem;
 import foundry.veil.api.client.render.light.data.PointLightData;
 import foundry.veil.api.client.render.light.data.SpotLightData;
@@ -11,9 +15,12 @@ import foundry.veil.api.client.render.light.renderer.LightRenderHandle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
 
@@ -51,6 +58,18 @@ public final class LanternLights {
     }
 
     private static final Map<UUID, Lights> ACTIVE = new HashMap<>();
+    private static Boolean sent = null;
+
+    private static void sync(ClientTickEvent.Post event) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            sent = null;
+            LanternStatePayload.CLIENT_OFF.clear();
+        } else if (sent == null || sent != enabled) {
+            sent = enabled;
+            PacketDistributor.sendToServer(new LanternStatePayload(player.getUUID(), enabled));
+        }
+    }
 
     private static void update(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
@@ -61,7 +80,8 @@ public final class LanternLights {
 
         if (mc.level != null)
             for (AbstractClientPlayer player : mc.level.players()) {
-                if (player.isSpectator() || GearLayer.stack(player, Gear.LANTERN).isEmpty() || (player instanceof LocalPlayer && !enabled))
+                if (player.isSpectator() || GearLayer.stack(player, Gear.LANTERN).isEmpty()
+                        || (player instanceof LocalPlayer ? !enabled : LanternStatePayload.CLIENT_OFF.contains(player.getUUID())))
                     continue;
 
                 seen.add(player.getUUID());
@@ -73,9 +93,17 @@ public final class LanternLights {
 
                 lights.point.setPosition(position);
                 lights.spot.getPositionMutable().set(position);
-                lights.spot.getOrientationMutable().set(new Quaternionf()
+                Quaternionf orientation = new Quaternionf()
                         .rotateX((float) Math.toRadians(-player.getViewXRot(partialTick)))
-                        .rotateY((float) Math.toRadians(player.getViewYRot(partialTick))));
+                        .rotateY((float) Math.toRadians(player.getViewYRot(partialTick)));
+                Entity vehicle = player.getVehicle();
+                if (vehicle != null) {
+                    SubLevel ship = Sable.HELPER.getContaining(mc.level, vehicle.position());
+                    if (ship == null) ship = Sable.HELPER.getTrackingSubLevel(vehicle);
+                    if (ship instanceof ClientSubLevel seated)
+                        orientation.mul(new Quaternionf(seated.renderPose().orientation()).conjugate());
+                }
+                lights.spot.getOrientationMutable().set(orientation);
             }
         else
             clearLights();
@@ -96,5 +124,6 @@ public final class LanternLights {
 
     static {
         utmEventHost.register(RenderLevelStageEvent.class, LanternLights::update);
+        utmEventHost.register(ClientTickEvent.Post.class, LanternLights::sync);
     }
 }

@@ -1,5 +1,7 @@
 package com.nadia.utm.behavior.parkour;
 
+import dev.ryanhcode.sable.companion.math.Pose3d;
+import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -58,24 +60,33 @@ public final class Crouch {
     }
 
     public static Vec3 backOffFromEdge(LocalPlayer player, Vec3 intended) {
-        if (canFall(player, 0, 0)) return intended;
+        Pose3d pose = Physics.ship instanceof SubLevel subLevel ? Cast.pose(subLevel) : null;
+        if (canFall(player, pose, 0, 0)) return intended;
 
-        double x = intended.x;
-        double z = intended.z;
+        Vec3 local = pose == null ? intended : pose.transformNormalInverse(intended);
+        double x = local.x;
+        double z = local.z;
 
-        if (x != 0 && canFall(player, x, 0)) x = 0;
-        if (z != 0 && canFall(player, 0, z)) z = 0;
-        if (x != 0 && z != 0 && canFall(player, x, z)) {
+        if (x != 0 && canFall(player, pose, x, 0)) x = 0;
+        if (z != 0 && canFall(player, pose, 0, z)) z = 0;
+        if (x != 0 && z != 0 && canFall(player, pose, x, z)) {
             x = 0;
             z = 0;
         }
 
-        return new Vec3(x, intended.y, z);
+        Vec3 clipped = new Vec3(x, local.y, z);
+        return pose == null ? clipped : pose.transformNormal(clipped);
     }
 
-    private static boolean canFall(LocalPlayer player, double x, double z) {
+    private static boolean canFall(LocalPlayer player, Pose3d pose, double x, double z) {
         AABB box = player.getBoundingBox();
         double drop = player.maxUpStep();
+        if (pose != null) {
+            Vec3 feet = pose.transformPositionInverse(player.position().add(pose.transformNormal(new Vec3(x, 0, z))));
+            double half = player.getBbWidth() / 2;
+            return !player.level().getBlockCollisions(player, new AABB(feet.x - half, feet.y - drop, feet.z - half,
+                    feet.x + half, feet.y, feet.z + half)).iterator().hasNext();
+        }
         return Cast.boxFree(player, new AABB(box.minX + x, box.minY - drop - FALL_EPSILON, box.minZ + z,
                 box.maxX + x, box.minY, box.maxZ + z).deflate(FALL_EPSILON, 0, FALL_EPSILON));
     }

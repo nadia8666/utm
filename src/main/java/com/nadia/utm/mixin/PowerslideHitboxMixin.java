@@ -2,7 +2,9 @@ package com.nadia.utm.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.nadia.utm.behavior.parkour.Actor;
+import com.nadia.utm.behavior.parkour.Climb;
 import com.nadia.utm.behavior.parkour.Stance;
+import com.nadia.utm.behavior.parkour.States;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,7 +25,8 @@ public abstract class PowerslideHitboxMixin {
 
             EntityDimensions dim = dimensions.scale(1, (float) (height / dimensions.height()));
 
-            return dim.withEyeHeight(dimensions.eyeHeight() * standing / current);
+            boolean prone = States.swim.active() || Climb.wet;
+            return dim.withEyeHeight(dimensions.eyeHeight() * standing / current * (prone ? 0.25f : 1));
         }
         return dimensions;
     }

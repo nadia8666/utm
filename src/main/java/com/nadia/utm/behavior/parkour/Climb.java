@@ -5,12 +5,16 @@ import com.nadia.utm.client.animation.AnimationDef;
 import com.nadia.utm.client.animation.AnimationList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 import static com.nadia.utm.behavior.parkour.States.dropkick;
@@ -47,6 +51,14 @@ public final class Climb extends MovementState {
     private enum Phase {NONE, TWEEN, WAIT}
 
     public static boolean barrierVault = false;
+    public static boolean low = false;
+    public static boolean wet = false;
+
+    private record Attempt(boolean search, BlockPos ledge, BlockPos normal, BlockPos root, String type, boolean still,
+                           boolean crouched) {
+    }
+
+    private static final Map<Attempt, Double> FAILED = new HashMap<>();
 
     private static Phase phase = Phase.NONE;
     private static Actor.State endState = Actor.State.RUNNING;
@@ -81,6 +93,9 @@ public final class Climb extends MovementState {
     public void reset() {
         discard();
         barrierVault = false;
+        low = false;
+        wet = false;
+        FAILED.clear();
         phase = Phase.NONE;
         followup = null;
     }
@@ -187,15 +202,44 @@ public final class Climb extends MovementState {
     }
 
     private static Plan plan(LocalPlayer p, Vec3 pos, Vec3 normal, String type) {
+        Attempt attempt = attempt(false, p, pos, normal, type);
+        if (FAILED.getOrDefault(attempt, 0.0) > Sim.time) return null;
+
         Vec3[][] faces = {{pos, normal}, aligned(p, pos, normal)};
         for (double nudge : NUDGES) {
             for (Vec3[] face : faces) {
                 Vec3 side = new Vec3(-face[1].z, 0, face[1].x).normalize();
-                Plan plan = planAt(p, face[0].add(side.scale(nudge)), face[1], type);
+                Plan plan = crouched(() -> planAt(p, face[0].add(side.scale(nudge)), face[1], type));
                 if (plan != null) return plan;
             }
         }
+        fail(attempt);
         return null;
+    }
+
+    private static Attempt attempt(boolean search, LocalPlayer p, Vec3 pos, Vec3 normal, String type) {
+        var ship = Cast.shipNear(p, pos);
+        var pose = ship == null ? null : Cast.pose(ship);
+        return new Attempt(search,
+                BlockPos.containing((pose == null ? pos : pose.transformPositionInverse(pos)).scale(8)),
+                BlockPos.containing((pose == null ? normal : pose.transformNormalInverse(normal)).scale(8)),
+                BlockPos.containing((pose == null ? p.position() : pose.transformPositionInverse(p.position())).scale(4)),
+                type, Actor.localInputVector.lengthSqr() == 0, Binds.isDown(Binds.Bind.CROUCH));
+    }
+
+    private static void fail(Attempt attempt) {
+        FAILED.values().removeIf(expiry -> expiry <= Sim.time);
+        FAILED.put(attempt, Sim.time + 0.5);
+    }
+
+    private static <T> T crouched(Supplier<T> query) {
+        boolean previous = low;
+        low = previous || Binds.isDown(Binds.Bind.CROUCH);
+        try {
+            return query.get();
+        } finally {
+            low = previous;
+        }
     }
 
     private static Vec3[] aligned(LocalPlayer p, Vec3 pos, Vec3 normal) {
@@ -288,6 +332,9 @@ public final class Climb extends MovementState {
     public static Args attemptClimb(LocalPlayer p, Vec3 pos, Vec3 normal, String type, Vec3 originDir) {
         if (Actor.velocity.y <= Actor.PARKOUR_FALLING_THRESHOLD) return null;
 
+        Attempt attempt = attempt(true, p, pos, normal, type);
+        if (FAILED.getOrDefault(attempt, 0.0) > Sim.time) return null;
+
         double heightScale = Actor.heightScale(p);
         double marginBack = 1.5 * S;
         double marginFront = 0.6 * S;
@@ -352,7 +399,7 @@ public final class Climb extends MovementState {
             String resolved = type != null ? type : (Actor.velocity.y > 0 ? "Narrow" : "Wide");
             Args args = new Args(down.pos().add(out.scale(minThickness)), out.scale(-1), resolved, originDir);
             double distance = args.pos().distanceToSqr(Actor.rootPos(p));
-            if (distance < bestDistance && planAt(p, args.pos(), args.normal(), args.type()) != null) {
+            if (distance < bestDistance && crouched(() -> planAt(p, args.pos(), args.normal(), args.type())) != null) {
                 best = args;
                 bestDistance = distance;
             } else if (best == null && distance < assistedDistance && viable(args)) {
@@ -361,6 +408,7 @@ public final class Climb extends MovementState {
             }
         }
 
+        if (best == null && assisted == null) fail(attempt);
         return best != null ? best : assisted;
     }
 
@@ -372,7 +420,11 @@ public final class Climb extends MovementState {
         if (active() || vault.active()) return;
 
         Plan plan = plan(p, pos, normal, type);
+        boolean swimming = States.swim.active();
         if (plan == null || !claim()) return;
+        wet = swimming;
+        low = swimming || Binds.isDown(Binds.Bind.CROUCH);
+        p.refreshDimensions();
 
         double now = Sim.time;
 
@@ -491,6 +543,8 @@ public final class Climb extends MovementState {
         phase = Phase.NONE;
         animFinished = true;
         barrierVault = false;
+        low = false;
+        wet = false;
     }
 
     // for now only for climb ends
@@ -544,7 +598,10 @@ public final class Climb extends MovementState {
         if (!toSpringboard && now < animEndAt && now - waitStart <= 2) return;
 
         // move on to whatever else There is to do.
+        boolean crawl = low && !wet && Binds.isDown(Binds.Bind.CROUCH);
+        if (wet) States.swim.resume();
         end();
+        if (crawl) Crouch.crawling = true;
 
         Actor.unfreeze("climb", true);
         Actor.state = endState;

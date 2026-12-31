@@ -16,6 +16,7 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BubbleColumnBlock;
@@ -152,6 +153,18 @@ public final class Physics {
         lostSteps = 0;
         if (ship != null) ride(player);
 
+        SubLevel placed = placementPushOut == null ? null : Sable.HELPER.getContaining(player.level(), placementPushOut);
+        if (placed != null) {
+            Vec3 lift = Cast.placementLift(player, placementPushOut, placed);
+            placementPushOut = null;
+            if (lift.lengthSqr() > 0) {
+                player.setPos(player.position().add(lift));
+                Vec3 up = lift.normalize();
+                Actor.bodyVelocity = Actor.bodyVelocity.subtract(up.scale(Math.min(0, Actor.bodyVelocity.dot(up))));
+                publish(player, Actor.bodyVelocity);
+            }
+        }
+
         Vec3 push = Cast.shipPush(player, ship);
         player.setPos(player.position().add(Entity.collideBoundingBox(player, push, player.getBoundingBox(), player.level(), List.of())));
         Vec3 overlap = Cast.depenetration(player);
@@ -266,6 +279,7 @@ public final class Physics {
     }
 
     public static void carry(Vec3 perTick) {
+        if (!grounded) return;
         long tick = Actor.bound.level().getGameTime();
         if (tick != carryTick) {
             carryTick = tick;
@@ -537,6 +551,11 @@ public final class Physics {
 
         if (swim.active()) working = Swim.modifyVelocity(player, working, delta);
 
+        if (Sim.time < platformUntil && (jumping || Sim.time - lastGroundedTime > 0.05)) {
+            working = working.add(platform);
+            platformUntil = -1;
+        }
+
         // drag
         if (!swim.active() && working.length() > 0 && (!grounded || Sim.time - lastUngroundedTime > BUNNY_HOP_WINDOW)) {
             double drag = grounded ? Actor.groundedDrag * grip : Actor.airDrag;
@@ -681,6 +700,21 @@ public final class Physics {
         nudges.clear();
 
         if (Double.isNaN(target.x + target.y + target.z)) target = last;
+
+        if (!grounded && moved.onGround() && last.y < -6 && !Binds.isDown(Binds.Bind.CROUCH)) {
+            Vec3 below = player.position().subtract(0, 0.2, 0);
+            if (ship != null) below = Cast.pose(ship).transformPositionInverse(below);
+            BlockState landing = player.level().getBlockState(BlockPos.containing(below));
+            double restitution = landing.is(Blocks.SLIME_BLOCK) ? 1 : landing.getBlock() instanceof BedBlock ? 0.5 : 0;
+            if (restitution > 0) {
+                target = target.with(Axis.Y, -last.y * restitution);
+                working = working.with(Axis.Y, target.y);
+                onGround = false;
+                player.setOnGround(false);
+                Actor.state = Actor.State.FALLING;
+            }
+        }
+
         if (onGround && target.y < 0) target = target.with(Axis.Y, 0);
 
         Actor.bodyVelocity = target;

@@ -26,6 +26,7 @@ public final class PoseApplier {
             if (bone.isItemPivot()) continue;
             int index = bone.ordinal();
             ModelPart part = part(model, bone);
+            assert part != null;
             part.resetPose();
 
             if (pose.touched[index]) {

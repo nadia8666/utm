@@ -18,6 +18,7 @@ public final class SwimPose {
         float z = head.z / 16;
         float pitch = player.getViewXRot(partialTick) * Mth.DEG_TO_RAD * weight;
 
+        pose.translate(0, 1.15f * weight, 0);
         pose.translate(x * (1 - weight), y * (1 - weight), z * (1 - weight));
         pose.mulPose(Axis.XP.rotation(pitch));
         pose.translate(-x, -y, -z);
@@ -26,7 +27,7 @@ public final class SwimPose {
         model.hat.xRot -= pitch;
     }
 
-    static float weight(AbstractClientPlayer player) {
+    public static float weight(AbstractClientPlayer player) {
         Animator animator = AnimationController.get(player);
         if (animator == null || !AnimationController.enabled()) return 0;
 

@@ -26,12 +26,21 @@ public final class Swim extends MovementState {
 
     public static double viscosity = 1;
 
+    private double lastWet = -1;
+    private double exited = -1;
+
     Swim() {
     }
 
     @Override
     public void reset() {
         discard();
+        lastWet = -1;
+        exited = -1;
+    }
+
+    void resume() {
+        exited = -1;
     }
 
     @Override
@@ -46,20 +55,24 @@ public final class Swim extends MovementState {
         ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
 
         FluidType fluid = player.getEyeInFluidType();
-        boolean submerged = !fluid.isAir()
-                && !player.isPassenger()
+        boolean allowed = !player.isPassenger()
                 && !Actor.physicsDisabled()
                 && !powerslide.active()
                 && !Actor.parkourIs()
                 && !Gear.GRAPPLER.swinging()
                 && !(boots.is(AllItems.NETHERITE_DIVING_BOOTS) || boots.is(AllItems.COPPER_DIVING_BOOTS));
 
+        boolean wet = !fluid.isAir();
+        if (wet) lastWet = Sim.time;
+        boolean submerged = allowed && (active() ? Sim.time - lastWet < 0.15 : wet && (exited < 0 || Sim.time - exited > 0.4));
+
         if (!submerged || !claim()) {
+            if (active()) exited = Sim.time;
             end();
             return;
         }
 
-        viscosity = Math.max(fluid.getViscosity() / REFERENCE_VISCOSITY, MIN_VISCOSITY);
+        if (wet) viscosity = Math.max(fluid.getViscosity() / REFERENCE_VISCOSITY, MIN_VISCOSITY);
         Gear.GRAPPLER.refillAmmo();
         Actor.resetAmmo();
     }

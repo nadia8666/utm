@@ -1,5 +1,6 @@
 package com.nadia.utm.networking;
 
+import com.nadia.utm.behavior.parkour.Shatter;
 import com.nadia.utm.behavior.space.Abandon;
 import com.nadia.utm.client.ui.TabMenuLayer;
 import com.nadia.utm.client.ui.abandon.AbandonScreen;
@@ -179,7 +180,7 @@ public class utmNetworking {
         server(AbandonConfirmPayload.DEF, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) Abandon.confirm(player);
         }));
-        client(AbandonPromptPayload.DEF, (payload, context) -> context.enqueueWork(() -> AbandonScreen.open()));
+        client(AbandonPromptPayload.DEF, (payload, context) -> context.enqueueWork(AbandonScreen::open));
         server(NavActionPayload.DEF, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) payload.apply(player);
         }));
@@ -222,6 +223,16 @@ public class utmNetworking {
         server(EyeOffsetPayload.DEF, (payload, context) -> context.enqueueWork(() -> {
             if (payload.active()) Eyes.set(context.player().getUUID(), new Vec3(payload.offset()));
             else Eyes.clear(context.player().getUUID());
+        }));
+
+        REGISTRAR.playBidirectional(ShatterPayload.TYPE, ShatterPayload.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.flow() == PacketFlow.CLIENTBOUND) Shatter.shatter(payload.pos());
+            else if (context.player() instanceof ServerPlayer player) payload.apply(player);
+        }));
+
+        REGISTRAR.playBidirectional(LanternStatePayload.TYPE, LanternStatePayload.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.flow() == PacketFlow.CLIENTBOUND) payload.receive();
+            else if (context.player() instanceof ServerPlayer player) payload.apply(player);
         }));
 
         for (Runnable c : CALLBACKS)

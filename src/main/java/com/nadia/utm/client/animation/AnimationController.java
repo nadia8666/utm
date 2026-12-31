@@ -121,6 +121,7 @@ public final class AnimationController {
             PacketDistributor.sendToServer(new AnimationPayload(self.getUUID(), chunk));
         }
 
+
         updateCamera(me, dt);
     }
 
@@ -132,6 +133,7 @@ public final class AnimationController {
         }
 
         Pose pose = local.hasActive() ? local.evaluate(true) : new Pose();
+
         int head = Bone.HEAD.ordinal();
         if (!pose.touched[head] && crouch <= 0) {
             cameraValid = false;

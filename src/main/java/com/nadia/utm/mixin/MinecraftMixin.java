@@ -14,6 +14,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -21,6 +22,7 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -42,6 +44,20 @@ public class MinecraftMixin {
     @Shadow
     @Nullable
     public ClientLevel level;
+
+    @Shadow
+    private int rightClickDelay;
+
+    @Unique
+    private int utm$useHeld;
+
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void utm$fastPlace(CallbackInfo ci) {
+        utm$useHeld = ((Minecraft) (Object) this).options.keyUse.isDown() ? utm$useHeld + 1 : 0;
+        if (utm$useHeld > 10 && utmServerConfig.parkourEnabled() && player != null
+                && (player.getMainHandItem().getItem() instanceof BlockItem || player.getOffhandItem().getItem() instanceof BlockItem))
+            rightClickDelay = 0;
+    }
 
     @Inject(method = "startAttack", at = @At("HEAD"))
     private void utm$beginAttack(CallbackInfoReturnable<Boolean> cir) {

@@ -350,6 +350,31 @@ public final class Cast {
     private record Obb(Vec3 center, Vec3[] axes, double[] half, Object owner) {
     }
 
+    static Vec3 placementLift(LocalPlayer player, BlockPos pos, SubLevel placed) {
+        Pose3dc pose = pose(placed);
+        Vec3 up = pose.transformNormal(new Vec3(0, 1, 0)).normalize();
+        List<Obb> boxes = new ArrayList<>();
+        VoxelShape shape = player.level().getBlockState(pos).getCollisionShape(player.level(), pos, CollisionContext.of(player));
+        addBoxes(boxes, placed, pose, movementFrame(player), shape.move(pos.getX(), pos.getY(), pos.getZ()));
+
+        AABB box = player.getBoundingBox();
+        Vec3 total = Vec3.ZERO;
+        for (Obb obb : boxes) {
+            AABB moved = box.move(total);
+            if (!overlaps(moved, obb)) continue;
+
+            Vec3 offset = obb.center().subtract(moved.getCenter());
+            double exit = Double.POSITIVE_INFINITY;
+            for (Vec3 axis : separatingAxes(obb)) {
+                double speed = up.dot(axis);
+                if (Math.abs(speed) > 1.0E-6)
+                    exit = Math.min(exit, (offset.dot(axis) + Math.copySign(reach(moved, obb, axis), speed)) / speed);
+            }
+            total = total.add(up.scale(exit + CONTACT_SKIN));
+        }
+        return boxFree(player, box.move(total)) ? total : Vec3.ZERO;
+    }
+
     private record Contact(double time, Vec3 normal, Object owner) {
     }
 
