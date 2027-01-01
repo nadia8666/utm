@@ -48,7 +48,7 @@
     "renderer.CustomHeadLayerPivotMixin",
     "renderer.GogglesCurioPivotMixin",
     "renderer.HumanoidArmorLayerPivotMixin",
-    "LivingEntityRendererSwimMixin",
+    "LivingEntityRendererPoseMixin",
     "AnvilScreenMixin",
     "BlockItemClientMixin",
     "CameraHeadMixin",

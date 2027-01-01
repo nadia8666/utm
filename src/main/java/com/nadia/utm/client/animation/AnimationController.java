@@ -1,5 +1,6 @@
 package com.nadia.utm.client.animation;
 
+import com.nadia.utm.behavior.parkour.Stance;
 import com.nadia.utm.config.utmClientConfig;
 import com.nadia.utm.config.utmServerConfig;
 import com.nadia.utm.event.ForceLoad;
@@ -63,7 +64,7 @@ public final class AnimationController {
     private static float purgeTimer = 0;
 
     public static Animator get(AbstractClientPlayer player) {
-        return ANIMATORS.get(player.getUUID());
+        return ANIMATORS.computeIfAbsent(player.getUUID(), id -> new Animator(id, player == Minecraft.getInstance().player));
     }
 
     public static Animator localOrNull() {
@@ -109,41 +110,28 @@ public final class AnimationController {
 
         for (Animator animator : ANIMATORS.values()) animator.update(dt);
 
-        Animator me = ANIMATORS.get(self.getUUID());
-        if (me == null) {
-            cameraValid = false;
-            return;
-        }
-
+        Animator me = local();
         List<AnimationPayload.Operator> operators = me.drainPending();
         for (int from = 0; from < operators.size(); from += AnimationPayload.MAX_OPS) {
             List<AnimationPayload.Operator> chunk = List.copyOf(operators.subList(from, Math.min(operators.size(), from + AnimationPayload.MAX_OPS)));
             PacketDistributor.sendToServer(new AnimationPayload(self.getUUID(), chunk));
         }
 
-
         updateCamera(me, dt);
     }
 
     private static void updateCamera(Animator local, float dt) {
-        float crouch = CrouchPose.amount(Minecraft.getInstance().player);
-        if (!local.hasActive() && crouch <= 0) {
-            cameraValid = false;
-            return;
-        }
-
-        Pose pose = local.hasActive() ? local.evaluate(true) : new Pose();
+        Pose pose = local.evaluate(Minecraft.getInstance().player, true);
 
         int head = Bone.HEAD.ordinal();
-        if (!pose.touched[head] && crouch <= 0) {
+        if (!pose.touched[head]) {
             cameraValid = false;
             return;
         }
 
         Quaternionf rotation = pose.rotation[head];
         float[] scale = pose.scale[head];
-        float[] position = pose.position[head].clone();
-        position[1] += CrouchPose.headDrop(crouch);
+        float[] position = pose.position[head];
 
         Vector3f eye = new Vector3f(0, EYE_Y * scale[1], 0);
         rotation.transform(eye);
@@ -160,7 +148,8 @@ public final class AnimationController {
     }
 
     public static Vec3 cameraOffset(LocalPlayer player, float partialTick) {
-        if (!cameraValid || !FirstPersonBody.enabled(Minecraft.getInstance())) return null;
+        if (!cameraValid || (!FirstPersonBody.enabled(Minecraft.getInstance()) && Stance.kind(player) == Stance.Kind.NONE))
+            return null;
         return headOffset(player, partialTick);
     }
 
@@ -168,6 +157,6 @@ public final class AnimationController {
         float yaw = player.getViewYRot(partialTick);
         Vector3f local = new Vector3f(-CAMERA_DELTA.x, -CAMERA_DELTA.y, CAMERA_DELTA.z).div(16f);
         local.rotateY((float) Math.toRadians(180.0 - yaw));
-        return new Vec3(local.x, local.y, local.z).scale(1 - SwimPose.weight(player)).scale(enabled() ? 1 : 0);
+        return new Vec3(local.x, local.y, local.z).scale(enabled() ? 1 : 0);
     }
 }

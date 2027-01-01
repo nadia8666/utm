@@ -3,13 +3,10 @@ package com.nadia.utm.mixin;
 import com.nadia.utm.behavior.parkour.ViewSync;
 import com.nadia.utm.behavior.parkour.Visual;
 import com.nadia.utm.client.animation.AnimationController;
-import com.nadia.utm.client.animation.SwimPose;
 import com.nadia.utm.client.renderer.NestedRender;
 import com.nadia.utm.registry.attribute.utmAttributes;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.BlockGetter;
@@ -66,8 +63,6 @@ public abstract class CameraHeadMixin {
         if (offset == null) offset = Vec3.ZERO;
 
         double duck = Visual.cameraDuck();
-        float swimOffset = 1.15f * SwimPose.weight(Minecraft.getInstance().player);
-        duck += swimOffset;
 
         if (offset.lengthSqr() < 1.0E-8 && duck <= 0) return;
 
@@ -82,6 +77,10 @@ public abstract class CameraHeadMixin {
             base = new Vec3(base.x, base.y + (Math.min(base.y, ceiling) - base.y) * duck, base.z);
             offset = new Vec3(target.x, targetY, target.z).subtract(base);
         }
+
+        double floor = player.getPosition(partialTick).y + UTM_MIN_HEIGHT;
+        base = new Vec3(base.x, Math.max(base.y + offset.y, floor), base.z);
+        offset = offset.multiply(1, 0, 1);
 
         double length = offset.length();
         if (length < 1.0E-4) {
@@ -102,8 +101,6 @@ public abstract class CameraHeadMixin {
             if (hit.getType() != HitResult.Type.MISS) allowed = Math.min(allowed, hit.getLocation().distanceTo(from));
         }
 
-        double floor = player.getPosition(partialTick).y + UTM_MIN_HEIGHT;
-        Vec3 result = base.add(offset.scale(allowed / length)).with(Direction.Axis.Y, base.y + offset.y);
-        setPosition(result.with(Direction.Axis.Y, Math.max(result.y, floor)));
+        setPosition(base.add(offset.scale(allowed / length)));
     }
 }

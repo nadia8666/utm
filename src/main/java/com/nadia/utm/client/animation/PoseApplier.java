@@ -2,9 +2,7 @@ package com.nadia.utm.client.animation;
 
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
 import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 public final class PoseApplier {
     private static final float DEG_TO_RAD = (float) (Math.PI / 180.0);
@@ -42,8 +40,6 @@ public final class PoseApplier {
             }
         }
 
-        applyGlobal(model, pose);
-
         model.head.yRot += netHeadYaw * DEG_TO_RAD;
         model.head.xRot += headPitch * DEG_TO_RAD;
 
@@ -70,33 +66,6 @@ public final class PoseApplier {
         } else {
             part.xRot = 0;
             part.zRot = (float) Math.atan2(2 * (w * z - x * y), 1 - 2 * (x * x + z * z));
-        }
-    }
-
-    private static void applyGlobal(PlayerModel<?> model, Pose pose) {
-        int bodyIndex = Bone.BODY.ordinal();
-        PartPose bodyRest = model.body.getInitialPose();
-        Vector3f translation = pose.touched[bodyIndex]
-                ? new Vector3f(pose.position[bodyIndex][0], pose.position[bodyIndex][1], pose.position[bodyIndex][2])
-                : new Vector3f();
-        Quaternionf rotation = pose.touched[bodyIndex] ? pose.rotation[bodyIndex] : new Quaternionf();
-
-        for (Bone bone : Bone.values()) {
-            if (bone == Bone.BODY || bone.isItemPivot()) continue;
-
-            float share = pose.globalShare[bone.ordinal()];
-            if (share <= 0) continue;
-
-            ModelPart part = part(model, bone);
-            PartPose rest = part.getInitialPose();
-
-            Vector3f offsetFromBody = new Vector3f(rest.x - bodyRest.x, rest.y - bodyRest.y, rest.z - bodyRest.z);
-            Vector3f rotated = rotation.transform(new Vector3f(offsetFromBody));
-            Vector3f shift = rotated.sub(offsetFromBody).add(translation);
-
-            part.x += shift.x * share;
-            part.y += shift.y * share;
-            part.z += shift.z * share;
         }
     }
 }

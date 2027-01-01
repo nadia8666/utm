@@ -2,8 +2,10 @@ package com.nadia.utm.client.animation;
 
 import com.nadia.utm.client.animation.AnimationDef.AnimationPriority;
 import com.nadia.utm.networking.payloads.AnimationPayload;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.util.*;
 
@@ -120,8 +122,9 @@ public final class Animator {
     }
 
     // priority
-    public Pose evaluate(boolean firstPerson) {
+    public Pose evaluate(AbstractClientPlayer player, boolean firstPerson) {
         Pose pose = new Pose();
+        CrouchPose.pre(player, pose);
 
         List<AnimationTrack> sorted = new ArrayList<>();
         for (AnimationTrack track : tracks.values()) {
@@ -207,19 +210,39 @@ public final class Animator {
 
             pose.touched[index] = true;
             pose.globalShare[index] = Math.min(1, globalSum);
-            pose.position[index][0] = px;
-            pose.position[index][1] = py;
-            pose.position[index][2] = pz;
-            pose.scale[index][0] = 1 + sx;
-            pose.scale[index][1] = 1 + sy;
-            pose.scale[index][2] = 1 + sz;
+            pose.position[index][0] += px;
+            pose.position[index][1] += py;
+            pose.position[index][2] += pz;
+            pose.scale[index][0] *= 1 + sx;
+            pose.scale[index][1] *= 1 + sy;
+            pose.scale[index][2] *= 1 + sz;
 
             qw += remaining;
             Quaternionf blended = new Quaternionf(qx, qy, qz, qw);
             if (blended.lengthSquared() > 1.0E-8f) blended.normalize();
             else blended.identity();
-            pose.rotation[index].set(blended);
+            pose.rotation[index].premul(blended);
         }
+
+        CrouchPose.post(player, pose);
+
+        int body = Bone.BODY.ordinal();
+        for (Bone bone : Bone.values()) {
+            int index = bone.ordinal();
+            float share = pose.globalShare[index];
+            if (bone == Bone.BODY || bone.isItemPivot() || share <= 0) continue;
+
+            Vector3f offset = new Vector3f(bone.pivotX, bone.pivotY, 0);
+            Vector3f shift = pose.rotation[body].transform(new Vector3f(offset)).sub(offset)
+                    .add(pose.position[body][0], pose.position[body][1], pose.position[body][2]);
+
+            pose.position[index][0] += shift.x * share;
+            pose.position[index][1] += shift.y * share;
+            pose.position[index][2] += shift.z * share;
+            pose.touched[index] = true;
+        }
+
+        SwimPose.post(player, pose);
 
         return pose;
     }

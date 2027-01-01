@@ -4,12 +4,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 public enum Bone {
-    HEAD("head"),
-    BODY("body"),
-    RIGHT_ARM("right_arm"),
-    LEFT_ARM("left_arm"),
-    RIGHT_LEG("right_leg"),
-    LEFT_LEG("left_leg"),
+    HEAD("head", 0, 0),
+    BODY("body", 0, 0),
+    RIGHT_ARM("right_arm", -5, 2),
+    LEFT_ARM("left_arm", 5, 2),
+    RIGHT_LEG("right_leg", -1.9f, 12),
+    LEFT_LEG("left_leg", 1.9f, 12),
     RIGHT_ITEM_PIVOT("right_item", 0, 10, 0),
     LEFT_ITEM_PIVOT("left_item", 0, 10, 0);
 
@@ -23,9 +23,16 @@ public enum Bone {
     public final float restX;
     public final float restY;
     public final float restZ;
+    public final float pivotX;
+    public final float pivotY;
 
-    Bone(String key) {
-        this(key, 0, 0, 0);
+    Bone(String key, float pivotX, float pivotY) {
+        this.key = key;
+        this.restX = 0;
+        this.restY = 0;
+        this.restZ = 0;
+        this.pivotX = pivotX;
+        this.pivotY = pivotY;
     }
 
     Bone(String key, float restX, float restY, float restZ) {
@@ -33,6 +40,8 @@ public enum Bone {
         this.restX = restX;
         this.restY = restY;
         this.restZ = restZ;
+        this.pivotX = 0;
+        this.pivotY = 0;
     }
 
     public static Bone byKey(String key) {

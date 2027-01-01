@@ -71,7 +71,7 @@ public final class Visual {
         }
         simOffset = Physics.stepOffset;
         double blend = Sim.TICK_DELTA / DUCK_BLEND_TIME;
-        boolean duck = lowGapAhead(player) || Powerslide.blockedAbove(player) || Crouch.crawling;
+        boolean duck = powerslide.active() && (lowGapAhead(player) || Powerslide.blockedAbove(player));
         simDuck = Math.clamp(simDuck + (duck ? blend : -blend), 0, 1);
         simBodyYaw = Mth.approachDegrees(simBodyYaw, targetBodyYaw(player), 900 * (float) Sim.TICK_DELTA);
         if (bodyLocked()) simBodyYaw = player.getYRot();

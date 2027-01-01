@@ -18,16 +18,10 @@ public abstract class PlayerModelMixin {
         if (!AnimationController.enabled()) return;
 
         Animator animator = AnimationController.get(player);
-        boolean active = animator != null && animator.hasActive();
-        float crouch = CrouchPose.amount(player);
-
-        if (!active && crouch <= 0) return;
+        if (!animator.hasActive() && CrouchPose.amount(player) <= 0) return;
 
         boolean firstPerson = FirstPersonBody.rendering && player == Minecraft.getInstance().player;
-        Pose pose = active ? animator.evaluate(firstPerson) : new Pose();
-
-        if (crouch > 0) CrouchPose.apply(pose, crouch);
-        PoseApplier.apply((PlayerModel<?>) (Object) this, pose, netHeadYaw, headPitch);
+        PoseApplier.apply((PlayerModel<?>) (Object) this, animator.evaluate(player, firstPerson), netHeadYaw, headPitch);
         ci.cancel();
     }
 }

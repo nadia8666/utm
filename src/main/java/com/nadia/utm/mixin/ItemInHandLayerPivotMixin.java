@@ -42,10 +42,9 @@ public abstract class ItemInHandLayerPivotMixin<T extends LivingEntity, M extend
         if (!(livingEntity instanceof AbstractClientPlayer player)) return;
 
         Animator animator = AnimationController.get(player);
-        if (animator == null) return;
 
         Bone pivot = arm == HumanoidArm.RIGHT ? Bone.RIGHT_ITEM_PIVOT : Bone.LEFT_ITEM_PIVOT;
-        Pose pose = animator.evaluate(FirstPersonBody.rendering && player == Minecraft.getInstance().player);
+        Pose pose = animator.evaluate(player, FirstPersonBody.rendering && player == Minecraft.getInstance().player);
         int index = pivot.ordinal();
         if (!pose.touched[index]) return;
 
