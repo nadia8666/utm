@@ -231,10 +231,7 @@
   "item.utm.glass_shield": "Grield",
   "item.utm.glass_shield_privacy": "Privacy Grield",
   "item.utm.bulwark": "Bulwark",
-  "item.utm.mighty_mass": "mighty mas",
-  "item.utm.mighty_mass.tooltip": "Increases swinging weight",
-  "item.utm.fiddlehead_charm": "Fiddlehead Charm",
-  "item.utm.fiddlehead_charm.tooltip": "Automatically uses held Fiddleheads when traveling fast enough upward or horizontally.",
+  "item.utm.remnant_shield": "Remnant Shield",
 
   "item.utm.electro_canister": "Electromagnetically Sealed Canister",
   "item.utm.antiwater_canister": "Antiwater Canister",
@@ -260,9 +257,23 @@
   "item.utm.copper_throwing_spear": "Copper Throwing Spear",
   "item.utm.netherite_throwing_spear": "Netherite Throwing Spear",
   "item.utm.tnt_throwing_spear": "'TNT-on-a-stick' Throwing Spear",
+
   "item.utm.grappler": "Makeshift Grappler",
   "item.utm.bounce_rail": "Bounce Rail",
   "item.utm.lantern": "Arc Lantern",
+  "item.utm.elastic_rail": "Elastic Rail",
+  "item.utm.fiddlehead_charm": "Fiddlehead Charm", "item.utm.fiddlehead_charm.tooltip": "Automatically uses held Fiddleheads when traveling fast enough upward or horizontally.",
+
+  "item.utm.wishbone": "Wishbone",
+  "item.utm.silver_watch": "Silver Watch",
+  "item.utm.miracle_web": "Miracle Web",
+  "item.utm.creeper_soul": "Creeper Soul",
+  "item.utm.remember_me": "item.utm.remember_me?",
+  "item.utm.cursed_experience": "Cursed Experience",
+  "item.utm.mighty_mass": "Mighty Mass", "item.utm.mighty_mass.tooltip": "Increases swinging weight",
+  "item.utm.golden_tooth": "Golden Tooth",
+  "item.utm.bezoar": "Bezoar",
+
 
   "entity.utm.thrown_spear": "Thrown Spear",
 
