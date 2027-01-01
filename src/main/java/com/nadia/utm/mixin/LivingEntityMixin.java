@@ -51,9 +51,9 @@ public abstract class LivingEntityMixin extends Entity {
     @ModifyReturnValue(method = "canDisableShield", at = @At("RETURN"))
     private boolean utm$bulwarkShieldInvulnerability(boolean original) {
         if (this.useItem.is(utmTools.BULWARK.get())) {
+            utm.LOGGER.info("woaw");
             return false;
         } else {
-
             return original;
         }
     }
