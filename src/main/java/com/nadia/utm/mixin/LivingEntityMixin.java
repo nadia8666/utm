@@ -22,6 +22,7 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -30,6 +31,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = LivingEntity.class, remap = false)
 public abstract class LivingEntityMixin extends Entity {
+
+    @Shadow
+    protected ItemStack useItem;
 
     public LivingEntityMixin(EntityType<?> entityType, Level level) {
         super(entityType, level);
@@ -43,6 +47,17 @@ public abstract class LivingEntityMixin extends Entity {
         }
         return dimensions;
     }
+
+    @ModifyReturnValue(method = "canDisableShield", at = @At("RETURN"))
+    private boolean utm$bulwarkShieldInvulnerability(boolean original) {
+        if (this.useItem.is(utmTools.BULWARK.get())) {
+            return false;
+        } else {
+
+            return original;
+        }
+    }
+
 
     @Inject(method = "releaseUsingItem", at = @At("HEAD"))
     private void utm$releaseItemUse(CallbackInfo ci) {
@@ -116,6 +131,8 @@ public abstract class LivingEntityMixin extends Entity {
         }
         return invulnerableTime;
     }
+
+
 
     @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
     private void utm$disablePlayerSuffocationDamage(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {

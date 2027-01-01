@@ -472,7 +472,7 @@ public class utmTools {
             }
     ).tags(Tags.Items.ENCHANTABLES,ItemTags.DURABILITY_ENCHANTABLE);
     public static final utmItemContainer<BulwarkItem> BULWARK = register("bulwark", () -> {
-                return new BulwarkItem(new Item.Properties().stacksTo(1).durability(2500));
+                return new BulwarkItem(new Item.Properties().stacksTo(1).durability(3500));
             }
     ).tags(Tags.Items.ENCHANTABLES,ItemTags.DURABILITY_ENCHANTABLE);
 
