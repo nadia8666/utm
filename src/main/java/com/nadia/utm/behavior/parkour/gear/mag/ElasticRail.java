@@ -1,6 +1,9 @@
 package com.nadia.utm.behavior.parkour.gear.mag;
 
 import com.nadia.utm.behavior.parkour.Actor;
+import com.nadia.utm.behavior.parkour.Binds;
+import com.nadia.utm.behavior.parkour.Cast;
+import com.nadia.utm.behavior.parkour.Sim;
 import com.nadia.utm.behavior.parkour.gear.Gear;
 import com.nadia.utm.behavior.parkour.gear.GearItem;
 import com.nadia.utm.behavior.parkour.gear.GearModel;
@@ -9,7 +12,12 @@ import com.nadia.utm.behavior.parkour.gear.swordhax.SwordHax;
 import com.nadia.utm.registry.item.utmItems;
 import com.nadia.utm.registry.model.utmModels;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+
+import java.util.List;
 
 public class ElasticRail extends Gear {
     public enum BounceType {WEAK, STRONG, LAUNCH}
@@ -18,6 +26,8 @@ public class ElasticRail extends Gear {
     public static final double launchThreshold = 1;
     private  static final double maxFallSpeed = -90;
     private static final double pitch = 60;
+    public boolean active =false;
+    public double chargeStart = 0;
 
     public Vec3 Vec3Divide(Vec3 vector,double by) {
         return new Vec3(vector.x/by, vector.y/by, vector.z/by);
@@ -42,6 +52,8 @@ public class ElasticRail extends Gear {
     public Vec3 Vec3Flatun(Vec3 v) {
         return Vec3Flat(v).normalize();
     }
+
+    public Vec3 Vec3Conversion(Vector3f v) {return new Vec3(v.x,v.y,v.z);}
 
     public Vec3 augmentVelocity(Vec3 velocity, Vec3 add) {
         Vec3 combined = Vec3DistroMult(Vec3Unit(velocity),(Math.max((double)0.0F, velocity.length() - add.length()))).add(add);
@@ -77,21 +89,58 @@ public class ElasticRail extends Gear {
         double flat = entry + boost(entry, charged ? (double)8.0F : (double)4.0F, (double)50.0F);
         return Vec3DistroMult(direction,flat).add(new Vec3((double)0.0F, (charged ? (double)10.0F : (double)35.0F) + entry * (double)0.5F, (double)0.0F));
     }
+    private static final List<Vec3> DIRECTIONS = List.of(new Vec3((double)1.0F, (double)0.0F, (double)0.0F), new Vec3((double)-1.0F, (double)0.0F, (double)0.0F), new Vec3((double)0.0F, (double)0.0F, (double)1.0F), new Vec3((double)0.0F, (double)0.0F, (double)-1.0F), new Vec3(0.70710677, (double)0.0F, 0.70710677), new Vec3(-0.70710677, (double)0.0F, 0.70710677), new Vec3(0.70710677, (double)0.0F, -0.70710677), new Vec3(-0.70710677, (double)0.0F, -0.70710677));
+
+    private static record MagContact(Vec3 position, Vec3 normal) { }
+    private MagContact contact() {
+        Vec3 root = Actor.rootPos(Actor.bound);
+        MagContact nearest = null;
+        double distance = Double.POSITIVE_INFINITY;
+
+        for(Vec3 direction : DIRECTIONS) {
+            Geometry.Hit hit = this.geometry.spherecast(root, 1.6, direction.mul((double)4.5F));
+            if (hit != null && Math.abs(hit.normal().y()) < 0.65 && hit.distance() + 1.6 < distance) {
+                nearest = new Contact(hit.position(), hit.normal());
+                distance = hit.distance() + 1.6;
+            }
+        }
+
+        if (nearest == null || distance > 1.6) {
+            for(Vec3 direction : DIRECTIONS) {
+                Geometry.Hit hit = this.geometry.raycast(root, direction.mul(1.6));
+                if (hit != null && Math.abs(hit.normal().y()) < 0.65 && hit.distance() < distance) {
+                    nearest = new Contact(hit.position(), hit.normal());
+                    distance = hit.distance();
+                }
+            }
+        }
+
+        if (nearest == null && this.geometry.overlapsBox(root, HITBOX)) {
+            nearest = new MagContact(root.add(Actor.rootLook(Actor.bound)), Vec3DistroMult(Actor.rootLook(Actor.bound),-1));
+        }
+
+        return nearest;
+    }
+
+    public double getChargeTime() {
+        return (!active ? 0 : Math.clamp(Sim.now() - chargeStart, 0,1));
+    }
 
     public Vec3 launchVelocity() {
 
         return new Vec3(1,1,1);
     }
     private void decide() {
+        active=false;
         if (!Actor.frozen() && Actor.velocity.y>maxFallSpeed) {
             return;
         }
-
+        Vec3 Finalvel = null;
         BounceType going = null;
         if (heldTime > launchThreshold && ammo>=3) {
-            launchVelocity();
+            Finalvel = launchVelocity();
         } else if (heldTime >= strongThreshold) {
-            going =BounceType.STRONG;
+            Finalvel = chargedVelocity(Actor.velocity, Vec3Conversion(Minecraft.getInstance().gameRenderer.getMainCamera().getLookVector()));
         } else {
             going = BounceType.WEAK;
         }
@@ -100,6 +149,27 @@ public class ElasticRail extends Gear {
 
     }
 
+    @Override
+    public boolean use(LivingEntity player) {
+        if (active || !canActivate() || Actor.frozen()) return false;
+        active=true;
+        chargeStart = Sim.now();
+
+        return  true;
+    }
+
+    @Override
+    public void step(LivingEntity bound, double delta) {
+        if (active) {
+            heldTime = getChargeTime();
+            if (!Binds.isDown(Binds.Bind.GEAR)) {
+                active=false;
+                decide();
+            }
+
+        }
+
+    }
 
     public record Part(PartialModel model, GearModel.Limb limb) implements GearModel.PartBase {
         @Override
