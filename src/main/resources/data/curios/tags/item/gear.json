@@ -1,4 +1,4 @@
 {
   "replace": false,
-  "values": ["utm:grappler", "utm:bounce_rail"]
+  "values": ["utm:grappler", "utm:bounce_rail","utm:elastic_rail"]
 }

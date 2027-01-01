@@ -226,11 +226,12 @@ public class utmItems {
     public static final utmItemContainer<GearItem> GRAPPLER = registerGear("grappler", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.GRAPPLER)).generated(),
             BOUNCE_RAIL = registerGear("bounce_rail", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.BOUNCE)).generated(),
             LANTERN = registerGear("lantern", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.LANTERN)).generated(),
-            SWORD_HAX = registerGear("sword_hax", () -> new GearItem(new Item.Properties().attributes(ItemAttributeModifiers.builder().add(
+            SWORD_HAX = registerGear("sword_hax", () -> new GearItem(new Item.Properties().attributes(ItemAttributeModifiers.builder().add( //todo: fix this lmao
                     Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(ResourceLocation.withDefaultNamespace("utility.sh"),
                             0.50, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.BODY).build()
             ).stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.SWORD_HAX)).generated(),
-            FIDDLEHEAD_CHARM = registerGear("fiddlehead_charm", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.FIDDLEHEAD_CHARM)).generated().tooltip("item.utm.fiddlehead_charm.tooltip")
+            ELASTIC_RAIL = registerGear("elastic_rail", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.ELASTIC)).generated(),
+    FIDDLEHEAD_CHARM = registerGear("fiddlehead_charm", () -> new GearItem(new Item.Properties().stacksTo(1).component(utmDataComponents.GEAR_LEVEL, 0), GearTypes.FIDDLEHEAD_CHARM)).generated().tooltip("item.utm.fiddlehead_charm.tooltip")
     ;
 
 }

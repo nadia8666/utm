@@ -3,10 +3,11 @@ package com.nadia.utm.behavior.parkour.gear;
 import com.nadia.utm.behavior.parkour.Actor;
 import com.nadia.utm.behavior.parkour.Physics;
 import com.nadia.utm.behavior.parkour.Sim;
-import com.nadia.utm.behavior.parkour.gear.bounce.BounceRail;
+import com.nadia.utm.behavior.parkour.gear.mag.BounceRail;
 import com.nadia.utm.behavior.parkour.gear.fiddlehead.FiddleheadCharm;
 import com.nadia.utm.behavior.parkour.gear.grappler.Grappler;
 import com.nadia.utm.behavior.parkour.gear.lantern.Lantern;
+import com.nadia.utm.behavior.parkour.gear.mag.ElasticRail;
 import com.nadia.utm.behavior.parkour.gear.swordhax.SwordHax;
 import com.nadia.utm.event.ForceLoad;
 import com.nadia.utm.registry.data.utmDataComponents;
@@ -28,6 +29,7 @@ public class Gear {
     public static BounceRail BOUNCE;
     public static Lantern LANTERN;
     public static SwordHax SWORD_HAX;
+    public static ElasticRail ELASTIC;
     public static FiddleheadCharm FIDDLEHEAD_CHARM;
     public static Gear[] ALL;
     private static final Set<Gear> EQUIPPED = new HashSet<>();
@@ -38,6 +40,7 @@ public class Gear {
             case BOUNCE -> BOUNCE;
             case LANTERN -> LANTERN;
             case SWORD_HAX -> SWORD_HAX;
+            case ELASTIC -> ELASTIC;
             case FIDDLEHEAD_CHARM -> FIDDLEHEAD_CHARM;
         };
     }
@@ -156,8 +159,9 @@ public class Gear {
         BOUNCE = new BounceRail();
         LANTERN = new Lantern();
         SWORD_HAX = new SwordHax();
+        ELASTIC = new ElasticRail();
         FIDDLEHEAD_CHARM = new FiddleheadCharm();
 
-        ALL = new Gear[]{GRAPPLER, BOUNCE, LANTERN, SWORD_HAX, FIDDLEHEAD_CHARM};
+        ALL = new Gear[]{GRAPPLER, BOUNCE, LANTERN, SWORD_HAX, ELASTIC, FIDDLEHEAD_CHARM};
     }
 }

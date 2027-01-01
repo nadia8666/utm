@@ -1,4 +1,4 @@
-package com.nadia.utm.behavior.parkour.gear.bounce;
+package com.nadia.utm.behavior.parkour.gear.mag;
 
 import com.nadia.utm.behavior.parkour.Actor;
 import com.nadia.utm.behavior.parkour.gear.Gear;
