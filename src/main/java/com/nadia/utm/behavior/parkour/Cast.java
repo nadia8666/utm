@@ -118,7 +118,7 @@ public final class Cast {
         }, level -> null);
     }
 
-    public static Hit sphere(Vec3 from, Vec3 vec) {
+    public static Hit sphere(Vec3 from, Vec3 vec, double sr) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         double length = vec.length();
@@ -126,7 +126,7 @@ public final class Cast {
 
         if (player == null || mc.level == null || length == 0) return new Hit(false, to, Vec3.ZERO, length, 1);
 
-        double r = SPHERE_RADIUS;
+        double r = sr;
         AABB box = new AABB(from.x - r, from.y - r, from.z - r, from.x + r, from.y + r, from.z + r);
         Vec3 worldAllowed = Entity.collideBoundingBox(player, vec, box, mc.level, List.of());
         Hit world = worldContact(from, vec, worldAllowed, to);
@@ -139,6 +139,10 @@ public final class Cast {
         if (world.hit() && world.length() <= distance) return world;
 
         return new Hit(true, pos, ship.normal(), distance, Math.min(1, distance / length));
+    }
+
+    public static Hit sphere(Vec3 from, Vec3 vec) {
+        return sphere(from,vec,SPHERE_RADIUS);
     }
 
     private static Hit worldContact(Vec3 from, Vec3 vec, Vec3 allowed, Vec3 to) {
@@ -453,7 +457,7 @@ public final class Cast {
         return reach;
     }
 
-    private static boolean overlaps(AABB box, Obb obb) {
+    public static boolean overlaps(AABB box, Obb obb) {
         Vec3 offset = obb.center().subtract(box.getCenter());
 
         for (Vec3 axis : separatingAxes(obb)) {

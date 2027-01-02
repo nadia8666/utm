@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import com.nadia.utm.behavior.parkour.gear.Gear;
 import com.nadia.utm.behavior.parkour.gear.grappler.Grappler;
+import com.nadia.utm.behavior.parkour.gear.mag.ElasticRail;
 import com.nadia.utm.client.renderer.NestedRender;
 import com.nadia.utm.config.utmClientConfig;
 import com.nadia.utm.config.utmServerConfig;
@@ -382,6 +383,16 @@ public class HUD {
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
         guiGraphics.pose().popPose();
+    }
+
+    private static void drawElasticCursor(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
+        ElasticRail rail = Gear.ELASTIC;
+        if (!rail.active) {
+
+        } else {
+
+        }
+
     }
 
     static {
