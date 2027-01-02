@@ -22,6 +22,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.storage.loot.providers.score.ScoreboardNameProvider;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -30,8 +32,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
-import static com.nadia.utm.behavior.parkour.States.swim;
-import static com.nadia.utm.behavior.parkour.States.wallrun;
+import static com.nadia.utm.behavior.parkour.States.*;
 
 @ForceLoad(dist = Dist.CLIENT, deps = {utmNetworking.class})
 public class HUD {
@@ -96,6 +97,14 @@ public class HUD {
     public static final Graphic GRAPPLER_CURSOR = new Graphic(utm.key("textures/gui/hud/grappler_cursor.png"), 1, 4);
     public static final Graphic GRAPPLER_CURSOR_SMALL = new Graphic(utm.key("textures/gui/hud/grappler_cursor_small.png"), 1, 2);
 
+    public static final Graphic ELASTIC_CURSOR_FULL = new Graphic(utm.key("textures/gui/hud/elastic_rail_full.png"), 13, 9);
+    public static final Graphic ELASTIC_CURSOR_AMMO = new Graphic(utm.key("textures/gui/hud/elastic_rail_ammo.png"), 4, 4);
+    public static final Graphic ELASTIC_CURSOR_THREE = new Graphic(utm.key("textures/gui/hud/elastic_cursor_three.png"), 27, 3);
+    public static final Graphic ELASTIC_CURSOR_TWO = new Graphic(utm.key("textures/gui/hud/elastic_cursor_two.png"), 21, 5);
+    public static final Graphic ELASTIC_CURSOR_ONE = new Graphic(utm.key("textures/gui/hud/elastic_cursor_one.png"), 17, 7);
+    public static final Graphic ELASTIC_CURSOR_ZERO = new Graphic(utm.key("textures/gui/hud/elastic_cursor_zero.png"), 15, 9);
+    public static final Graphic ELASTIC_CURSOR_SNAP = new Graphic(utm.key("textures/gui/hud/elastic_cursor_slam2.png"), 23, 11);
+    public static final Graphic ELASTIC_CURSOR_ONESLAM = new Graphic(utm.key("textures/gui/hud/elastic_cursor_oneslam.png"), 7, 9);
     public record Arrow(Graphic arrow, Graphic flash) {
         private static final ResourceLocation SHADER = utm.key("gui/wall_ammo");
 
@@ -292,7 +301,7 @@ public class HUD {
         }
 
         if (Gear.GRAPPLER.isEquipped()) drawGrapplerCursor(guiGraphics, deltaTracker);
-
+        if (Gear.ELASTIC.isEquipped()) drawElasticCursor(guiGraphics,deltaTracker);
         layeredAmmo(guiGraphics);
     }
 
@@ -384,14 +393,72 @@ public class HUD {
         RenderSystem.disableBlend();
         guiGraphics.pose().popPose();
     }
-
+    private static double lastSimBounceCheck = 0;
+    private static ElasticRail.MagContact econtact = null;
+    private static int ctdeobunce = 0;
+    private static boolean darkenEC = false;
     private static void drawElasticCursor(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         ElasticRail rail = Gear.ELASTIC;
+        int width = guiGraphics.guiWidth() / 2; //maybe move these outside
+        int height = guiGraphics.guiHeight() / 2;
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(guiGraphics.guiWidth() / 2f, guiGraphics.guiHeight() / 2f, 0);
+        guiGraphics.pose().translate(-0.75f, -0.25f, 0);
+        RenderSystem.enableBlend();
+        if (Sim.now() > lastSimBounceCheck+0.1) {
+            lastSimBounceCheck = Sim.now(); // sim .now spam maybe do One sim.now
+            econtact = rail.contact();
+        }
+        darkenEC = (econtact==null && !powerslide.active() || Actor.velocity.y<rail.maxFallSpeed || Actor.frozen() || Actor.ground && !powerslide.active());
+        if (darkenEC && rail.active) { //todo soemthing is wrong with this coloring idk why.
+            guiGraphics.setColor(0.25f, 0.5f, 0.25f, 1);
+        } else if (rail.active) {
+            guiGraphics.setColor(0.5f, 1f, 0.5f, 1);
+        } else if (darkenEC) {
+            guiGraphics.setColor(0.5f, 0.5f, 0.5f, 1);
+        }
+
+        if (!rail.active && ctdeobunce!=0) {
+            if (ctdeobunce>=4) {
+                ctdeobunce-=3;
+                lastSimBounceCheck = Sim.now();
+
+            }
+            if (ctdeobunce<=3 && Sim.now() > lastSimBounceCheck+0.05) {
+                ctdeobunce=0;
+            }
+        }
         if (!rail.active) {
 
-        } else {
+            if (ctdeobunce==0 && rail.ammo>0) {
+                draw(guiGraphics, ELASTIC_CURSOR_ZERO, -7, -4, false,false, 1,1);
+            } else if (ctdeobunce==1) {
+                draw(guiGraphics, ELASTIC_CURSOR_ONESLAM, -3, -4, false,false, 1,1);
+            } else if (ctdeobunce==2) {
+                draw(guiGraphics, ELASTIC_CURSOR_SNAP, -11, -5, false,false, 1,1);
+            }
+            for (int i = 1; i <= rail.ammo; i++) {
+                draw(guiGraphics, ELASTIC_CURSOR_AMMO, 10+(i-1)*4, -2,false,false,1,1);
+                draw(guiGraphics, ELASTIC_CURSOR_AMMO, -13-(i-1)*4, -2,true,false,1,1);
+            }
 
+        } else if (rail.ammo > 0 ) {
+
+            double ct = rail.getChargeTime();
+            if (ct < rail.strongThreshold) {
+                ctdeobunce=4;
+                draw(guiGraphics, ELASTIC_CURSOR_ONE, -8, -3, false,false, 1,1);
+            } else if (ct < rail.launchThreshold) {
+                ctdeobunce=5;
+                draw(guiGraphics, ELASTIC_CURSOR_TWO, -10, -2, false,false, 1,1);
+            } else if (ct >= rail.launchThreshold){
+                ctdeobunce=5;
+                draw(guiGraphics, ELASTIC_CURSOR_THREE, -13, -1, false,false, 1,1);
+            }
         }
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        guiGraphics.pose().popPose();
 
     }
 
